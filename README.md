@@ -243,10 +243,6 @@ Open `.env` in your editor and configure the variables according to your local s
 DEBUG=True
 SECRET_KEY=django-insecure-your-super-secret-random-key-here-for-local-development
 
-# Optional: add your tunnel hostname and full origin when using a dev tunnel.
-# ALLOWED_HOSTS=localhost,127.0.0.1,your-tunnel-host
-# CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000,https://your-tunnel-host
-
 # PostgreSQL Database Configuration
 DB_NAME=zitarra_db
 DB_USER=postgres
@@ -273,8 +269,6 @@ GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
 |---|---|---|---|
 | `DEBUG` | **Yes** | Enables Django debug mode for development | `True` |
 | `SECRET_KEY` | **Yes** | Cryptographic signing key for sessions/tokens | Long randomized string |
-| `ALLOWED_HOSTS` | Optional | Comma-separated hostnames accepted by Django (include your tunnel hostname) | `localhost,127.0.0.1,your-tunnel-host` |
-| `CSRF_TRUSTED_ORIGINS` | Optional | Comma-separated full origins trusted for CSRF checks (include the tunnel's scheme and hostname) | `https://your-tunnel-host` |
 | `DB_NAME` | **Yes** | PostgreSQL database name | `zitarra_db` |
 | `DB_USER` | **Yes** | PostgreSQL username | `postgres` |
 | `DB_PASSWORD` | **Yes** | PostgreSQL password for user | e.g. `postgres` or `admin` |
