@@ -400,7 +400,7 @@
                   {% if not item.cancel_reason or 'return rejected' not in item.cancel_reason|lower %}
                   <span class="text-gray-300 text-xs">•</span>
                   <button type="button"
-                    onclick="openReturnProductModal('{% url 'return_order_item' order_id=order.order_id item_id=item.id %}', '{{ item.product_name|escapejs }}')"
+                    onclick="openReturnProductModal('{% url 'return_order_item' order_id=order.order_id item_id=item.id %}', '{{ item.product_name|escapejs }}', '{% if order.coupon_code %}Orders placed with a coupon code are not eligible for return.{% elif item.has_offer_discount %}{{ item.product_name|escapejs }} was purchased under an offer and is not eligible for return.{% endif %}')"
                     class="text-[0.58rem] font-bold uppercase tracking-widest text-[#1A1A1A] hover:text-[#E8500A] hover:underline transition-colors cursor-pointer p-0 border-none bg-transparent inline-flex items-center">
                     RETURN PRODUCT
                   </button>
@@ -1111,15 +1111,15 @@
     closeGlobalModal('cancel-order-modal');
   }
 
-  function openReturnOrderModal() {
-    const form = document.getElementById('return-order-form');
-    if (form) form.action = "{% url 'return_order' order.order_id %}";
-    const title = document.getElementById('return-order-title');
-    if (title) title.textContent = "RETURN REQUEST #{{ order.order_id }}";
-    openGlobalModal('return-order-modal');
-  }
-
-  function openReturnProductModal(actionUrl, productName) {
+  function openReturnProductModal(actionUrl, productName, blockReason) {
+    if (blockReason) {
+      if (typeof window.showToastAlert === 'function') {
+        window.showToastAlert(blockReason, 'error');
+      } else {
+        alert(blockReason);
+      }
+      return;
+    }
     const form = document.getElementById('return-order-form');
     if (form) form.action = actionUrl;
     const title = document.getElementById('return-order-title');

@@ -13,12 +13,26 @@ from user_panel.returns.models import ReturnRequestImage
 def return_order_view(request, order_id):
     if request.method == 'POST':
         order = get_object_or_404(Order, order_id=order_id, user=request.user)
-        applied_coupen = request.session.get('applied_coupen')
-        if applied_coupen:
-            messages.error(request,"you have applied coupend so this order cant return")
-            return redirect('order_detail')
+        if order.coupon_code:
+            messages.error(request, "Orders placed with a coupon code are not eligible for return.")
+            return redirect('order_detail', order_id=order_id)
 
         if order.order_status == 'DELIVERED':
+            returnable_items = [
+                item for item in order.items.all()
+                if item.item_status not in ['CANCELLED', 'RETURNED']
+            ]
+            offer_items = [item for item in returnable_items if item.has_offer_discount]
+            if offer_items:
+                if len(offer_items) == len(returnable_items):
+                    messages.error(request, "Products purchased under an offer are not eligible for return.")
+                else:
+                    messages.error(
+                        request,
+                        "Some products in this order were purchased under an offer and are not eligible for return. Please return eligible items individually.",
+                    )
+                return redirect('order_detail', order_id=order_id)
+
             reason_select = request.POST.get('return_reason_select', '').strip()
             reason_text = request.POST.get('return_reason', '').strip()
             uploaded_images = request.FILES.getlist('return_images') or request.FILES.getlist('images')
@@ -74,10 +88,13 @@ def return_order_item_view(request, order_id, item_id):
     next_url = request.META.get('HTTP_REFERER') or reverse('order_detail', kwargs={'order_id': order_id})
 
     if request.method == 'POST':
-        applied_coupen = request.session.get('applied_coupen')
-        if applied_coupen:
-            messages.error(request,"you have applied coupend so this order cant return")
-            return redirect('order_detail')
+        if order_item.order.coupon_code:
+            messages.error(request, "Orders placed with a coupon code are not eligible for return.")
+            return redirect(next_url)
+
+        if order_item.has_offer_discount:
+            messages.error(request, f"'{order_item.product_name}' was purchased under an offer and is not eligible for return.")
+            return redirect(next_url)
         
         if order_item.admin_note and 'reject' in order_item.admin_note.lower() or order_item.cancel_reason and 'return rejected' in order_item.cancel_reason.lower():
             messages.error(request, f"A return request for '{order_item.product_name}' has already been rejected.")
