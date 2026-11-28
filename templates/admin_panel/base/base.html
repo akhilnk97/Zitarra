@@ -107,6 +107,13 @@
         }
       });
 
+      window.addEventListener('pageshow', function() {
+        const bar = document.getElementById('top-loading-bar');
+        if (bar) {
+          bar.remove();
+        }
+      });
+
       // ── Global Floating Toast Alert System ──
       window.showToastAlert = function(message, type = 'success') {
         let container = document.getElementById('floating-toast-container');

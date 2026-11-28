@@ -106,6 +106,15 @@ def add_to_cart(request, product_id):
         qty_requested = 1
 
     cart, _ = Cart.objects.get_or_create(user=request.user)
+    existing_item = CartItem.objects.filter(cart=cart, product=product, variant=variant).first()
+    if not existing_item and cart.items.count() >= Cart.MAX_ITEMS:
+        msg = f"Maximum limit of {Cart.MAX_ITEMS} items in your cart reached. Remove an item to add a new one."
+        if is_ajax(request):
+            return JsonResponse({'status': 'error', 'message': msg})
+        messages.error(request, msg)
+        referer = request.META.get('HTTP_REFERER')
+        return redirect(referer or 'shop')
+
     item, created = CartItem.objects.get_or_create(cart=cart, product=product, variant=variant)
     var_suffix = f" ({variant.name})" if variant else ""
 

@@ -226,6 +226,13 @@
         if (bar) {
           bar.remove();
         }
+        const loader = document.getElementById('top-loader-bar');
+        if (loader) {
+          loader.style.transition = 'none';
+          loader.style.width = '0%';
+          void loader.offsetWidth;
+          loader.style.transition = '';
+        }
       });
 
       // ── Global Floating Toast Alert System ──

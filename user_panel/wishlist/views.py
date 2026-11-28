@@ -123,6 +123,13 @@ def move_to_cart(request, product_id):
 
     with transaction.atomic():
         cart, _ = Cart.objects.get_or_create(user=request.user)
+        existing_cart_item = CartItem.objects.filter(cart=cart, product=product, variant=variant).first()
+        if not existing_cart_item and cart.items.count() >= Cart.MAX_ITEMS:
+            messages.error(request, f"Maximum limit of {Cart.MAX_ITEMS} items in your cart reached. Remove an item to add a new one.")
+            if request.POST.get('from') == 'profile':
+                return redirect('/wishlist/?from=profile')
+            return redirect('wishlist:wishlist_view')
+
         cart_item, created = CartItem.objects.get_or_create(cart=cart, product=product, variant=variant)
 
         if not created:

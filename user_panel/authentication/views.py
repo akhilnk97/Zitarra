@@ -168,7 +168,6 @@ def otp_verification_view(request):
 
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         request.session['show_signup_modal'] = True
-        messages.success(request, f"Welcome to Zitarra, {user.fullname or 'there'}! Your account has been verified.")
         return redirect("home")
 
     return render(request, "user/authentication/otp_verification.html")

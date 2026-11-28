@@ -7,6 +7,8 @@ from decimal import Decimal
 
 class Cart(models.Model):
 
+    MAX_ITEMS = 10
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='cart')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now_add=True)
