@@ -1,32 +1,16 @@
 {% extends 'user/base/base.html' %}
 {% block title %}Create Account — Zitarra{% endblock %}
 {% block content %}
-<div class="min-h-screen bg-brand-dark flex flex-col">
+<div class="min-h-[calc(100vh-60px)] bg-brand-dark flex flex-col">
 
-  <main class="flex flex-1 min-h-[calc(100vh-66px)]">
+  <main class="flex flex-col md:flex-row flex-1">
 
     <!-- Left — Form -->
-    <div class="w-1/2 bg-brand-cream flex items-center justify-center px-10 py-10 xl:px-16">
+    <div class="w-full md:w-1/2 bg-brand-cream flex items-center justify-center px-6 sm:px-10 py-10 sm:py-12 xl:px-16">
       <div class="w-full max-w-md">
-        <h1 class="text-4xl font-black uppercase leading-tight text-brand-dark mb-1">Create<br>Account</h1>
+        <h1 class="text-3xl sm:text-4xl font-black uppercase leading-tight text-brand-dark mb-1">Create<br>Account</h1>
         <div class="w-10 h-[3px] bg-brand-orange mb-3"></div>
         <p class="text-[10px] font-bold tracking-widest uppercase text-gray-500 mb-7">Join the Technical Equipment Collective.</p>
-
-		{% if messages %}
-    		{% for message in messages %}
-                {% if 'success' in message.tags %}
-                    <div class="mb-6 p-4 bg-white border-l-4 border-green-500 text-brand-dark text-[0.72rem] font-bold tracking-widest uppercase shadow-sm flex items-center gap-3 msg-alert">
-                        <svg class="w-5 h-5 text-green-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span>{{ message }}</span>
-                    </div>
-                {% else %}
-                    <div class="mb-6 p-4 bg-white border-l-4 border-red-500 text-brand-dark text-[0.72rem] font-bold tracking-widest uppercase shadow-sm flex items-center gap-3 msg-alert animate-shake">
-                        <svg class="w-5 h-5 text-red-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                        <span>{{ message }}</span>
-                    </div>
-                {% endif %}
-    		{% endfor %}
-		{% endif %}
 
         <form id="register-form" method="POST">
     		{% csrf_token %}
@@ -44,7 +28,7 @@
           <div class="mb-5">
             <label class="block text-[10px] font-bold tracking-widest uppercase text-gray-500 mb-2">Email Address</label>
             <div class="relative border-b border-gray-300 pb-2 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-brand-orange after:transition-all after:duration-350 focus-within:after:w-full" id="email-wrap">
-              <input type="email" id="reg-email" name="email" placeholder="EMAIL@DOMAIN.COM" value="{{ email|default:'' }}" class="w-full bg-transparent outline-none text-sm text-brand-orange placeholder-brand-orange/50 autofill:shadow-[inset_0_0_0_1000px_#F5F0EB] autofill:[-webkit-text-fill-color:#E8500A]" autocomplete="email" />
+              <input type="email" id="reg-email" name="email" placeholder="EMAIL@DOMAIN.COM" value="{{ email|default:'' }}" class="w-full bg-transparent outline-none text-sm text-brand-dark placeholder-gray-400 autofill:shadow-[inset_0_0_0_1000px_#F5F0EB] autofill:text-brand-dark" autocomplete="email" />
             </div>
             <p class="flex items-center gap-1.5 mt-[6px] text-[0.68rem] font-semibold tracking-[0.04em] text-red-700 opacity-0 -translate-y-1 transition-all duration-250 pointer-events-none" id="email-error"><svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg><span id="email-error-text"></span></p>
           </div>
@@ -92,7 +76,7 @@
             <p class="flex items-center gap-1.5 mt-[6px] text-[0.68rem] font-semibold tracking-[0.04em] text-red-700 opacity-0 -translate-y-1 transition-all duration-250 pointer-events-none" id="cpwd-error"><svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg><span id="cpwd-error-text"></span></p>
           </div>
 
-          <button type="submit" id="register-btn" class="w-full text-white text-xs font-bold tracking-[0.3em] uppercase py-4 relative overflow-hidden bg-brand-orange transition-all duration-250 hover:bg-[#c94008] hover:-translate-y-[2px] hover:shadow-[0_6px_28px_rgba(232,80,10,0.45)] active:translate-y-0 active:scale-[0.98] active:shadow-none before:content-[''] before:absolute before:top-0 before:left-[-75%] before:w-[50%] before:h-full before:bg-gradient-to-r before:from-transparent before:via-white/22 before:to-transparent before:skew-x-[-20deg] before:transition-all before:duration-550 hover:before:left-[130%] disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">Create Account</button>
+          <button type="submit" id="register-btn" class="w-full text-white text-xs font-bold tracking-[0.2em] sm:tracking-[0.3em] uppercase py-4 relative overflow-hidden bg-brand-orange transition-all duration-250 hover:bg-[#c94008] hover:-translate-y-[2px] hover:shadow-[0_6px_28px_rgba(232,80,10,0.45)] active:translate-y-0 active:scale-[0.98] active:shadow-none before:content-[''] before:absolute before:top-0 before:left-[-75%] before:w-[50%] before:h-full before:bg-gradient-to-r before:from-transparent before:via-white/22 before:to-transparent before:skew-x-[-20deg] before:transition-all before:duration-550 hover:before:left-[130%] disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">Create Account</button>
         </form>
 
         <div class="mt-4">
@@ -107,7 +91,7 @@
     </div>
 
     <!-- Right — Hero -->
-    <div class="w-1/2 relative overflow-hidden">
+    <div class="hidden md:block md:w-1/2 relative overflow-hidden">
       <div class="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/50 z-10"></div>
       <img src="https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=1400&q=85" alt="Drum Kit" class="w-full h-full object-cover object-center" />
     </div>
@@ -170,8 +154,12 @@
 
   function validateName() {
     const rawVal = nameInput.value;
-    if (rawVal.startsWith(' ')) {
-      showErr(nameWrap, nameErr, nameErrTxt, 'Full name cannot start with a space.');
+    if (rawVal.startsWith(' ') || rawVal.endsWith(' ')) {
+      showErr(nameWrap, nameErr, nameErrTxt, 'Full name cannot start or end with a space.');
+      return false;
+    }
+    if (/\s{2,}/.test(rawVal)) {
+      showErr(nameWrap, nameErr, nameErrTxt, 'Full name cannot contain consecutive spaces.');
       return false;
     }
     const val = rawVal.trim();
@@ -193,11 +181,7 @@
     }
     const nameRe = /^[a-zA-Z]+( [a-zA-Z]+)*$/;
     if (!nameRe.test(val)) {
-      if (/\s{2,}/.test(rawVal)) {
-        showErr(nameWrap, nameErr, nameErrTxt, 'Full name cannot contain consecutive spaces.');
-      } else {
-        showErr(nameWrap, nameErr, nameErrTxt, 'Please enter a valid full name.');
-      }
+      showErr(nameWrap, nameErr, nameErrTxt, 'Please enter a valid full name.');
       return false;
     }
     clearErr(nameWrap, nameErr);
@@ -243,6 +227,14 @@
       showErr(mobWrap, mobErr, mobErrTxt, 'Mobile number must be exactly 10 digits.');
       return false;
     }
+    if (!/^[6-9]/.test(val)) {
+      showErr(mobWrap, mobErr, mobErrTxt, 'Mobile number must start with 6, 7, 8, or 9.');
+      return false;
+    }
+    if (/^(\d)\1{9}$/.test(val)) {
+      showErr(mobWrap, mobErr, mobErrTxt, 'Mobile number cannot have all identical digits.');
+      return false;
+    }
     clearErr(mobWrap, mobErr);
     return true;
   }
@@ -253,6 +245,7 @@
     if (/\s/.test(pwd)) { showErr(pwdWrap, pwdErr, pwdErrTxt, 'Password must not contain spaces or whitespace.'); return false; }
     if (!/[A-Z]/.test(pwd)) { showErr(pwdWrap, pwdErr, pwdErrTxt, 'Password must contain at least one uppercase letter.'); return false; }
     if (!/[a-z]/.test(pwd)) { showErr(pwdWrap, pwdErr, pwdErrTxt, 'Password must contain at least one lowercase letter.'); return false; }
+    if (!/\d/.test(pwd)) { showErr(pwdWrap, pwdErr, pwdErrTxt, 'Password must contain at least one number.'); return false; }
     const specialRe = /[!@#$%^&*()\-_=+\[\]{}|;':",./<>?]/;
     if (!specialRe.test(pwd)) { showErr(pwdWrap, pwdErr, pwdErrTxt, 'Password must contain at least one special character.'); return false; }
     clearErr(pwdWrap, pwdErr);

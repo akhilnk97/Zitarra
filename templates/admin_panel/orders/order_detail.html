@@ -1,0 +1,869 @@
+{% extends 'admin_panel/base/base.html' %}
+{% block title %}Edit Order #{{ order.order_id }} — Zitarra Admin{% endblock %}
+
+{% block content %}
+<div class="w-full h-screen flex flex-col bg-[#FDFBF9] font-sans overflow-hidden">
+
+  <!-- Top Header Bar -->  <!-- Header Bar -->
+  <header class="bg-white border-b border-[#e8e8e8] flex items-center justify-between px-4 md:px-8 h-[70px] shrink-0 w-full z-10">
+    <div class="flex items-center gap-4">
+      <button id="sidebar-toggle" class="md:hidden text-gray-500 hover:text-[#1A1A1A] focus:outline-none cursor-pointer" title="Toggle Menu">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <a href="{% url 'admin_dashboard' %}" class="text-[1.2rem] font-black tracking-[0.25em] uppercase text-[#1A1A1A] no-underline">ZITARRA</a>
+    </div>
+
+    <!-- User Profile Header -->
+    <div class="flex items-center gap-3.5">
+      <div class="text-right select-none">
+        <p class="text-[0.48rem] font-extrabold tracking-[0.2em] uppercase text-gray-400 leading-none mb-1.5">ADMIN ACCESS</p>
+        <p class="text-[0.75rem] font-bold text-[#1A1A1A] leading-none">{{ admin_name|default:request.user.fullname|default:request.user.username|default:"Admin" }}</p>
+      </div>
+      <div class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center bg-gray-50 text-gray-500 hover:border-[#1A1A1A] transition-colors cursor-pointer">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar & Main Layout -->
+  <div class="flex flex-1 flex-row h-[calc(100vh-70px)] overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 w-[260px] bg-white border-r border-[#EAE3DC] flex flex-col justify-between shrink-0 h-full overflow-hidden transform -translate-x-full md:translate-x-0 md:relative transition-transform duration-300 ease-in-out">
+      <nav class="flex flex-col overflow-y-auto flex-1">
+        
+        <!-- Dashboard -->
+        <a href="{% url 'admin_dashboard' %}" class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#EAE3DC]">
+          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span>DASHBOARD</span>
+        </a>
+
+        <!-- Products -->
+        <a href="{% url 'admin_products' %}" class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#EAE3DC]">
+          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+          <span>PRODUCTS</span>
+        </a>
+
+        <!-- Order List (Active) -->
+        <a href="{% url 'admin_orders' %}" class="group flex items-center gap-3.5 px-8 py-[19px] bg-[#A33C08] text-white text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#EAE3DC]">
+          <svg class="w-4 h-4 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+          </svg>
+          <span>ORDER LIST</span>
+        </a>
+
+        <!-- Returns Management -->
+        <a href="{% url 'admin_returns' %}" class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#EAE3DC]">
+          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 15v-6a4 4 0 00-4-4H4m0 0l4-4m-4 4l4 4m6 5h.01M12 16h.01M12 12h.01" />
+          </svg>
+          <span>RETURNS MANAGEMENT</span>
+        </a>
+
+        <!-- Users -->
+        <a href="{% url 'admin_users' %}" class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#EAE3DC]">
+          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>USERS</span>
+        </a>
+
+        <!-- Brands -->
+        <a href="{% url 'admin_unimplemented' %}" class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#EAE3DC]">
+          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>BRANDS</span>
+        </a>
+
+        <!-- Sales Report -->
+        <a href="{% url 'admin_sales_report' %}" class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#EAE3DC]">
+          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10a2 2 0 01-2 2h-2a2 2 0 01-2-2zm9-1v-4a2 2 0 00-2-2h-2a2 2 0 00-2 2v4a2 2 0 002 2h2a2 2 0 002-2z" />
+          </svg>
+          <span>SALES REPORT</span>
+        </a>
+
+        <!-- Coupons -->
+        <a href="{% url 'admin_coupons' %}" class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#EAE3DC]">
+          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+          </svg>
+          <span>COUPONS</span>
+        </a>
+
+        <!-- Category -->
+        <a href="{% url 'admin_category' %}" class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#EAE3DC]">
+          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+          </svg>
+          <span>CATEGORY</span>
+        </a>
+
+        <!-- Banners -->
+        <a href="{% url 'admin_unimplemented' %}" class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#EAE3DC]">
+          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>BANNERS</span>
+        </a>
+
+      </nav>
+
+      <!-- Sidebar Logout Footer -->
+      <div class="p-6 border-t border-[#EAE3DC]">
+        <a href="{% url 'admin_logout' %}" class="flex items-center justify-center gap-2 w-full py-3 border border-[#1A1A1A] text-[#1A1A1A] text-[0.62rem] font-black uppercase tracking-[0.18em] hover:bg-[#1A1A1A] hover:text-white transition-colors no-underline">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <span>LOGOUT</span>
+        </a>
+      </div>
+    </aside>
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/40 z-40 hidden md:hidden"></div>
+
+    <!-- Main Content Canvas -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-10 flex flex-col gap-6 text-left bg-[#FDFBF9]">
+      
+
+
+      <!-- PAGE TITLE WITH STATUS BADGE -->
+      <div class="pb-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 flex-wrap">
+            <h1 class="text-3xl md:text-4xl font-black uppercase tracking-tight text-[#1A1A1A] m-0 leading-none">EDIT ORDER</h1>
+            
+            <!-- Dynamic Status Badge -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border shadow-xs text-[0.62rem] font-black uppercase tracking-[0.18em] {% if order.order_status == 'DELIVERED' %}bg-emerald-700 text-white border-emerald-800{% elif order.order_status == 'CANCELLED' %}bg-red-700 text-white border-red-800{% elif order.order_status == 'SHIPPED' or order.order_status == 'OUT_FOR_DELIVERY' %}bg-blue-700 text-white border-blue-800{% elif order.order_status == 'PROCESSING' %}bg-[#A33C08] text-white border-[#802F06]{% else %}bg-amber-600 text-white border-amber-700{% endif %}">
+              <span class="w-2 h-2 rounded-full bg-white shrink-0"></span>
+              <span>STATUS: {{ order.get_order_status_display|upper }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="w-full h-0.5 bg-[#A33C08] mt-3"></div>
+      </div>
+
+      <!-- MAIN WORKSPACE GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- LEFT COLUMN: GENERAL DETAILS & ITEM_LEDGER (8 cols) -->
+        <div class="lg:col-span-7 xl:col-span-8 space-y-6">
+          
+          <!-- SECTION 1: GENERAL DETAILS CARD -->
+          <div class="bg-white border border-[#EAE3DC] p-6 md:p-8 rounded-xs shadow-xs space-y-6">
+            <div class="flex items-center justify-between pb-4 border-b border-[#F2EBE4]">
+              <div class="flex items-center gap-2">
+                <span class="w-1 h-4 bg-[#A33C08] inline-block"></span>
+                <h2 class="text-sm font-black uppercase tracking-[0.18em] text-[#1A1A1A] m-0">GENERAL DETAILS</h2>
+              </div>
+            </div>
+
+            <!-- Form Fields Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              
+              <!-- ORDER ID -->
+              <div>
+                <label class="block text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 mb-1.5">ORDER ID</label>
+                <input type="text" readonly value="#{{ order.order_id }}"
+                       class="w-full bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs font-mono font-bold text-[#A33C08] outline-none select-all">
+              </div>
+
+              <!-- CUSTOMER NAME -->
+              <div>
+                <label class="block text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 mb-1.5">CUSTOMER NAME</label>
+                <input type="text" readonly value="{{ order.shipping_full_name|default:order.user.fullname|default:'Guest Customer' }}"
+                       class="w-full bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs font-sans font-bold text-[#1A1A1A] outline-none">
+              </div>
+
+              <!-- EMAIL ADDRESS -->
+              <div>
+                <label class="block text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 mb-1.5">EMAIL ADDRESS</label>
+                <input type="text" readonly value="{{ order.user.email }}"
+                       class="w-full bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs font-mono text-gray-700 outline-none">
+              </div>
+
+              <!-- PHONE NUMBER -->
+              <div>
+                <label class="block text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 mb-1.5">PHONE NUMBER</label>
+                <input type="text" readonly value="+91 {{ order.shipping_phone|default:order.user.mobile_number }}"
+                       class="w-full bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs font-mono text-gray-700 outline-none">
+              </div>
+
+              <!-- SHIPPING ADDRESS (Span 2) -->
+              <div class="md:col-span-2">
+                <label class="block text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 mb-1.5">SHIPPING ADDRESS</label>
+                <input type="text" readonly value="{{ order.shipping_address_line_1 }}{% if order.shipping_address_line_2 %}, {{ order.shipping_address_line_2 }}{% endif %}, {{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_pincode }}"
+                       class="w-full bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs font-sans text-gray-800 outline-none">
+              </div>
+
+              <!-- ORDER DATE -->
+              <div>
+                <label class="block text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 mb-1.5">ORDER DATE</label>
+                <input type="text" readonly value="{{ order.created_at|date:'d/m/Y' }}"
+                       class="w-full bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs font-mono text-gray-700 outline-none">
+              </div>
+
+              <!-- EDITABLE EXPECTED DELIVERY / PICKUP -->
+              <div>
+                <label id="general-date-label" class="block text-[0.55rem] font-bold uppercase tracking-widest {% if is_terminal_status %}text-gray-500{% else %}text-[#A33C08]{% endif %} mb-1.5 flex items-center justify-between">
+                  <span>{% if order.order_status == 'RETURN_REQUESTED' %}SCHEDULE PICKUP DATE{% elif order.order_status == 'RETURN_APPROVED' %}EXPECTED PICKUP DATE{% elif order.order_status == 'RETURN_PICKUP' %}PICKUP DATE{% elif order.order_status == 'RETURNED' %}RETURN DATE{% else %}EXPECTED DELIVERY{% endif %}</span>
+                </label>
+                {% if is_terminal_status %}
+                <input type="text" readonly value="{{ order.default_delivery_date|date:'d/m/Y' }}"
+                       class="w-full bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs font-mono text-gray-700 outline-none">
+                {% else %}
+                <input type="date" name="expected_delivery_date" form="update-order-form"
+                       min="{% now 'Y-m-d' %}"
+                       value="{{ order.default_delivery_date|date:'Y-m-d' }}"
+                       class="w-full bg-white border border-[#A33C08] p-2.5 text-xs font-mono font-bold text-[#1A1A1A] outline-none focus:ring-1 focus:ring-[#A33C08] cursor-pointer shadow-2xs">
+                {% endif %}
+              </div>
+
+              <!-- PAYMENT METHOD -->
+              <div>
+                <label class="block text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 mb-1.5">PAYMENT METHOD</label>
+                <input type="text" readonly
+                       value="{% if order.payment_method == 'CASH_ON_DELIVERY' or order.payment_method == 'COD' %}💵 CASH ON DELIVERY (COD){% elif order.payment_method == 'WALLET' %}👛 WALLET PAYMENT{% else %}💳 ONLINE PAYMENT ({{ order.payment_method|upper }}){% endif %}"
+                       class="w-full bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs font-sans font-bold text-gray-800 outline-none">
+              </div>
+
+              <!-- TRACKING NUMBER -->
+              <div>
+                <label class="block text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 mb-1.5">TRACKING NUMBER</label>
+                <input type="text" readonly value="ZT-993-{{ order.order_id }}-22"
+                       class="w-full bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs font-mono text-gray-700 outline-none">
+              </div>
+
+            </div>
+          </div>
+
+          <!-- SECTION: LOGISTICS DISPATCH TIMELINE GRAPH -->
+          {% if order.order_status != 'CANCELLED' %}
+          <div class="bg-white border border-[#EAE3DC] p-6 md:p-8 rounded-xs shadow-xs space-y-4">
+            <div class="flex items-center gap-2 pb-4 border-b border-[#F2EBE4]">
+              <span class="w-1 h-4 bg-[#A33C08] inline-block"></span>
+              <h2 class="text-sm font-black uppercase tracking-[0.18em] text-[#1A1A1A] m-0">
+                {% if order.order_status in 'RETURN_REQUESTED,RETURN_APPROVED,RETURNED,REFUNDED' %}
+                  RETURN &amp; DISPATCH TIMELINE
+                {% else %}
+                  DISPATCH TIMELINE
+                {% endif %}
+              </h2>
+            </div>
+
+            <div class="relative pt-2">
+              {% if order.order_status in 'RETURN_REQUESTED,RETURN_APPROVED,RETURN_PICKUP,RETURNED,REFUNDED' %}
+              <!-- 7-STEP RETURN & REFUND TIMELINE GRAPH -->
+              <div class="absolute top-[18px] left-[7%] right-[7%] h-[3px] bg-gray-200 z-0">
+                <div class="h-full bg-[#A33C08] transition-all duration-500" 
+                     style="width: {% if order.order_status in 'RETURNED,REFUNDED' %}100%{% elif order.order_status == 'RETURN_PICKUP' %}83%{% elif order.order_status == 'RETURN_APPROVED' %}66%{% elif order.order_status == 'RETURN_REQUESTED' %}50%{% else %}33%{% endif %};">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-7 gap-1 relative z-10 text-center">
+                <!-- Step 1: Placed -->
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-[#A33C08] text-white flex items-center justify-center text-xs font-black shadow-md border-2 border-white mb-2">✓</div>
+                  <p class="text-[0.55rem] font-black uppercase tracking-wider text-[#1A1A1A] mb-0.5">PLACED</p>
+                  <p class="text-[0.48rem] font-bold uppercase tracking-widest text-gray-500 m-0">{{ order.created_at|date:"M d, h:i A" }}</p>
+                </div>
+
+                <!-- Step 2: Dispatched -->
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-[#A33C08] text-white flex items-center justify-center text-xs font-black shadow-md border-2 border-white mb-2">✓</div>
+                  <p class="text-[0.55rem] font-black uppercase tracking-wider text-[#1A1A1A] mb-0.5">DISPATCHED</p>
+                  <p class="text-[0.48rem] font-bold uppercase tracking-widest text-gray-500 m-0">{{ order.created_at|date:"M d" }} &bull; IN TRANSIT</p>
+                </div>
+
+                <!-- Step 3: Delivered -->
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black shadow-md border-2 border-white mb-2">✓</div>
+                  <p class="text-[0.55rem] font-black uppercase tracking-wider text-emerald-600 mb-0.5">DELIVERED</p>
+                  <p class="text-[0.48rem] font-bold uppercase tracking-widest text-gray-500 m-0">{{ order.expected_delivery_date|default:order.updated_at|date:"M d, Y" }}</p>
+                </div>
+
+                <!-- Step 4: Return Requested -->
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-[#A33C08] text-white flex items-center justify-center text-xs font-black shadow-md border-2 border-white mb-2">✓</div>
+                  <p class="text-[0.55rem] font-black uppercase tracking-wider text-[#A33C08] mb-0.5">REQUESTED</p>
+                  <p class="text-[0.48rem] font-bold uppercase tracking-widest text-gray-500 m-0">{{ order.updated_at|date:"M d, h:i A" }}</p>
+                </div>
+
+                <!-- Step 5: Return Approved -->
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full {% if order.order_status in 'RETURN_APPROVED,RETURN_PICKUP,RETURNED' %}bg-[#A33C08] text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-xs font-black shadow-md border-2 border-white mb-2">
+                    {% if order.order_status in 'RETURN_APPROVED,RETURN_PICKUP,RETURNED' %}✓{% else %}•{% endif %}
+                  </div>
+                  <p class="text-[0.55rem] font-black uppercase tracking-wider {% if order.order_status in 'RETURN_APPROVED,RETURN_PICKUP,RETURNED' %}text-[#1A1A1A]{% else %}text-gray-400{% endif %} mb-0.5">RETURN APPROVED</p>
+                  <p class="text-[0.48rem] font-bold uppercase tracking-widest text-gray-500 m-0">
+                    {% if order.order_status in 'RETURN_APPROVED,RETURN_PICKUP,RETURNED' %}{{ order.updated_at|date:"M d, h:i A" }}{% else %}PENDING{% endif %}
+                  </p>
+                </div>
+
+                <!-- Step 6: Pickup -->
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full {% if order.order_status in 'RETURN_PICKUP,RETURNED' %}bg-[#A33C08] text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-xs font-black shadow-md border-2 border-white mb-2">
+                    {% if order.order_status in 'RETURN_PICKUP,RETURNED' %}✓{% else %}•{% endif %}
+                  </div>
+                  <p class="text-[0.55rem] font-black uppercase tracking-wider {% if order.order_status in 'RETURN_PICKUP,RETURNED' %}text-[#1A1A1A]{% else %}text-gray-400{% endif %} mb-0.5">PICKUP</p>
+                  <p class="text-[0.48rem] font-bold uppercase tracking-widest text-gray-500 m-0">
+                    {% if order.order_status in 'RETURN_PICKUP,RETURNED' %}PICKED UP{% else %}UPCOMING{% endif %}
+                  </p>
+                </div>
+
+                <!-- Step 7: Returned -->
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full {% if order.order_status == 'RETURNED' %}bg-purple-600 text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-xs font-black shadow-md border-2 border-white mb-2">
+                    {% if order.order_status == 'RETURNED' %}✓{% else %}•{% endif %}
+                  </div>
+                  <p class="text-[0.55rem] font-black uppercase tracking-wider {% if order.order_status == 'RETURNED' %}text-purple-600{% else %}text-gray-400{% endif %} mb-0.5">RETURNED</p>
+                  <p class="text-[0.48rem] font-bold uppercase tracking-widest text-gray-500 m-0">
+                    {% if order.order_status == 'RETURNED' %}COMPLETED{% else %}UPCOMING{% endif %}
+                  </p>
+                </div>
+              </div>
+
+              {% else %}
+
+              <!-- STANDARD 4-STEP DISPATCH TIMELINE GRAPH -->
+              <div class="absolute top-[18px] left-[12%] right-[12%] h-[3px] bg-gray-200 z-0">
+                <div class="h-full bg-[#A33C08] transition-all duration-500" 
+                     style="width: {% if order.order_status == 'DELIVERED' %}100%{% elif order.order_status == 'SHIPPED' %}66%{% elif order.order_status == 'PROCESSING' %}33%{% else %}0%{% endif %};">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-4 gap-2 relative z-10 text-center">
+                <!-- Step 1: Placed -->
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-[#A33C08] text-white flex items-center justify-center text-xs font-black shadow-md border-2 border-white mb-2">✓</div>
+                  <p class="text-[0.62rem] font-black uppercase tracking-wider text-[#1A1A1A] mb-0.5">ORDER PLACED</p>
+                  <p class="text-[0.52rem] font-bold uppercase tracking-widest text-gray-500 m-0">{{ order.created_at|date:"M d, h:i A" }}</p>
+                </div>
+
+                <!-- Step 2: Processing -->
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full {% if order.order_status in 'PROCESSING,SHIPPED,DELIVERED' %}bg-[#A33C08] text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-xs font-black shadow-md border-2 border-white mb-2">
+                    {% if order.order_status in 'PROCESSING,SHIPPED,DELIVERED' %}✓{% else %}•{% endif %}
+                  </div>
+                  <p class="text-[0.62rem] font-black uppercase tracking-wider {% if order.order_status in 'PROCESSING,SHIPPED,DELIVERED' %}text-[#1A1A1A]{% else %}text-gray-400{% endif %} mb-0.5">PROCESSING</p>
+                  <p class="text-[0.52rem] font-bold uppercase tracking-widest text-gray-500 m-0">
+                    {% if order.order_status in 'PROCESSING,SHIPPED,DELIVERED' %}{{ order.created_at|date:"M d" }} &bull; PACKED{% else %}PENDING{% endif %}
+                  </p>
+                </div>
+
+                <!-- Step 3: Shipped -->
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full {% if order.order_status in 'SHIPPED,DELIVERED' %}bg-[#A33C08] text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-xs font-black shadow-md border-2 border-white mb-2">
+                    {% if order.order_status in 'SHIPPED,DELIVERED' %}✓{% else %}•{% endif %}
+                  </div>
+                  <p class="text-[0.62rem] font-black uppercase tracking-wider {% if order.order_status in 'SHIPPED,DELIVERED' %}text-[#1A1A1A]{% else %}text-gray-400{% endif %} mb-0.5">DISPATCHED</p>
+                  <p class="text-[0.52rem] font-bold uppercase tracking-widest text-gray-500 m-0">
+                    {% if order.order_status in 'SHIPPED,DELIVERED' %}{{ order.created_at|date:"M d" }} &bull; IN TRANSIT{% else %}UPCOMING{% endif %}
+                  </p>
+                </div>
+
+                <!-- Step 4: Delivered -->
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full {% if order.order_status == 'DELIVERED' %}bg-emerald-600 text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-xs font-black shadow-md border-2 border-white mb-2">
+                    {% if order.order_status == 'DELIVERED' %}✓{% else %}•{% endif %}
+                  </div>
+                  <p class="text-[0.62rem] font-black uppercase tracking-wider {% if order.order_status == 'DELIVERED' %}text-emerald-600{% else %}text-gray-400{% endif %} mb-0.5">DELIVERED</p>
+                  <p class="text-[0.52rem] font-bold uppercase tracking-widest text-gray-500 m-0">
+                    {% if order.order_status == 'DELIVERED' %}{{ order.expected_delivery_date|default:order.updated_at|date:"M d, Y" }}{% else %}EST. {{ order.default_delivery_date|date:"M d, Y" }}{% endif %}
+                  </p>
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- SECTION 2: ITEM_LEDGER CARD -->
+          <div class="bg-white border border-[#EAE3DC] p-6 md:p-8 rounded-xs shadow-xs space-y-4">
+            <div class="flex items-center gap-2 pb-4 border-b border-[#F2EBE4]">
+              <span class="w-1 h-4 bg-[#A33C08] inline-block"></span>
+              <h2 class="text-sm font-black uppercase tracking-[0.18em] text-[#1A1A1A] m-0">ITEM_LEDGER</h2>
+            </div>
+
+            <!-- Purchased Products List Cards -->
+            <div class="space-y-4">
+              {% for item in order.items.all %}
+              <div class="border border-[#E0D5C9] bg-white p-5 rounded-xs shadow-2xs space-y-4">
+                
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#F2EBE4] pb-4">
+                  <div class="flex items-center gap-4">
+                    <!-- Product Image -->
+                    <div class="w-16 h-16 bg-[#1A1A1A] shrink-0 border border-gray-200 rounded-xs overflow-hidden flex items-center justify-center">
+                      {% if item.variant and item.variant.images.first %}
+                        <img src="{{ item.variant.images.first.image.url }}" alt="{{ item.product_name }}" class="w-full h-full object-cover">
+                      {% elif item.product and item.product.images.first %}
+                        <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product_name }}" class="w-full h-full object-cover">
+                      {% else %}
+                        <span class="text-white text-[0.55rem] font-bold">ZT</span>
+                      {% endif %}
+                    </div>
+
+                    <!-- Specs & Name -->
+                    <div>
+                      <h3 class="text-xs md:text-sm font-black uppercase tracking-tight text-[#1A1A1A] m-0 leading-tight">
+                        {{ item.product_name }}
+                      </h3>
+                      {% if item.variant_name %}
+                      <p class="text-[0.58rem] font-bold uppercase tracking-wider text-gray-400 m-0 mt-1 font-mono">
+                        VARIANT: {{ item.variant_name }}
+                      </p>
+                      {% endif %}
+                      <div class="mt-1.5 flex items-center gap-2">
+                        <span class="text-[0.52rem] font-black uppercase px-2.5 py-0.5 border shadow-2xs
+                          {% if item.item_status == 'DELIVERED' %}bg-emerald-50 text-emerald-700 border-emerald-200
+                          {% elif item.item_status == 'CANCELLED' %}bg-red-50 text-red-700 border-red-200
+                          {% elif item.item_status == 'SHIPPED' %}bg-blue-50 text-blue-700 border-blue-200
+                          {% elif item.item_status == 'PROCESSING' %}bg-amber-50 text-amber-700 border-amber-200
+                          {% else %}bg-gray-50 text-gray-700 border-gray-200{% endif %}">
+                          STATUS: {{ item.get_item_status_display|upper }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Price & Quantity -->
+                  <div class="text-right shrink-0">
+                    <p class="text-[0.58rem] font-bold uppercase tracking-widest text-gray-400 m-0 font-mono">
+                      QTY: 0{{ item.quantity }} &bull; ₹{{ item.price|floatformat:2 }}
+                    </p>
+                    <p class="text-lg font-black text-[#A33C08] m-0 mt-0.5">
+                      ₹{{ item.item_subtotal|floatformat:2 }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- ITEM STATUS & DELIVERY DATE UPDATE FORM -->
+                {% if item.is_terminal or item.item_status in 'RETURN_REQUESTED,RETURN_APPROVED,RETURN_PICKUP,RETURNED,REFUNDED' %}
+                <div class="mt-3 pt-3 border-t border-[#F2EBE4] text-[0.6rem] font-black uppercase tracking-widest text-gray-400 font-mono flex items-center gap-1.5">
+                  <span>{% if item.item_status == 'DELIVERED' %}DELIVERED DATE:{% elif item.item_status in 'RETURN_REQUESTED,RETURN_APPROVED,RETURN_PICKUP,RETURNED,REFUNDED' %}RETURN DATE:{% else %}STATUS DATE:{% endif %}</span>
+                  <span class="text-[#1A1A1A]">{% if item.item_status in 'RETURN_REQUESTED,RETURN_APPROVED,RETURN_PICKUP,RETURNED' %}{{ item.effective_expected_pickup_date|date:'d/m/Y' }}{% else %}{{ item.effective_expected_delivery_date|date:'d/m/Y' }}{% endif %}</span>
+                </div>
+                {% else %}
+                <form id="item-form-{{ item.id }}" action="{% url 'admin_order_item_update_status' order.order_id item.id %}" method="POST"
+                      class="flex flex-wrap items-end justify-between gap-4 pt-1">
+                  {% csrf_token %}
+                  
+                  <div class="flex flex-wrap items-end gap-4">
+                    <!-- ITEM STATUS SELECT -->
+                    <div class="flex flex-col text-left">
+                      <label class="text-[0.52rem] font-bold uppercase tracking-widest text-gray-400 mb-1">PRODUCT STATUS</label>
+                      <select id="item-status-select-{{ item.id }}" name="item_status"
+                              class="bg-[#FAF6F3] border border-[#E0D5C9] px-3 h-[36px] text-xs font-bold uppercase text-[#1A1A1A] outline-none focus:border-[#A33C08] cursor-pointer rounded-xs min-w-[170px]">
+                        {% for code, label in all_status_choices %}
+                          {% if code in item.allowed_transitions %}
+                          <option value="{{ code }}" {% if item.item_status == code %}selected{% endif %}>{{ label|upper }}</option>
+                          {% endif %}
+                        {% endfor %}
+                      </select>
+                    </div>
+
+                    <!-- EXPECTED DELIVERY DATE -->
+                    <div class="flex flex-col text-left">
+                      <label id="item-date-label-{{ item.id }}" class="text-[0.52rem] font-bold uppercase tracking-widest text-gray-400 mb-1">EXPECTED DELIVERY DATE</label>
+                      <input type="date" id="item-date-{{ item.id }}" name="expected_delivery_date"
+                             min="{% now 'Y-m-d' %}"
+                             value="{{ item.effective_expected_delivery_date|date:'Y-m-d' }}"
+                             class="bg-[#FAF6F3] border border-[#E0D5C9] px-3 h-[36px] text-xs font-mono font-bold text-[#1A1A1A] outline-none focus:border-[#A33C08] rounded-xs cursor-pointer box-border">
+                    </div>
+                  </div>
+
+                  <!-- UPDATE ITEM BUTTON -->
+                  <button type="button"
+                          onclick="openUpdateItemModal('{{ item.id }}', '{{ item.product_name|escapejs }}', 'item-form-{{ item.id }}', 'item-status-select-{{ item.id }}', 'item-date-{{ item.id }}')"
+                          class="px-4 h-[36px] bg-[#A33C08] hover:bg-black text-white text-[0.62rem] font-black uppercase tracking-wider transition-colors cursor-pointer border-none shadow-xs rounded-xs flex items-center justify-center">
+                    UPDATE PRODUCT
+                  </button>
+                </form>
+                {% endif %}
+
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: STICKY ORDER STATUS & FINANCIAL SUMMARY CARD (4 cols) -->
+        <div class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-6 self-start bg-white border border-[#EAE3DC] p-6 md:p-8 rounded-xs shadow-xs space-y-6">
+          
+          <div class="space-y-6">
+            
+            <!-- ORDER STATUS CARD -->
+            <div>
+              <h3 class="text-sm font-black uppercase tracking-[0.18em] text-[#1A1A1A] mb-4 m-0">ORDER STATUS</h3>
+              
+              {% if order.order_status in 'RETURN_REQUESTED,RETURN_APPROVED,RETURN_PICKUP,RETURNED,REFUNDED' %}
+              <div class="space-y-3">
+                <div class="bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs font-black uppercase tracking-wider text-[#A33C08]">
+                  {{ order.get_order_status_display|upper }}
+                </div>
+                <a href="{% url 'admin_returns' %}" class="w-full py-3 bg-[#A33C08] hover:bg-black text-white text-xs font-black uppercase tracking-[0.16em] transition-colors cursor-pointer text-center no-underline block shadow-xs">
+                  GO TO RETURNS MANAGEMENT →
+                </a>
+              </div>
+              {% else %}
+              <form id="update-order-form" action="{% url 'admin_order_update_status' order.order_id %}" method="POST" class="space-y-3">
+                {% csrf_token %}
+                
+                <div class="relative">
+                  <select id="orderStatusSelect" name="order_status" {% if is_terminal_status %}disabled{% endif %} class="w-full bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs font-black uppercase tracking-wider text-[#1A1A1A] outline-none focus:border-[#A33C08] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                    {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if order.order_status == code %}selected{% endif %}>{{ label|upper }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                {% if not is_terminal_status %}
+                <!-- UPDATE CHANGES BUTTON -->
+                <button type="button" onclick="openUpdateStatusModal()" class="w-full py-3.5 bg-[#A33C08] text-white text-xs font-black uppercase tracking-[0.18em] hover:bg-black transition-colors cursor-pointer border-none shadow-xs">
+                  UPDATE CHANGES
+                </button>
+                {% endif %}
+              </form>
+              {% endif %}
+
+              <!-- BACK TO ORDER LIST BUTTON -->
+              <a href="{% url 'admin_orders' %}" class="w-full py-3 bg-white border border-[#E0D5C9] text-[#1A1A1A] hover:bg-gray-100 hover:border-[#1A1A1A] text-xs font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer text-center no-underline block mt-2.5">
+                BACK TO ORDER LIST
+              </a>
+            </div>
+
+            <!-- PAYMENT SUMMARY -->
+            <div class="pt-4 border-t border-[#F2EBE4]">
+              <p class="text-[0.55rem] font-extrabold tracking-[0.2em] uppercase text-gray-400 mb-3 m-0">PAYMENT SUMMARY</p>
+              
+              <div class="space-y-2 text-xs font-mono">
+                <div class="flex justify-between text-gray-600">
+                  <span>SUBTOTAL</span>
+                  <span class="font-bold text-[#1A1A1A]">₹{{ order.subtotal|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between text-gray-600">
+                  <span>TAX (5%)</span>
+                  <span class="font-bold text-[#1A1A1A]">₹{{ order.tax_amount|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between text-gray-600">
+                  <span>SHIPPING</span>
+                  <span class="font-bold text-green-700">{% if order.shipping_cost == 0 %}₹0.00{% else %}₹{{ order.shipping_cost|floatformat:2 }}{% endif %}</span>
+                </div>
+                {% if order.discount_amount > 0 %}
+                <div class="flex justify-between text-green-700 font-bold">
+                  <span>DISCOUNT</span>
+                  <span>-₹{{ order.discount_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- FINAL SETTLEMENT VAL -->
+            <div class="pt-4 border-t border-[#EAE3DC]">
+              <p class="text-[0.55rem] font-extrabold tracking-[0.2em] uppercase text-gray-400 mb-1 m-0">FINAL SETTLEMENT VAL</p>
+              <div class="w-full h-0.5 bg-[#A33C08] mb-3"></div>
+              <p class="text-4xl font-black text-[#1A1A1A] m-0 tracking-tight">
+                ₹{{ order.total_price|floatformat:2 }}
+              </p>
+            </div>
+
+          </div>
+
+          <!-- OPERATOR NOTE BOX -->
+          <div class="bg-[#FDF3EE] border border-[#F8DEC8] p-4 text-xs text-[#7C4A30] rounded-xs mt-6 flex items-start gap-3">
+            <svg class="w-5 h-5 text-[#A33C08] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="m-0 text-[0.62rem] leading-relaxed">
+              <strong>OPERATOR NOTE:</strong> Updating order status will automatically notify the customer via email. Ensure all shipping documents are attached to the tracking number provided.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- CUSTOM UPDATE ORDER STATUS MODAL -->
+<div id="updateStatusModal" class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-xs hidden transition-opacity duration-200 p-4 min-h-screen overflow-y-auto">
+  <div class="bg-white border border-gray-200 shadow-2xl max-w-md w-full p-6 text-left transform transition-transform duration-200 my-auto rounded-xs max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between pb-3 border-b border-gray-200 mb-4">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 bg-[#A33C08]"></span>
+        <h3 class="text-xs font-black uppercase tracking-widest text-[#1A1A1A] m-0">Confirm Order Status Update</h3>
+      </div>
+      <button type="button" onclick="closeUpdateStatusModal()" class="text-gray-400 hover:text-[#1A1A1A] bg-transparent border-none text-base cursor-pointer font-bold leading-none">&times;</button>
+    </div>
+
+    <p class="text-[0.72rem] font-bold text-gray-700 uppercase tracking-wide leading-relaxed mb-4">
+      Are you sure you want to update order <span class="text-[#A33C08] font-mono font-black">#{{ order.order_id }}</span> status to <span id="targetStatusText" class="font-black text-[#1A1A1A] underline"></span>?
+    </p>
+
+    <div id="cancelNoticeBox" class="hidden bg-red-50 border border-red-200 p-3 mb-6 rounded-xs">
+      <p class="text-[0.58rem] font-extrabold uppercase tracking-wide text-red-700 m-0">
+        NOTE: Restoring stock items automatically to inventory upon cancellation.
+      </p>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+      <button type="button" onclick="closeUpdateStatusModal()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-[#1A1A1A] text-[0.62rem] font-extrabold uppercase tracking-widest cursor-pointer border-none transition-colors">
+        CANCEL
+      </button>
+      <button type="button" onclick="confirmStatusUpdateSubmit()" class="px-5 py-2.5 bg-[#A33C08] hover:bg-black text-white text-[0.62rem] font-black uppercase tracking-widest cursor-pointer border-none transition-colors shadow-xs">
+        CONFIRM UPDATE
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM UPDATE ITEM STATUS MODAL -->
+<div id="updateItemStatusModal" class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-xs hidden transition-opacity duration-200 p-4 min-h-screen overflow-y-auto">
+  <div class="bg-white border border-gray-200 shadow-2xl max-w-md w-full p-6 text-left transform transition-transform duration-200 my-auto rounded-xs max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between pb-3 border-b border-gray-200 mb-4">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 bg-[#A33C08]"></span>
+        <h3 class="text-xs font-black uppercase tracking-widest text-[#1A1A1A] m-0">Confirm Item Update</h3>
+      </div>
+      <button type="button" onclick="closeUpdateItemModal()" class="text-gray-400 hover:text-[#1A1A1A] bg-transparent border-none text-base cursor-pointer font-bold leading-none">&times;</button>
+    </div>
+
+    <div class="space-y-3 mb-6">
+      <p class="text-xs text-gray-700 font-bold m-0 leading-relaxed">Are you sure you want to update this individual product's status and date?</p>
+      <div class="bg-[#FAF6F3] border border-[#E0D5C9] p-3 text-xs space-y-1.5 font-sans">
+        <p class="m-0 text-gray-500 font-bold text-[0.58rem] uppercase">PRODUCT: <span id="targetItemName" class="text-[#1A1A1A] font-black"></span></p>
+        <p class="m-0 text-gray-500 font-bold text-[0.58rem] uppercase">NEW STATUS: <span id="targetItemStatus" class="text-[#A33C08] font-black"></span></p>
+        <p class="m-0 text-gray-500 font-bold text-[0.58rem] uppercase"><span id="targetItemDateLabel">EXPECTED DELIVERY</span>: <span id="targetItemDate" class="text-[#1A1A1A] font-black font-mono"></span></p>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+      <button type="button" onclick="closeUpdateItemModal()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-[#1A1A1A] text-[0.62rem] font-extrabold uppercase tracking-widest cursor-pointer border-none transition-colors">
+        CANCEL
+      </button>
+      <button type="button" onclick="confirmItemStatusUpdateSubmit()" class="px-5 py-2.5 bg-[#A33C08] hover:bg-black text-white text-[0.62rem] font-black uppercase tracking-widest cursor-pointer border-none transition-colors shadow-xs">
+        CONFIRM UPDATE
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let targetItemFormId = null;
+
+  function openUpdateItemModal(itemId, productName, formId, selectId, dateId) {
+    const selectEl = document.getElementById(selectId);
+    const dateEl = document.getElementById(dateId);
+    const selectedVal = selectEl ? selectEl.value : '';
+
+    // Validate expected date before opening confirmation modal
+    if (selectedVal !== 'CANCELLED' && selectedVal !== 'REFUNDED') {
+      if (!dateEl || !dateEl.value) {
+        if (window.showToastAlert) {
+          window.showToastAlert('Expected date is required when updating status.', 'error');
+        } else {
+          alert('Expected date is required when updating status.');
+        }
+        return;
+      }
+      
+      const todayStr = new Date().toISOString().split('T')[0];
+      if (dateEl.value < todayStr) {
+        if (window.showToastAlert) {
+          window.showToastAlert('Invalid Date! Expected date cannot be earlier than today.', 'error');
+        } else {
+          alert('Invalid Date! Expected date cannot be earlier than today.');
+        }
+        return;
+      }
+    }
+
+    targetItemFormId = formId;
+    const targetItemName = document.getElementById('targetItemName');
+    const targetItemStatus = document.getElementById('targetItemStatus');
+    const targetItemDateLabel = document.getElementById('targetItemDateLabel');
+    const targetItemDate = document.getElementById('targetItemDate');
+    const modal = document.getElementById('updateItemStatusModal');
+
+    if (targetItemName) targetItemName.textContent = productName;
+    if (selectEl && targetItemStatus) {
+      targetItemStatus.textContent = selectEl.options[selectEl.selectedIndex].text;
+      
+      if (targetItemDateLabel) {
+        if (selectedVal === 'RETURN_REQUESTED') {
+          targetItemDateLabel.textContent = 'SCHEDULE PICKUP DATE';
+        } else if (selectedVal === 'RETURN_APPROVED') {
+          targetItemDateLabel.textContent = 'EXPECTED PICKUP DATE';
+        } else if (selectedVal === 'RETURN_PICKUP') {
+          targetItemDateLabel.textContent = 'PICKUP DATE';
+        } else if (selectedVal === 'RETURNED') {
+          targetItemDateLabel.textContent = 'RETURN DATE';
+        } else {
+          targetItemDateLabel.textContent = 'EXPECTED DELIVERY DATE';
+        }
+      }
+    }
+    if (dateEl && targetItemDate) {
+      const rawVal = dateEl.value;
+      if (rawVal && rawVal.includes('-')) {
+        const parts = rawVal.split('-');
+        targetItemDate.textContent = parts[2] + '/' + parts[1] + '/' + parts[0];
+      } else {
+        targetItemDate.textContent = rawVal || 'Not specified';
+      }
+    }
+
+    if (modal) {
+      document.body.appendChild(modal);
+      document.body.style.overflow = 'hidden';
+      modal.classList.remove('hidden');
+    }
+  }
+
+  function closeUpdateItemModal() {
+    const modal = document.getElementById('updateItemStatusModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    targetItemFormId = null;
+  }
+
+  function confirmItemStatusUpdateSubmit() {
+    if (targetItemFormId) {
+      const form = document.getElementById(targetItemFormId);
+      if (form) form.submit();
+    }
+  }
+
+  function openUpdateStatusModal() {
+    const selectEl = document.getElementById('orderStatusSelect');
+    const dateInput = document.querySelector('input[name="expected_delivery_date"][form="update-order-form"]');
+    const targetStatusText = document.getElementById('targetStatusText');
+    const cancelNoticeBox = document.getElementById('cancelNoticeBox');
+    const modal = document.getElementById('updateStatusModal');
+
+    if (selectEl && targetStatusText) {
+      const selectedOptionText = selectEl.options[selectEl.selectedIndex].text;
+      const selectedOptionVal = selectEl.value;
+
+      if (selectedOptionVal !== 'CANCELLED' && selectedOptionVal !== 'REFUNDED') {
+        if (dateInput) {
+          if (!dateInput.value) {
+            if (window.showToastAlert) {
+              window.showToastAlert('Expected delivery date is required when updating order status.', 'error');
+            } else {
+              alert('Expected delivery date is required when updating order status.');
+            }
+            return;
+          }
+
+          const todayStr = new Date().toISOString().split('T')[0];
+          if (dateInput.value < todayStr) {
+            if (window.showToastAlert) {
+              window.showToastAlert('Invalid Date! Expected delivery date cannot be earlier than today.', 'error');
+            } else {
+              alert('Invalid Date! Expected delivery date cannot be earlier than today.');
+            }
+            return;
+          }
+        }
+      }
+
+      targetStatusText.textContent = selectedOptionText;
+
+      if (cancelNoticeBox) {
+        if (selectedOptionVal === 'CANCELLED') {
+          cancelNoticeBox.classList.remove('hidden');
+        } else {
+          cancelNoticeBox.classList.add('hidden');
+        }
+      }
+    }
+
+    if (modal) {
+      document.body.appendChild(modal);
+      document.body.style.overflow = 'hidden';
+      modal.classList.remove('hidden');
+    }
+  }
+
+  function closeUpdateStatusModal() {
+    const modal = document.getElementById('updateStatusModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+  }
+
+  function confirmStatusUpdateSubmit() {
+    const form = document.getElementById('update-order-form');
+    if (form) form.submit();
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    // Auto-dismiss notification alert banners after 3.5 seconds
+    setTimeout(function() {
+      const alerts = document.querySelectorAll('.msg-alert-banner');
+      alerts.forEach(function(alert) {
+        alert.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-10px)';
+        setTimeout(function() { alert.remove(); }, 600);
+      });
+    }, 3500);
+
+    // Dynamic item date label update
+    document.querySelectorAll('select[id^="item-status-select-"]').forEach(select => {
+      select.addEventListener('change', function() {
+        const itemId = this.id.replace('item-status-select-', '');
+        const label = document.getElementById('item-date-label-' + itemId);
+        if (label) {
+          if (this.value === 'RETURN_REQUESTED') {
+            label.textContent = 'SCHEDULE PICKUP DATE';
+          } else if (this.value === 'RETURN_APPROVED') {
+            label.textContent = 'EXPECTED PICKUP DATE';
+          } else if (this.value === 'RETURN_PICKUP') {
+            label.textContent = 'PICKUP DATE';
+          } else if (this.value === 'RETURNED') {
+            label.textContent = 'RETURN DATE';
+          } else {
+            label.textContent = 'EXPECTED DELIVERY DATE';
+          }
+        }
+      });
+    });
+
+    const orderStatusSelect = document.getElementById('orderStatusSelect');
+    if (orderStatusSelect) {
+      orderStatusSelect.addEventListener('change', function() {
+        const val = this.value;
+        const genLabel = document.querySelector('#general-date-label span');
+        if (genLabel) {
+          if (val === 'RETURN_REQUESTED') {
+            genLabel.textContent = 'SCHEDULE PICKUP DATE';
+          } else if (val === 'RETURN_APPROVED') {
+            genLabel.textContent = 'EXPECTED PICKUP DATE';
+          } else if (val === 'RETURN_PICKUP') {
+            genLabel.textContent = 'PICKUP DATE';
+          } else if (val === 'RETURNED') {
+            genLabel.textContent = 'RETURN DATE';
+          } else {
+            genLabel.textContent = 'EXPECTED DELIVERY';
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}
+

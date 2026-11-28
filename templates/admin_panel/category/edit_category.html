@@ -1,0 +1,423 @@
+{% extends 'admin_panel/base/base.html' %}
+{% block title %}Edit Category — Zitarra Admin{% endblock %}
+
+{% block extra_head %}
+{% endblock %}
+
+{% block content %}
+<div class="w-full h-screen flex flex-col bg-white font-sans overflow-hidden">
+
+  <!-- Header -->  <!-- Header Bar -->
+  <header class="bg-white border-b border-[#e8e8e8] flex items-center justify-between px-4 md:px-8 h-[70px] shrink-0 w-full z-10">
+    <div class="flex items-center gap-4">
+      <button id="sidebar-toggle" class="md:hidden text-gray-500 hover:text-[#1A1A1A] focus:outline-none cursor-pointer" title="Toggle Menu">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <a href="{% url 'admin_dashboard' %}" class="text-[1.2rem] font-black tracking-[0.25em] uppercase text-[#1A1A1A] no-underline">ZITARRA</a>
+    </div>
+
+    <!-- User Profile Header -->
+    <div class="flex items-center gap-3.5">
+      <div class="text-right select-none">
+        <p class="text-[0.48rem] font-extrabold tracking-[0.2em] uppercase text-gray-400 leading-none mb-1.5">ADMIN ACCESS</p>
+        <p class="text-[0.75rem] font-bold text-[#1A1A1A] leading-none">{{ admin_name|default:request.user.fullname|default:request.user.username|default:"Admin" }}</p>
+      </div>
+      <div class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center bg-gray-50 text-gray-500 hover:border-[#1A1A1A] transition-colors cursor-pointer">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex flex-1 flex-row h-[calc(100vh-70px)] overflow-hidden">
+
+    <!-- Sidebar (same as add_category) -->    <!-- Admin Sidebar Navigation -->
+    {% include 'admin_panel/includes/sidebar.html' with active_page='category' %}
+
+    <!-- Main Content -->
+    <main class="flex-1 bg-[#FDFBF9] flex flex-col h-full overflow-y-auto">
+      <form method="POST" enctype="multipart/form-data" class="flex flex-col h-full">
+        {% csrf_token %}
+
+        <!-- Page header -->
+        <div class="px-10 pt-8 pb-6 shrink-0">
+          <div class="flex items-center justify-between mb-4">
+            <h1 id="pageTitleDisplay"
+              class="text-[2.2rem] font-black uppercase tracking-tight text-[#1A1A1A] leading-none">{{ category.name }}
+            </h1>
+            <div class="flex items-center gap-3">
+              <a href="{% url 'admin_category' %}"
+                class="border border-[#1A1A1A] text-[#1A1A1A] text-[0.62rem] font-black tracking-[0.15em] uppercase px-6 py-[10px] hover:bg-gray-100 transition-colors no-underline">DISCARD</a>
+              <button type="submit"
+                class="bg-[#E8500A] text-white text-[0.62rem] font-black tracking-[0.15em] uppercase px-6 py-[10px] hover:bg-[#c94008] transition-colors flex items-center gap-2">
+                SAVE CHANGES
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="border-b border-[#1A1A1A]"></div>
+        </div>
+
+
+
+        <!-- Form body -->
+        <div class="flex-1 px-10 pb-10 overflow-y-auto">
+          <div class="border border-[#e8e8e8] p-8">
+            <div class="flex gap-10">
+
+              <!-- LEFT -->
+              <div class="flex-1">
+                <!-- Basic Specification -->
+                <div class="flex items-center gap-2.5 mb-6">
+                  <div class="w-1 h-5 bg-[#A33C08]"></div>
+                  <h2 class="text-[0.72rem] font-black uppercase tracking-[0.18em] text-[#1A1A1A]">Basic Specification
+                  </h2>
+                </div>
+                <div class="mb-5">
+                  <label
+                    class="text-[0.52rem] font-bold uppercase tracking-[0.16em] text-gray-400 block mb-1.5">Category
+                    Name *</label>
+                  <input type="text" name="name" id="categoryNameInput"
+                    class="w-full border border-gray-300 px-3.5 py-[11px] text-[0.72rem] font-medium text-[#1A1A1A] outline-none bg-white transition-colors duration-200 focus:border-[#1A1A1A] rounded-none"
+                    value="{{ category.name }}" oninput="updateTitle(this.value)" required />
+                  <p id="categoryNameError" class="text-[0.6rem] font-bold text-red-600 mt-1 hidden"></p>
+                </div>
+                <div class="mb-8">
+                  <div class="flex justify-between items-center mb-1.5">
+                    <label class="text-[0.52rem] font-bold uppercase tracking-[0.16em] text-gray-400 block">Description (Max 500 chars)</label>
+                    <span id="catEditDescCounter" class="text-[0.55rem] font-mono font-bold text-gray-400 uppercase tracking-wider">{{ category.description|length|default:0 }} / 500</span>
+                  </div>
+                  <textarea name="description" id="categoryDescInput" rows="5" maxlength="500"
+                    oninput="document.getElementById('catEditDescCounter').textContent = this.value.length + ' / 500'"
+                    class="w-full border border-gray-300 px-3.5 py-[11px] text-[0.72rem] font-medium text-[#1A1A1A] outline-none bg-white transition-colors duration-200 focus:border-[#1A1A1A] rounded-none resize-none">{{ category.description }}</textarea>
+                  <p id="categoryDescError" class="text-[0.6rem] font-bold text-red-600 mt-1 hidden"></p>
+                </div>
+
+                <!-- Offer Management -->
+                <div class="flex items-center gap-2.5 mb-6">
+                  <div class="w-1 h-5 bg-[#1A1A1A]"></div>
+                  <h2 class="text-[0.72rem] font-black uppercase tracking-[0.18em] text-[#1A1A1A]">Offer Management</h2>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                  <div>
+                    <label
+                      class="text-[0.52rem] font-bold uppercase tracking-[0.16em] text-gray-400 block mb-1.5">Campaign
+                      Discount %</label>
+                    <div class="relative">
+                      <input type="number" name="discount" id="categoryDiscountInput"
+                        class="w-full border border-gray-300 px-3.5 py-[11px] text-[0.72rem] font-medium text-[#1A1A1A] outline-none bg-white transition-colors duration-200 focus:border-[#1A1A1A] rounded-none pr-8"
+                        value="{{ category.discount }}" min="0" max="90" />
+                      <span
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-[0.65rem] font-bold text-gray-400">%</span>
+                    </div>
+                    <p id="categoryDiscountError" class="text-[0.6rem] font-bold text-red-600 mt-1 hidden"></p>
+                  </div>
+                  <div>
+                    <label
+                      for="categoryExpiryDate"
+                      class="text-[0.52rem] font-bold uppercase tracking-[0.16em] text-gray-400 block mb-1.5">Campaign
+                      Expiry Date</label>
+                    <input type="date" name="expiry_date" id="categoryExpiryDate"
+                      min="{{ today_str }}"
+                      class="w-full border border-gray-300 px-3.5 py-[9px] text-[0.72rem] font-medium text-[#1A1A1A] outline-none bg-white transition-colors duration-200 focus:border-[#1A1A1A] rounded-none cursor-pointer"
+                      value="{% if category.expiry_date %}{{ category.expiry_date|date:'Y-m-d' }}{% endif %}" />
+                    <p id="expiryDateError" class="text-[0.6rem] font-bold text-red-600 mt-1 hidden"></p>
+                  </div>
+                </div>
+
+                <!-- Visibility Status -->
+                <div class="border-l-4 border-[#E8500A] pl-4 py-3 bg-[#fafafa] flex items-center justify-between pr-4">
+                  <div>
+                    <p class="text-[0.6rem] font-black uppercase tracking-[0.14em] text-[#1A1A1A] mb-1">Visibility
+                      Status</p>
+                    <p class="text-[0.52rem] font-medium text-gray-500 uppercase tracking-wider">Determine if this
+                      category is live on the storefront</p>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <label class="relative inline-block w-12 h-[26px]">
+                      <input type="checkbox" name="is_active" id="visibilityToggle" {% if category.is_active %}checked{% endif %} onchange="updateStatusLabel()" class="peer opacity-0 w-0 h-0" />
+                      <span
+                        class="absolute cursor-pointer top-0 left-0 right-0 bottom-0 bg-gray-300 rounded-full transition-all duration-300 before:absolute before:content-[''] before:h-5 before:w-5 before:left-[3px] before:bottom-[3px] before:bg-white before:rounded-full before:transition-all before:duration-300 peer-checked:bg-[#E8500A] peer-checked:before:translate-x-[22px]"></span>
+                    </label>
+                    <span id="statusLabel"
+                      class="text-[0.6rem] font-black uppercase tracking-widest {% if category.is_active %}text-[#E8500A]{% else %}text-gray-400{% endif %}">
+                      {% if category.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RIGHT: Identity Media -->
+              <div class="w-[280px] shrink-0">
+                <div class="flex items-center gap-2.5 mb-4">
+                  <div class="w-1 h-5 bg-[#1A1A1A]"></div>
+                  <h2 class="text-[0.72rem] font-black uppercase tracking-[0.18em] text-[#1A1A1A]">Identity Media</h2>
+                </div>
+                <div class="relative overflow-hidden bg-[#1a1a1a] h-[250px]">
+                  <img id="imagePreview"
+                    src="{% if category.image %}{{ category.image.url }}{% else %}https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=400&q=80{% endif %}"
+                    alt="{{ category.name }}" class="w-full h-full object-cover opacity-60" />
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <label class="cursor-pointer w-full h-full">
+                      <input type="file" name="image" accept="image/*" onchange="previewCatImage(this)"
+                        class="hidden" />
+                      <div class="w-full h-full flex flex-col items-center justify-center bg-black/45">
+                        <div class="w-10 h-10 bg-white flex items-center justify-center mb-3">
+                          <svg class="w-5 h-5 text-[#1A1A1A]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                          </svg>
+                        </div>
+                        <p class="text-[0.52rem] font-black uppercase tracking-[0.16em] text-white">Drop New Master
+                          Image</p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+                <p class="text-[0.48rem] font-bold uppercase tracking-wider text-gray-400 mt-2">Recommended: 800×600px.
+                  JPG or PNG.</p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+
+<script>
+  function updateTitle(val) {
+    document.getElementById('pageTitleDisplay').textContent = val.trim() ? val.toUpperCase() : '{{ category.name|upper }}';
+  }
+  function updateStatusLabel() {
+    const checked = document.getElementById('visibilityToggle').checked;
+    const label = document.getElementById('statusLabel');
+    label.textContent = checked ? 'Active' : 'Inactive';
+    if (checked) {
+      label.classList.remove('text-gray-400');
+      label.classList.add('text-[#E8500A]');
+    } else {
+      label.classList.remove('text-[#E8500A]');
+      label.classList.add('text-gray-400');
+    }
+  }
+  function showCustomAlert(message) {
+    const existing = document.getElementById('custom-toast-alert');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'custom-toast-alert';
+    toast.className = 'fixed top-6 left-1/2 -translate-x-1/2 z-[100] bg-[#FFECEF] border border-[#FF3B30] text-[#FF3B30] px-6 py-4 rounded shadow-2xl flex items-center gap-3 transition-all duration-300 transform -translate-y-4 opacity-0 max-w-[90%] w-[450px]';
+    toast.innerHTML = `
+      <svg class="w-5 h-5 shrink-0 text-[#FF3B30]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+      <div class="flex-1 text-[0.6rem] font-black uppercase tracking-wider leading-relaxed">${message}</div>
+      <button type="button" onclick="this.parentElement.remove()" class="text-[#FF3B30] hover:opacity-70 transition-opacity font-bold text-[0.8rem]">&times;</button>
+    `;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.remove('-translate-y-4', 'opacity-0');
+    }, 10);
+
+    setTimeout(() => {
+      if (toast.parentElement) {
+        toast.classList.add('-translate-y-4', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }
+    }, 4500);
+  }
+
+  const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif'];
+  const ALLOWED_IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'avif'];
+
+  function previewCatImage(input) {
+    if (input.files && input.files[0]) {
+      const file = input.files[0];
+      const ext = file.name ? file.name.split('.').pop().toLowerCase() : '';
+      const isValidType = file.type && ALLOWED_IMAGE_TYPES.includes(file.type.toLowerCase());
+      const isValidExt = ALLOWED_IMAGE_EXTS.includes(ext);
+
+      if (!isValidType && !isValidExt) {
+        showCustomAlert("INVALID FILE FORMAT! PLEASE SELECT ONLY IMAGE FILES (JPG, PNG, WEBP, AVIF).");
+        input.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) { document.getElementById('imagePreview').src = e.target.result; };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function showCategoryFieldError(id, errorId, message) {
+    const errEl = document.getElementById(errorId);
+    const inputEl = document.getElementById(id);
+    if (errEl) {
+      errEl.textContent = message;
+      errEl.classList.remove('hidden');
+    }
+    if (inputEl) {
+      inputEl.classList.add('border-red-500');
+    }
+  }
+
+  function clearCategoryFieldError(id, errorId) {
+    const errEl = document.getElementById(errorId);
+    const inputEl = document.getElementById(id);
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+    }
+    if (inputEl) {
+      inputEl.classList.remove('border-red-500');
+    }
+  }
+
+  function validateCategoryForm() {
+    clearCategoryFieldError('categoryNameInput', 'categoryNameError');
+    clearCategoryFieldError('categoryDiscountInput', 'categoryDiscountError');
+    clearCategoryFieldError('categoryExpiryDate', 'expiryDateError');
+    clearCategoryFieldError('categoryDescInput', 'categoryDescError');
+
+    let isValid = true;
+    let firstInvalid = null;
+
+    // 1. Name validation
+    const nameEl = document.getElementById('categoryNameInput');
+    const rawName = nameEl ? nameEl.value : '';
+    const nameVal = rawName.trim();
+    if (!nameVal) {
+      showCategoryFieldError('categoryNameInput', 'categoryNameError', 'Category name is required.');
+      isValid = false;
+      if (!firstInvalid) firstInvalid = nameEl;
+    } else if (rawName.startsWith(' ') || rawName.endsWith(' ')) {
+      showCategoryFieldError('categoryNameInput', 'categoryNameError', 'Category name cannot start or end with a space.');
+      isValid = false;
+      if (!firstInvalid) firstInvalid = nameEl;
+    } else if (/\s{2,}/.test(rawName)) {
+      showCategoryFieldError('categoryNameInput', 'categoryNameError', 'Category name cannot contain consecutive spaces.');
+      isValid = false;
+      if (!firstInvalid) firstInvalid = nameEl;
+    } else if (nameVal.length < 2) {
+      showCategoryFieldError('categoryNameInput', 'categoryNameError', 'Category name must be at least 2 characters.');
+      isValid = false;
+      if (!firstInvalid) firstInvalid = nameEl;
+    } else if (nameVal.length > 100) {
+      showCategoryFieldError('categoryNameInput', 'categoryNameError', 'Category name cannot exceed 100 characters.');
+      isValid = false;
+      if (!firstInvalid) firstInvalid = nameEl;
+    } else if (!/^[A-Za-z0-9]+([ \-&][A-Za-z0-9]+)*$/.test(nameVal)) {
+      showCategoryFieldError('categoryNameInput', 'categoryNameError', 'Category name can only contain letters, numbers, single spaces, hyphens, and &.');
+      isValid = false;
+      if (!firstInvalid) firstInvalid = nameEl;
+    }
+
+    // 2. Description validation
+    const descEl = document.getElementById('categoryDescInput');
+    const descVal = descEl ? descEl.value : '';
+    if (descVal && descVal.length > 500) {
+      showCategoryFieldError('categoryDescInput', 'categoryDescError', 'Description cannot exceed 500 characters.');
+      isValid = false;
+      if (!firstInvalid) firstInvalid = descEl;
+    }
+
+    // 3. Discount validation
+    const discEl = document.getElementById('categoryDiscountInput');
+    const discVal = discEl ? discEl.value.trim() : '';
+    if (discVal !== '') {
+      const discNum = parseInt(discVal, 10);
+      if (isNaN(discNum) || discNum < 0 || discNum > 90) {
+        showCategoryFieldError('categoryDiscountInput', 'categoryDiscountError', 'Discount must be an integer between 0% and 90%.');
+        isValid = false;
+        if (!firstInvalid) firstInvalid = discEl;
+      }
+    }
+
+    // 4. Expiry Date validation
+    const today = '{{ today_str|default:"" }}' || new Date().toISOString().split('T')[0];
+    const expiryEl = document.getElementById('categoryExpiryDate');
+    const expiryVal = expiryEl ? expiryEl.value : '';
+    if (expiryVal && expiryVal < today) {
+      showCategoryFieldError('categoryExpiryDate', 'expiryDateError', 'Campaign expiry date cannot be in the past.');
+      isValid = false;
+      if (!firstInvalid) firstInvalid = expiryEl;
+    }
+
+    if (!isValid && firstInvalid) {
+      firstInvalid.focus();
+      if (firstInvalid.scrollIntoView) {
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    return isValid;
+  }
+
+  // Auto-hide alert messages and form setup
+  document.addEventListener('DOMContentLoaded', () => {
+    const today = '{{ today_str|default:"" }}' || new Date().toISOString().split('T')[0];
+    const expiryInput = document.getElementById('categoryExpiryDate');
+    if (expiryInput) {
+      if (!expiryInput.min || expiryInput.min < today) {
+        expiryInput.min = today;
+      }
+      expiryInput.addEventListener('change', () => {
+        if (expiryInput.value && expiryInput.value >= today) {
+          clearCategoryFieldError('categoryExpiryDate', 'expiryDateError');
+        }
+      });
+    }
+
+    const nameInput = document.getElementById('categoryNameInput');
+    if (nameInput) {
+      nameInput.addEventListener('input', () => {
+        if (nameInput.value.trim().length >= 2) {
+          clearCategoryFieldError('categoryNameInput', 'categoryNameError');
+        }
+      });
+    }
+
+    const discInput = document.getElementById('categoryDiscountInput');
+    if (discInput) {
+      discInput.addEventListener('input', () => {
+        const val = parseInt(discInput.value, 10);
+        if (!discInput.value || (!isNaN(val) && val >= 0 && val <= 90)) {
+          clearCategoryFieldError('categoryDiscountInput', 'categoryDiscountError');
+        }
+      });
+    }
+
+    const form = document.querySelector('form');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        if (!validateCategoryForm()) {
+          e.preventDefault();
+        }
+      });
+    }
+
+    setTimeout(() => {
+      document.querySelectorAll('.msg-alert').forEach(el => {
+        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease, max-height 0.5s ease, margin 0.5s ease, padding 0.5s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        setTimeout(() => {
+          el.style.maxHeight = '0';
+          el.style.padding = '0';
+          el.style.margin = '0';
+          el.style.border = 'none';
+          setTimeout(() => el.remove(), 500);
+        }, 300);
+      });
+    }, 3000);
+  });
+</script>
+
+{% endblock %}

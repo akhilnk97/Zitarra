@@ -3,133 +3,184 @@
 
 {% block content %}
 
-<!-- HERO -->
-<section class="grid grid-cols-2 h-[780px] overflow-hidden items-stretch opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv">
-  <div class="flex flex-col justify-center px-12 bg-[#FFF8F6] h-[780px]">
-    <h1 class="text-[60px] font-bold uppercase leading-none text-brand-dark mb-5">Engineered<br>For<br>Precision</h1>
-    <p class="text-[18px] text-[#5A4136] leading-[1.65] max-w-[340px] mb-8">High-fidelity instruments designed for the modern professional, uncompromising technical specifications.</p>
-    <a href="#shop" class="inline-block bg-brand-orange text-white text-[0.68rem] font-bold tracking-[0.18em] uppercase px-7 py-[13px] no-underline border-none cursor-pointer rounded-full relative overflow-hidden transition-all duration-200 hover:bg-[#c94008] hover:-translate-y-[1px] active:translate-y-0 active:scale-95 self-start before:content-[''] before:absolute before:top-0 before:left-[-80%] before:w-[50%] before:h-full before:bg-gradient-to-r before:from-transparent before:via-white/18 before:to-transparent before:skew-x-[-20deg] before:transition-all before:duration-500 hover:before:left-[130%]">Shop Now</a>
+<!-- HERO BANNER (Luxury Sliding Carousel with Physics-Based Smooth Transition) -->
+{% if hero_banners %}
+<section id="hero-banner-section" class="relative bg-[#FFF8F6] md:min-h-[600px] lg:h-[720px] overflow-hidden border-b border-gray-200/80 group select-none">
+  <!-- Sliding Carousel Track -->
+  <div id="hero-track" class="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]" style="will-change: transform;">
+    {% for b in hero_banners %}
+    <div class="hero-slide w-full h-full flex-shrink-0 grid grid-cols-1 md:grid-cols-2 items-stretch" data-index="{{ forloop.counter0 }}">
+      
+      <!-- Left Content Column -->
+      <div class="flex flex-col justify-center px-5 sm:px-8 md:px-12 lg:px-20 py-10 sm:py-12 md:py-16 bg-[#FFF8F6] z-10 box-border">
+        <div class="max-w-xl">
+
+          <!-- Main Title -->
+          <h1 class="hero-anim-item hero-title text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tight text-brand-dark leading-[1.05] mb-4 sm:mb-6 break-words transition-all duration-700 delay-150 transform {% if not forloop.first %}translate-y-4 opacity-0{% else %}translate-y-0 opacity-100{% endif %}">
+            {{ b.clean_title }}
+          </h1>
+
+          <!-- Description -->
+          <p class="hero-anim-item hero-desc text-sm md:text-base text-[#5A4136] leading-relaxed max-w-md mb-6 sm:mb-8 font-medium transition-all duration-700 delay-250 transform {% if not forloop.first %}translate-y-4 opacity-0{% else %}translate-y-0 opacity-100{% endif %}">
+            Explore handcrafted precision instruments and exclusive seasonal offers available across Zitarra.
+          </p>
+
+          <!-- CTA Button -->
+          <div class="hero-anim-item hero-cta transition-all duration-700 delay-350 transform {% if not forloop.first %}translate-y-4 opacity-0 scale-95{% else %}translate-y-0 opacity-100 scale-100{% endif %}">
+            <a href="{% url 'track_banner_click' b.id %}"
+               class="inline-flex items-center gap-3 bg-[#A33C08] text-white text-[0.7rem] sm:text-xs font-black tracking-[0.2em] uppercase px-6 sm:px-8 py-3.5 sm:py-4 no-underline rounded-full shadow-xl hover:bg-black transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 self-start group/btn">
+              <span>EXPLORE CAMPAIGN</span>
+              <svg class="w-4 h-4 transform group-hover/btn:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Image Column (Ken Burns Zoom Effect) -->
+      <div class="relative h-[300px] sm:h-[380px] md:h-full bg-gray-950 overflow-hidden">
+        <a href="{% url 'track_banner_click' b.id %}" class="block w-full h-full relative overflow-hidden">
+          <img src="{{ b.image.url }}" alt="{{ b.title }}"
+               class="hero-banner-img w-full h-full object-cover object-center block transition-transform duration-[6000ms] ease-out transform {% if forloop.first %}scale-108{% else %}scale-100{% endif %}" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none md:hidden"></div>
+        </a>
+      </div>
+
+    </div>
+    {% endfor %}
   </div>
-  <div class="relative overflow-hidden bg-[#9B6840] h-[780px]">
-    <img src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=900&q=90" alt="Electric Guitarist" class="w-full h-[780px] object-cover object-top block" />
+
+  {% if hero_banners|length > 1 %}
+  <!-- Bottom-Left Carousel Navigation Dots -->
+  <div id="hero-nav-controls" class="absolute bottom-4 left-1/2 -translate-x-1/2 md:translate-x-0 md:bottom-8 md:left-12 lg:left-20 z-30 flex items-center select-none">
+    <div class="flex items-center gap-2">
+      {% for b in hero_banners %}
+      <span onclick="goToHeroSlide({{ forloop.counter0 }})" class="hero-dot h-2.5 md:h-3 rounded-full cursor-pointer transition-all duration-300 {% if forloop.first %}bg-[#A33C08] w-7 md:w-8{% else %}bg-white/60 md:bg-gray-300 hover:bg-white md:hover:bg-gray-400 w-2.5 md:w-3{% endif %}"></span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</section>
+{% else %}
+<!-- FALLBACK STATIC HERO -->
+<section class="grid grid-cols-1 md:grid-cols-2 min-h-[560px] lg:h-[780px] overflow-hidden items-stretch opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv">
+  <div class="flex flex-col justify-center px-6 sm:px-10 md:px-12 py-12 md:py-16 bg-[#FFF8F6] md:h-full">
+    <h1 class="text-4xl sm:text-5xl lg:text-[60px] font-bold uppercase leading-none text-brand-dark mb-5">Engineered<br>For<br>Precision</h1>
+    <p class="text-base sm:text-[18px] text-[#5A4136] leading-[1.65] max-w-[340px] mb-8">High-fidelity instruments designed for the modern professional, uncompromising technical specifications.</p>
+    <a href="/shop/" class="inline-block bg-brand-orange text-white text-[0.68rem] font-bold tracking-[0.18em] uppercase px-7 py-[13px] no-underline border-none cursor-pointer rounded-full relative overflow-hidden transition-all duration-200 hover:bg-[#c94008] hover:-translate-y-[1px] active:translate-y-0 active:scale-95 self-start before:content-[''] before:absolute before:top-0 before:left-[-80%] before:w-[50%] before:h-full before:bg-gradient-to-r before:from-transparent before:via-white/18 before:to-transparent before:skew-x-[-20deg] before:transition-all before:duration-500 hover:before:left-[130%]">Shop Now</a>
+  </div>
+  <div class="relative overflow-hidden bg-[#9B6840] h-[300px] sm:h-[400px] md:h-full">
+    <img src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=900&q=90" alt="Electric Guitarist" class="w-full h-full object-cover object-top block" />
     <div class="absolute inset-0 bg-[#64370a]/18 pointer-events-none"></div>
   </div>
 </section>
+{% endif %}
 
 <!-- BRANDS -->
-<div class="flex items-center justify-around h-[93.8px] px-8 border-t border-b border-gray-200 bg-white max-w-[1280px] w-full mx-auto">
-  <span class="text-2xl font-bold tracking-[0.3em] uppercase text-gray-300 cursor-pointer transition-colors duration-200 hover:text-gray-500">Casio</span>
-  <span class="text-2xl font-bold tracking-[0.3em] uppercase text-gray-300 cursor-pointer transition-colors duration-200 hover:text-gray-500">Kadence</span>
-  <span class="text-2xl font-bold tracking-[0.3em] uppercase text-gray-300 cursor-pointer transition-colors duration-200 hover:text-gray-500">Fender</span>
-  <span class="text-2xl font-bold tracking-[0.3em] uppercase text-gray-300 cursor-pointer transition-colors duration-200 hover:text-gray-500">Yamaha</span>
+<div class="flex flex-wrap items-center justify-center sm:justify-around gap-x-6 gap-y-3 py-5 sm:py-0 sm:h-[93.8px] px-4 sm:px-8 border-t border-b border-gray-200 bg-white max-w-[1280px] w-full mx-auto">
+  <a href="{% url 'shop' %}?brand=Casio" class="text-sm sm:text-lg md:text-2xl font-bold tracking-[0.2em] sm:tracking-[0.3em] uppercase text-gray-300 cursor-pointer transition-colors duration-200 hover:text-gray-500 no-underline">Casio</a>
+  <a href="{% url 'shop' %}?brand=Kadence" class="text-sm sm:text-lg md:text-2xl font-bold tracking-[0.2em] sm:tracking-[0.3em] uppercase text-gray-300 cursor-pointer transition-colors duration-200 hover:text-gray-500 no-underline">Kadence</a>
+  <a href="{% url 'shop' %}?brand=Fender" class="text-sm sm:text-lg md:text-2xl font-bold tracking-[0.2em] sm:tracking-[0.3em] uppercase text-gray-300 cursor-pointer transition-colors duration-200 hover:text-gray-500 no-underline">Fender</a>
+  <a href="{% url 'shop' %}?brand=Yamaha" class="text-sm sm:text-lg md:text-2xl font-bold tracking-[0.2em] sm:tracking-[0.3em] uppercase text-gray-300 cursor-pointer transition-colors duration-200 hover:text-gray-500 no-underline">Yamaha</a>
+  <a href="{% url 'shop' %}?brand=Zitarra" class="text-sm sm:text-lg md:text-2xl font-bold tracking-[0.2em] sm:tracking-[0.3em] uppercase text-gray-300 cursor-pointer transition-colors duration-200 hover:text-gray-500 no-underline">Zitarra</a>
 </div>
 
 <!-- TECHNICAL CLASSIFICATIONS -->
 <section class="bg-white pt-7 pb-0 px-0" id="shop">
-  <div class="pl-6 pb-4">
-    <h2 class="text-3xl font-black tracking-[0.12em] uppercase text-brand-dark mb-0 opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv">Technical Classifications</h2>
+  <div class="px-4 sm:px-6 pb-4">
+    <h2 class="text-xl sm:text-2xl md:text-3xl font-black tracking-[0.1em] sm:tracking-[0.12em] uppercase text-brand-dark mb-0 opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv">Technical Classifications</h2>
   </div>
-  <div class="grid grid-cols-5 gap-0 opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv" style="transition-delay:.08s">
-    <div class="relative overflow-hidden h-[400px] cursor-pointer border-r border-[#d0d0d0] last:border-none group/titem">
-      <img src="https://images.unsplash.com/photo-1525201548942-d8732f6617a0?w=500&q=80" alt="Guitar" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
-      <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
-    </div>
-    <div class="relative overflow-hidden h-[400px] cursor-pointer border-r border-[#d0d0d0] last:border-none group/titem">
-      <img src="https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=500&q=80" alt="Piano" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
-      <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
-    </div>
-    <div class="relative overflow-hidden h-[400px] cursor-pointer border-r border-[#d0d0d0] last:border-none group/titem">
-      <img src="https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=500&q=80" alt="Drums" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
-      <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
-    </div>
-    <div class="relative overflow-hidden h-[400px] cursor-pointer border-r border-[#d0d0d0] last:border-none group/titem">
-      <img src="https://images.pexels.com/photos/210764/pexels-photo-210764.jpeg?w=500&h=400&fit=crop" alt="Flute" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
-      <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
-    </div>
-    <div class="relative overflow-hidden h-[400px] cursor-pointer border-r border-[#d0d0d0] last:border-none group/titem">
-      <img src="https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?w=500&q=80" alt="Ukulele" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
-      <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
-    </div>
-  </div>
-  <div class="grid grid-cols-5 border-t border-b border-[#e0e0e0] bg-white">
-    <button class="flex items-center justify-between px-[18px] py-4 border-r border-[#e0e0e0] last:border-none text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark cursor-pointer bg-white transition-all duration-200 hover:text-brand-orange group/fpill [&.active]:bg-brand-orange [&.active]:text-white fpill" onclick="sp(this)">Guitars <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-brand-orange group-[.active]/fpill:text-white/80 arr">→</span></button>
-    <button class="flex items-center justify-between px-[18px] py-4 border-r border-[#e0e0e0] last:border-none text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark cursor-pointer bg-white transition-all duration-200 hover:text-brand-orange group/fpill [&.active]:bg-brand-orange [&.active]:text-white fpill" onclick="sp(this)">Pianos <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-brand-orange group-[.active]/fpill:text-white/80 arr">→</span></button>
-    <button class="flex items-center justify-between px-[18px] py-4 border-r border-[#e0e0e0] last:border-none text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark cursor-pointer bg-white transition-all duration-200 hover:text-brand-orange group/fpill [&.active]:bg-brand-orange [&.active]:text-white active fpill" onclick="sp(this)">Drums <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-brand-orange group-[.active]/fpill:text-white/80 arr">→</span></button>
-    <button class="flex items-center justify-between px-[18px] py-4 border-r border-[#e0e0e0] last:border-none text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark cursor-pointer bg-white transition-all duration-200 hover:text-brand-orange group/fpill [&.active]:bg-brand-orange [&.active]:text-white fpill" onclick="sp(this)">Flutes <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-brand-orange group-[.active]/fpill:text-white/80 arr">→</span></button>
-    <button class="flex items-center justify-between px-[18px] py-4 border-r border-[#e0e0e0] last:border-none text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark cursor-pointer bg-white transition-all duration-200 hover:text-brand-orange group/fpill [&.active]:bg-brand-orange [&.active]:text-white fpill" onclick="sp(this)">Ukuleles <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-brand-orange group-[.active]/fpill:text-white/80 arr">→</span></button>
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-0 border-t border-b border-[#e0e0e0] bg-white opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv delay-[80ms]">
+    <a href="{% url 'shop' %}?category=Guitars" class="flex flex-col border-r border-b lg:border-b-0 border-[#e0e0e0] cursor-pointer group/titem group/fpill no-underline">
+      <div class="relative overflow-hidden h-[190px] sm:h-[260px] lg:h-[400px] w-full">
+        <img src="/media/categories/guitars.png" alt="Guitars" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
+        <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
+      </div>
+      <div class="flex items-center justify-between px-4 sm:px-[18px] py-3.5 sm:py-4 border-t border-[#e0e0e0] text-[0.65rem] sm:text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark bg-white transition-all duration-200 group-hover/fpill:bg-brand-orange group-hover/fpill:text-white fpill">Guitars <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-white arr">→</span></div>
+    </a>
+    <a href="{% url 'shop' %}?category=Pianos" class="flex flex-col border-r border-b lg:border-b-0 border-[#e0e0e0] cursor-pointer group/titem group/fpill no-underline">
+      <div class="relative overflow-hidden h-[190px] sm:h-[260px] lg:h-[400px] w-full">
+        <img src="/media/categories/pianos.png" alt="Pianos" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
+        <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
+      </div>
+      <div class="flex items-center justify-between px-4 sm:px-[18px] py-3.5 sm:py-4 border-t border-[#e0e0e0] text-[0.65rem] sm:text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark bg-white transition-all duration-200 group-hover/fpill:bg-brand-orange group-hover/fpill:text-white fpill">Pianos <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-white arr">→</span></div>
+    </a>
+    <a href="{% url 'shop' %}?category=Drums" class="flex flex-col border-r border-b lg:border-b-0 border-[#e0e0e0] cursor-pointer group/titem group/fpill no-underline">
+      <div class="relative overflow-hidden h-[190px] sm:h-[260px] lg:h-[400px] w-full">
+        <img src="/media/categories/drums.png" alt="Drums" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
+        <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
+      </div>
+      <div class="flex items-center justify-between px-4 sm:px-[18px] py-3.5 sm:py-4 border-t border-[#e0e0e0] text-[0.65rem] sm:text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark bg-white transition-all duration-200 group-hover/fpill:bg-brand-orange group-hover/fpill:text-white fpill">Drums <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-white arr">→</span></div>
+    </a>
+    <a href="{% url 'shop' %}?category=Tabla" class="flex flex-col border-r border-b sm:border-b-0 border-[#e0e0e0] cursor-pointer group/titem group/fpill no-underline">
+      <div class="relative overflow-hidden h-[190px] sm:h-[260px] lg:h-[400px] w-full">
+        <img src="/media/categories/tabla.png" alt="Tabla" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
+        <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
+      </div>
+      <div class="flex items-center justify-between px-4 sm:px-[18px] py-3.5 sm:py-4 border-t border-[#e0e0e0] text-[0.65rem] sm:text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark bg-white transition-all duration-200 group-hover/fpill:bg-brand-orange group-hover/fpill:text-white fpill">Tabla <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-white arr">→</span></div>
+    </a>
+    <a href="{% url 'shop' %}?category=Violins" class="col-span-2 sm:col-span-1 flex flex-col lg:border-r-0 border-[#e0e0e0] cursor-pointer group/titem group/fpill no-underline">
+      <div class="relative overflow-hidden h-[190px] sm:h-[260px] lg:h-[400px] w-full">
+        <img src="/media/categories/violins.png" alt="Violins" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
+        <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
+      </div>
+      <div class="flex items-center justify-between px-4 sm:px-[18px] py-3.5 sm:py-4 border-t border-[#e0e0e0] text-[0.65rem] sm:text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark bg-white transition-all duration-200 group-hover/fpill:bg-brand-orange group-hover/fpill:text-white fpill">Violins <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-white arr">→</span></div>
+    </a>
   </div>
 </section>
 
 <!-- NEW ACQUISITIONS -->
-<section class="bg-[#f5f5f0] px-6 py-8 pb-10">
-  <div class="flex items-center justify-between mb-5 opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv">
-    <h2 class="text-[2.6rem] font-black tracking-[0.08em] uppercase text-brand-dark m-0 leading-none">New Acquisitions</h2>
-    <a href="#" class="text-[0.62rem] font-bold tracking-[0.14em] uppercase text-brand-orange no-underline hover:underline">View All Inventory</a>
+<section class="bg-[#f5f5f0] px-4 sm:px-6 py-8 pb-10">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv">
+    <h2 class="text-2xl sm:text-3xl md:text-[2.6rem] font-black tracking-[0.08em] uppercase text-brand-dark m-0 leading-none">New Acquisitions</h2>
+    <a href="{% url 'shop' %}" class="text-[0.62rem] font-bold tracking-[0.14em] uppercase text-brand-orange no-underline hover:underline self-start sm:self-auto">View All Inventory</a>
   </div>
-  <div class="grid grid-cols-4 gap-0 border-t border-l border-gray-300 opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv" style="transition-delay:.08s">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-gray-300 opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv delay-[80ms]">
 
-    <div class="border-r border-b border-gray-300 cursor-pointer transition-shadow duration-200 bg-white flex flex-col hover:shadow-[0_6px_24px_rgba(0,0,0,0.12)] hover:z-10 hover:relative group/pcard">
-      <div class="w-full aspect-square overflow-hidden shrink-0 p-4 box-border flex items-center justify-center bg-white">
-        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=85" alt="Guitar" class="w-full h-full object-contain block grayscale transition-all duration-400 group-hover/pcard:grayscale-0"/>
+    {% for product in new_products %}
+    <a href="{% url 'product_detail' product.id %}" class="border-r border-b border-gray-300 cursor-pointer transition-shadow duration-200 bg-white flex flex-col hover:shadow-[0_6px_24px_rgba(0,0,0,0.12)] hover:z-10 hover:relative group/pcard no-underline">
+      <div class="w-full aspect-square overflow-hidden shrink-0 p-3 sm:p-4 box-border flex items-center justify-center bg-white">
+        <img src="{% if product.images.all %}{{ product.images.first.image.url }}{% else %}https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=500&q=80{% endif %}" alt="{{ product.name }}" class="w-full h-full object-contain block grayscale transition-all duration-400 group-hover/pcard:grayscale-0"/>
       </div>
-      <div class="p-4 pb-[18px] border-t border-gray-100 flex-1">
-        <p class="text-[0.5rem] font-bold tracking-[0.2em] uppercase text-gray-300 mb-2">Fender</p>
-        <p class="text-[0.8rem] font-bold uppercase tracking-[0.04em] text-brand-dark leading-[1.4] mb-3">American Professional II<br>Stratocaster</p>
-        <p class="text-[0.8rem] font-normal text-brand-dark">$1,799.99</p>
+      <div class="p-3 sm:p-4 pb-4 sm:pb-[18px] border-t border-gray-100 flex-1">
+        <p class="text-[0.5rem] font-bold tracking-[0.2em] uppercase text-gray-300 mb-1.5 sm:mb-2">{{ product.brand_name }}</p>
+        <p class="text-[0.72rem] sm:text-[0.8rem] font-bold uppercase tracking-[0.04em] text-brand-dark leading-[1.4] mb-2 sm:mb-3 line-clamp-2">{{ product.name }}</p>
+        <div class="flex flex-wrap items-center gap-2">
+          {% if product.has_discount %}
+          <p class="text-[0.75rem] sm:text-[0.8rem] font-bold text-[#E8500A] m-0">₹{{ product.discounted_price|floatformat:2 }}</p>
+          <p class="text-[0.65rem] sm:text-[0.7rem] font-bold text-gray-400 line-through m-0">₹{{ product.display_base_price|floatformat:2 }}</p>
+          {% else %}
+          <p class="text-[0.75rem] sm:text-[0.8rem] font-normal text-brand-dark m-0">₹{{ product.display_base_price|default:product.price }}</p>
+          {% endif %}
+        </div>
       </div>
+    </a>
+    {% empty %}
+    <div class="col-span-full p-8 text-center text-gray-500 font-bold uppercase tracking-wider text-xs">
+      No products available.
     </div>
-
-    <div class="border-r border-b border-gray-300 cursor-pointer transition-shadow duration-200 bg-white flex flex-col hover:shadow-[0_6px_24px_rgba(0,0,0,0.12)] hover:z-10 hover:relative group/pcard">
-      <div class="w-full aspect-square overflow-hidden shrink-0 p-4 box-border flex items-center justify-center bg-white">
-        <img src="https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=600&q=85" alt="Piano" class="w-full h-full object-contain block grayscale transition-all duration-400 group-hover/pcard:grayscale-0"/>
-      </div>
-      <div class="p-4 pb-[18px] border-t border-gray-100 flex-1">
-        <p class="text-[0.5rem] font-bold tracking-[0.2em] uppercase text-gray-300 mb-2">Yamaha</p>
-        <p class="text-[0.8rem] font-bold uppercase tracking-[0.04em] text-brand-dark leading-[1.4] mb-3">C3X Empire Grand Piano</p>
-        <p class="text-[0.8rem] font-normal text-brand-dark">$39,500.00</p>
-      </div>
-    </div>
-
-    <div class="border-r border-b border-gray-300 cursor-pointer transition-shadow duration-200 bg-white flex flex-col hover:shadow-[0_6px_24px_rgba(0,0,0,0.12)] hover:z-10 hover:relative group/pcard">
-      <div class="w-full aspect-square overflow-hidden shrink-0 p-4 box-border flex items-center justify-center bg-white">
-        <img src="https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=600&q=85" alt="Drums" class="w-full h-full object-contain block grayscale transition-all duration-400 group-hover/pcard:grayscale-0"/>
-      </div>
-      <div class="p-4 pb-[18px] border-t border-gray-100 flex-1">
-        <p class="text-[0.5rem] font-bold tracking-[0.2em] uppercase text-gray-300 mb-2">Pearl</p>
-        <p class="text-[0.8rem] font-bold uppercase tracking-[0.04em] text-brand-dark leading-[1.4] mb-3">Masters Maple Complete</p>
-        <p class="text-[0.8rem] font-normal text-brand-dark">$2,450.00</p>
-      </div>
-    </div>
-
-    <div class="border-r border-b border-gray-300 cursor-pointer transition-shadow duration-200 bg-white flex flex-col hover:shadow-[0_6px_24px_rgba(0,0,0,0.12)] hover:z-10 hover:relative group/pcard">
-      <div class="w-full aspect-square overflow-hidden shrink-0 p-4 box-border flex items-center justify-center bg-white">
-        <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=600&q=85" alt="Keyboard" class="w-full h-full object-contain block grayscale transition-all duration-400 group-hover/pcard:grayscale-0"/>
-      </div>
-      <div class="p-4 pb-[18px] border-t border-gray-100 flex-1">
-        <p class="text-[0.5rem] font-bold tracking-[0.2em] uppercase text-gray-300 mb-2">Casio</p>
-        <p class="text-[0.8rem] font-bold uppercase tracking-[0.04em] text-brand-dark leading-[1.4] mb-3">Privia PX-S3100</p>
-        <p class="text-[0.8rem] font-normal text-brand-dark">$849.00</p>
-      </div>
-    </div>
+    {% endfor %}
 
   </div>
 </section>
 
 <!-- EXPERT CONSULTATION -->
-<section class="grid grid-cols-2 h-[545px] overflow-hidden" id="about">
-  <div class="bg-[#FFF8F6] flex flex-col justify-center px-12 py-14 opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv">
-    <h2 class="text-[3.2rem] font-black uppercase leading-none text-brand-dark mb-6">Expert<br>Consultat<br>ion</h2>
+<section class="grid grid-cols-1 md:grid-cols-2 md:h-[545px] overflow-hidden" id="about">
+  <div class="bg-[#FFF8F6] flex flex-col justify-center px-6 sm:px-10 lg:px-12 py-12 md:py-14 opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv">
+    <h2 class="text-3xl sm:text-4xl lg:text-[3.2rem] font-black uppercase leading-none text-brand-dark mb-5 sm:mb-6">Expert<br>Consultation</h2>
     <p class="text-[0.85rem] text-[#5A4136] leading-[1.75] max-w-[340px]">Schedule a private session with our sonic architects to find the instrument engineered exactly for your specific frequency and playing style.</p>
   </div>
-  <div class="relative overflow-hidden h-[545px]">
+  <div class="relative overflow-hidden h-[280px] sm:h-[380px] md:h-[545px]">
     <img src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=900&q=85" alt="Guitar Consultant" class="w-full h-full object-cover object-top grayscale block"/>
   </div>
 </section>
 
 <!-- STAY TUNED -->
-<section class="bg-[#2C1A10] h-[536px] flex items-center justify-center text-center" id="contact">
-  <div class="w-full max-w-[560px] px-6 py-0 opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv">
-    <h2 class="text-[3.8rem] font-black tracking-[0.12em] uppercase text-white mb-5 leading-none">Stay Tuned</h2>
+<section class="bg-[#2C1A10] min-h-[420px] sm:min-h-[536px] py-16 px-4 flex items-center justify-center text-center" id="contact">
+  <div class="w-full max-w-[560px] px-2 sm:px-6 py-0 opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv">
+    <h2 class="text-3xl sm:text-5xl md:text-[3.8rem] font-black tracking-[0.12em] uppercase text-white mb-5 leading-none">Stay Tuned</h2>
     <p class="text-[0.85rem] text-[#b8a090] leading-[1.75] mb-8">Subscribe to receive technical specifications, early access to new arrivals, and architectural sound design insights.</p>
     <form class="w-full max-w-[380px] mx-auto my-0" id="nlf" novalidate>
       <label class="text-[0.55rem] font-bold tracking-[0.18em] uppercase text-[#7a6050] mb-2 block text-left">Email Address</label>
@@ -144,39 +195,161 @@
 
 <script>
 function sp(el){document.querySelectorAll('.fpill').forEach(p=>p.classList.remove('active'));el.classList.add('active')}
-document.getElementById('nlf').addEventListener('submit',function(e){e.preventDefault();const v=document.getElementById('nle').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){document.getElementById('nle').style.borderColor='#ef4444';return;}const b=this.querySelector('button');b.textContent='✓ Subscribed';b.style.background='#16a34a';b.disabled=true;});
+const nlfEl = document.getElementById('nlf');
+if (nlfEl) {
+  nlfEl.addEventListener('submit', function(e){
+    e.preventDefault();
+    const nle = document.getElementById('nle');
+    const v = nle ? nle.value.trim() : '';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){
+      if (nle) nle.style.borderColor='#ef4444';
+      return;
+    }
+    const b = this.querySelector('button');
+    if (b) {
+      b.textContent='✓ Subscribed';
+      b.style.background='#16a34a';
+      b.disabled=true;
+    }
+  });
+}
 const ob=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')});},{threshold:0.1});
 document.querySelectorAll('.rv').forEach(el=>ob.observe(el));
-/* Nav active on click + scroll-spy */
-const navLinks = document.querySelectorAll('.n-links a');
-navLinks.forEach(link => {
-  link.addEventListener('click', () => {
-    navLinks.forEach(l => l.classList.remove('act'));
-    link.classList.add('act');
-  });
-});
-const sections = [
-  { id:'shop',    el: document.getElementById('nav-shop') },
-  { id:'about',   el: document.getElementById('nav-about') },
-  { id:'contact', el: document.getElementById('nav-contact') },
-];
-const homeLink = document.getElementById('nav-home');
-
 window.addEventListener('scroll',()=>{
   const scrolled = window.scrollY > 10;
-  document.getElementById('nav').classList.toggle('scrolled', scrolled);
-  document.getElementById('nav').style.boxShadow = scrolled ? '' : 'none';
-
-  /* scroll-spy */
-  const y = window.scrollY + 80;
-  let active = homeLink;
-  sections.forEach(s => {
-    const sec = document.getElementById(s.id);
-    if (sec && sec.offsetTop <= y) active = s.el;
-  });
-  navLinks.forEach(l => l.classList.remove('act'));
-  if (active) active.classList.add('act');
+  const nav = document.getElementById('nav');
+  if (nav) {
+    nav.classList.toggle('scrolled', scrolled);
+    nav.style.boxShadow = scrolled ? '' : 'none';
+  }
 }, { passive: true });
+
+
+  /* Hero Carousel Controls (Smooth Sliding Track, Touch Swipe & Resilient Autoplay) */
+  let currentHeroIdx = 0;
+  let heroTimer = null;
+  const AUTOPLAY_INTERVAL = 4000;
+  const heroSection = document.getElementById('hero-banner-section');
+  const heroTrack = document.getElementById('hero-track');
+  const heroSlides = document.querySelectorAll('.hero-slide');
+  const heroDots = document.querySelectorAll('.hero-dot');
+  const heroNavControls = document.getElementById('hero-nav-controls');
+
+  function showHeroSlide(idx) {
+    if (!heroSlides.length || !heroTrack) return;
+
+    // Wrap index cyclically
+    const total = heroSlides.length;
+    currentHeroIdx = ((idx % total) + total) % total;
+
+    // Smooth horizontal slide translation
+    heroTrack.style.transform = `translateX(-${currentHeroIdx * 100}%)`;
+
+    // Staggered text & image animations
+    heroSlides.forEach((slide, i) => {
+      const img = slide.querySelector('.hero-banner-img');
+      const title = slide.querySelector('.hero-title');
+      const desc = slide.querySelector('.hero-desc');
+      const cta = slide.querySelector('.hero-cta');
+
+      if (i === currentHeroIdx) {
+        if (img) img.classList.add('scale-108');
+        if (title) { title.classList.remove('translate-y-4', 'opacity-0'); title.classList.add('translate-y-0', 'opacity-100'); }
+        if (desc) { desc.classList.remove('translate-y-4', 'opacity-0'); desc.classList.add('translate-y-0', 'opacity-100'); }
+        if (cta) { cta.classList.remove('translate-y-4', 'opacity-0', 'scale-95'); cta.classList.add('translate-y-0', 'opacity-100', 'scale-100'); }
+      } else {
+        if (img) img.classList.remove('scale-108');
+        if (title) { title.classList.remove('translate-y-0', 'opacity-100'); title.classList.add('translate-y-4', 'opacity-0'); }
+        if (desc) { desc.classList.remove('translate-y-0', 'opacity-100'); desc.classList.add('translate-y-4', 'opacity-0'); }
+        if (cta) { cta.classList.remove('translate-y-0', 'opacity-100'); cta.classList.add('translate-y-4', 'opacity-0', 'scale-95'); }
+      }
+    });
+
+    heroDots.forEach((dot, i) => {
+      if (i === currentHeroIdx) {
+        dot.className = "hero-dot w-7 md:w-8 h-2.5 md:h-3 rounded-full cursor-pointer transition-all duration-300 bg-[#A33C08]";
+      } else {
+        dot.className = "hero-dot w-2.5 md:w-3 h-2.5 md:h-3 rounded-full cursor-pointer transition-all duration-300 bg-white/60 md:bg-gray-300 hover:bg-white md:hover:bg-gray-400";
+      }
+    });
+  }
+
+  function nextHeroSlide(isAuto = false) {
+    if (!heroSlides.length) return;
+    showHeroSlide(currentHeroIdx + 1);
+    if (!isAuto) startHeroTimer();
+  }
+
+  function prevHeroSlide() {
+    if (!heroSlides.length) return;
+    showHeroSlide(currentHeroIdx - 1);
+    startHeroTimer();
+  }
+
+  function goToHeroSlide(idx) {
+    showHeroSlide(idx);
+    startHeroTimer();
+  }
+
+  // Explicit window bindings for inline HTML onclick handlers
+  window.nextHeroSlide = nextHeroSlide;
+  window.prevHeroSlide = prevHeroSlide;
+  window.goToHeroSlide = goToHeroSlide;
+
+  function startHeroTimer() {
+    if (heroTimer) clearInterval(heroTimer);
+    if (heroSlides && heroSlides.length > 1) {
+      heroTimer = setInterval(() => {
+        nextHeroSlide(true);
+      }, AUTOPLAY_INTERVAL);
+    }
+  }
+
+  function stopHeroTimer() {
+    if (heroTimer) {
+      clearInterval(heroTimer);
+      heroTimer = null;
+    }
+  }
+
+  // Only pause when actively hovering control buttons/dots, and resume immediately when mouse departs
+  if (heroNavControls) {
+    heroNavControls.addEventListener('mouseenter', stopHeroTimer);
+    heroNavControls.addEventListener('mouseleave', startHeroTimer);
+  }
+
+  // Clean background tab handling (pause when tab hidden, restart when visible)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopHeroTimer();
+    } else {
+      startHeroTimer();
+    }
+  });
+
+  // Touch Swipe Support for Mobile Devices
+  let touchStartX = 0;
+  let touchEndX = 0;
+  if (heroSection) {
+    heroSection.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    heroSection.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const threshold = 40;
+      if (touchEndX < touchStartX - threshold) {
+        nextHeroSlide(); // Swiped left -> next slide
+      } else if (touchEndX > touchStartX + threshold) {
+        prevHeroSlide(); // Swiped right -> prev slide
+      }
+    }, { passive: true });
+  }
+
+  if (heroSlides && heroSlides.length > 0) {
+    showHeroSlide(0);
+    startHeroTimer();
+  }
 </script>
 
 {% endblock %}

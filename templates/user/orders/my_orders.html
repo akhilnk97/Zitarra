@@ -1,0 +1,462 @@
+{% extends 'user/base/base.html' %}
+{% block title %}My Orders — Zitarra{% endblock %}
+
+{% block navbar %}
+{% include 'user/partials/navbar_home.html' %}
+{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-full m-0 p-0 flex flex-col box-border min-h-[calc(100vh_-_60px)] bg-[#f5f5f0] font-sans">
+  <div class="flex flex-col md:grid md:grid-cols-[220px_1fr] lg:grid-cols-[240px_1fr] items-stretch gap-0 flex-1 w-full">
+
+    <!-- ── Sidebar Navigation (horizontal tabs on <md, sticky vertical sidebar on md+) ── -->
+    <aside class="bg-white border-b md:border-b-0 md:border-r border-[#e8e8e8] flex flex-col md:sticky md:top-[60px] md:h-[calc(100vh-60px)] self-start z-10 w-full min-w-0">
+      <div class="hidden md:block p-6 pb-[18px] border-b border-[#f0f0f0]">
+        <p class="font-bold text-[0.55rem] tracking-[0.18em] uppercase text-brand-orange">User Account</p>
+      </div>
+      <nav class="flex md:flex-col md:flex-1 overflow-x-auto md:overflow-visible py-0 md:py-2 whitespace-nowrap">
+        <a href="{% url 'profiles:profile' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+          <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          ACCOUNT OVERVIEW
+        </a>
+        <a href="{% url 'my_orders' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 md:border-b transition-all duration-200 bg-brand-orange text-white border-brand-orange hover:bg-[#c94008] active">
+          <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          MY ORDERS
+        </a>
+        <a href="{% url 'addresses' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+          <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          ADDRESSES
+        </a>
+        <a href="{% url 'user_wallet' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+          <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          WALLET
+        </a>
+        <a href="{% url 'user_referrals' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+          <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          REFER &amp; EARN
+        </a>
+        {% if not request.user.socialaccount_set.exists %}
+        <a href="{% url 'profiles:profile_password' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+          <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          PASSWORD
+        </a>
+        {% endif %}
+      </nav>
+
+      <!-- Logout Button Container -->
+      <div class="hidden md:block p-6 border-t border-[#f0f0f0] mt-auto">
+        <a href="{% url 'logout' %}"
+          class="flex items-center justify-center gap-2.5 border border-brand-dark text-brand-dark text-[10px] font-bold tracking-[0.25em] uppercase w-full py-3 relative overflow-hidden transition-all duration-300 hover:text-white hover:border-brand-dark hover:-translate-y-[1px] group/logout before:content-[''] before:absolute before:inset-0 before:bg-brand-dark before:scale-x-0 before:origin-left before:transition-transform before:duration-350 hover:before:scale-x-100 before:z-0 no-underline text-center">
+          <svg class="w-3.5 h-3.5 shrink-0 stroke-current fill-none relative z-10" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span class="relative z-10">LOGOUT</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- ── Main Content Area ── -->
+    <main class="p-4 sm:p-6 md:p-10 flex flex-col gap-3.5 sm:gap-5 text-left min-w-0 flex-1">
+      
+      <!-- Top Title & Search Toolbar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 border-b border-gray-200 pb-3.5 sm:pb-5">
+        <div>
+          <h1 class="text-lg sm:text-xl md:text-2xl font-black uppercase tracking-tight text-brand-dark m-0">MY ORDERS</h1>
+          <p class="text-[0.5rem] sm:text-[0.52rem] font-bold tracking-[0.2em] uppercase text-[#E8500A] mt-0.5 sm:mt-1 m-0">PURCHASE HISTORY &amp; SHIPMENT TRACKING</p>
+        </div>
+
+        <!-- SEARCH ORDER FORM -->
+        <form action="{% url 'my_orders' %}" method="GET" class="flex items-center gap-1.5 sm:gap-2 max-w-md w-full">
+          {% if status_filter %}
+          <input type="hidden" name="status" value="{{ status_filter }}">
+          {% endif %}
+          <div class="relative flex-1 min-w-0">
+            <input type="text" name="search" value="{{ search_query }}" placeholder="SEARCH ORDER ID OR PRODUCT..."
+                   class="w-full bg-white border border-gray-300 py-2 sm:py-2.5 pl-8 sm:pl-9 pr-2.5 sm:pr-3 text-[0.68rem] sm:text-xs font-sans uppercase text-brand-dark placeholder-gray-400 outline-none focus:border-[#E8500A] transition-colors shadow-sm">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400 absolute left-2.5 sm:left-3 top-2.5 sm:top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          <button type="submit" class="shrink-0 bg-brand-dark text-white px-3 sm:px-4 py-2 sm:py-2.5 text-[0.58rem] sm:text-[0.62rem] font-black uppercase tracking-wider hover:bg-black transition-colors cursor-pointer border-none shadow-sm">
+            SEARCH
+          </button>
+          {% if search_query or status_filter %}
+          <a href="{% url 'my_orders' %}" class="shrink-0 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-gray-200 text-gray-700 text-[0.58rem] sm:text-[0.62rem] font-bold uppercase tracking-wider hover:bg-gray-300 transition-colors no-underline">
+            RESET
+          </a>
+          {% endif %}
+        </form>
+      </div>
+
+      <!-- STATUS FILTER TABS -->
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto sm:overflow-visible sm:flex-wrap whitespace-nowrap border-b border-gray-200 pb-3 sm:pb-4 text-[0.52rem] sm:text-[0.58rem] font-bold uppercase tracking-wider [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <a href="{% url 'my_orders' %}{% if search_query %}?search={{ search_query }}{% endif %}"
+           class="shrink-0 px-2.5 sm:px-3.5 py-1 sm:py-1.5 border transition-all no-underline {% if not status_filter %}bg-brand-dark text-white border-brand-dark shadow-sm{% else %}bg-white text-gray-600 border-gray-300 hover:border-brand-dark hover:text-brand-dark{% endif %}">
+          ALL ORDERS
+        </a>
+        <a href="{% url 'my_orders' %}?status=CONFIRMED{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="shrink-0 px-2.5 sm:px-3.5 py-1 sm:py-1.5 border transition-all no-underline {% if status_filter == 'CONFIRMED' %}bg-brand-dark text-white border-brand-dark shadow-sm{% else %}bg-white text-gray-600 border-gray-300 hover:border-brand-dark hover:text-brand-dark{% endif %}">
+          CONFIRMED
+        </a>
+        <a href="{% url 'my_orders' %}?status=PROCESSING{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="shrink-0 px-2.5 sm:px-3.5 py-1 sm:py-1.5 border transition-all no-underline {% if status_filter == 'PROCESSING' %}bg-brand-dark text-white border-brand-dark shadow-sm{% else %}bg-white text-gray-600 border-gray-300 hover:border-brand-dark hover:text-brand-dark{% endif %}">
+          PROCESSING
+        </a>
+        <a href="{% url 'my_orders' %}?status=SHIPPED{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="shrink-0 px-2.5 sm:px-3.5 py-1 sm:py-1.5 border transition-all no-underline {% if status_filter == 'SHIPPED' %}bg-brand-dark text-white border-brand-dark shadow-sm{% else %}bg-white text-gray-600 border-gray-300 hover:border-brand-dark hover:text-brand-dark{% endif %}">
+          SHIPPED
+        </a>
+        <a href="{% url 'my_orders' %}?status=DELIVERED{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="shrink-0 px-2.5 sm:px-3.5 py-1 sm:py-1.5 border transition-all no-underline {% if status_filter == 'DELIVERED' %}bg-brand-dark text-white border-brand-dark shadow-sm{% else %}bg-white text-gray-600 border-gray-300 hover:border-brand-dark hover:text-brand-dark{% endif %}">
+          DELIVERED
+        </a>
+        <a href="{% url 'my_orders' %}?status=CANCELLED{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="shrink-0 px-2.5 sm:px-3.5 py-1 sm:py-1.5 border transition-all no-underline {% if status_filter == 'CANCELLED' %}bg-brand-dark text-white border-brand-dark shadow-sm{% else %}bg-white text-gray-600 border-gray-300 hover:border-brand-dark hover:text-brand-dark{% endif %}">
+          CANCELLED
+        </a>
+      </div>
+
+      <style>
+        .scroll-bubble-card {
+          opacity: 0;
+          transform: translateY(28px) scale(0.95);
+          transition: opacity 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                      transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+                      border-color 0.3s ease,
+                      box-shadow 0.3s ease;
+          will-change: opacity, transform;
+        }
+
+        .scroll-bubble-card.bubble-in {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+
+        .scroll-bubble-card:hover {
+          transform: translateY(-4px) scale(1.008);
+          box-shadow: 0 14px 28px -6px rgba(232, 80, 10, 0.15), 0 6px 14px -3px rgba(0, 0, 0, 0.08);
+          border-color: #E8500A !important;
+        }
+      </style>
+
+      <!-- ORDERS LISTING CARDS (DISPLAYING INDIVIDUAL ORDER ITEMS) -->
+      <div class="space-y-3.5 sm:space-y-5">
+        {% for item in orders %}
+        <div class="scroll-bubble-card bg-white border border-gray-200 shadow-sm transition-all text-current group">
+          
+          <!-- ORDER ITEM CARD HEADER -->
+          <div class="bg-[#FAF9F6] border-b border-gray-200 p-3 sm:p-4 md:px-6 flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-3 group-hover:bg-[#FFF9F6] transition-colors">
+            <div class="flex flex-wrap items-center justify-between sm:justify-start gap-x-4 gap-y-1.5 text-[0.7rem] sm:text-xs w-full md:w-auto">
+              <div class="flex items-center justify-between w-full sm:w-auto gap-2">
+                <div>
+                  <span class="text-[0.48rem] sm:text-[0.52rem] font-bold uppercase tracking-wider text-gray-400 block">ORDER ID</span>
+                  <span class="font-black text-brand-dark tracking-wider group-hover:text-[#E8500A] transition-colors">#{{ item.order.order_id }}</span>
+                </div>
+                <a href="{% url 'order_detail' item.order.order_id %}?item_id={{ item.id }}" class="md:hidden flex items-center gap-1 text-[0.55rem] font-black uppercase tracking-wider text-brand-dark group-hover:text-[#E8500A] transition-colors no-underline">
+                  <span>VIEW DETAILS</span>
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                  </svg>
+                </a>
+              </div>
+              <div class="hidden sm:block text-gray-300">|</div>
+              <div>
+                <span class="text-[0.48rem] sm:text-[0.52rem] font-bold uppercase tracking-wider text-gray-400 block">PLACED ON</span>
+                <span class="font-bold text-gray-700">{{ item.order.created_at|date:"M d, Y"|upper }}</span>
+              </div>
+              <div class="hidden sm:block text-gray-300">|</div>
+              <div>
+                <span class="text-[0.48rem] sm:text-[0.52rem] font-bold uppercase tracking-wider text-gray-400 block">ITEM TOTAL</span>
+                <span class="font-black text-[#E8500A]">₹{{ item.item_subtotal|floatformat:2 }}</span>
+              </div>
+              {% if item.item_status != 'CANCELLED' %}
+              <div class="hidden sm:block text-gray-300">|</div>
+              <div>
+                <span class="text-[0.48rem] sm:text-[0.52rem] font-bold uppercase tracking-wider text-gray-400 block">
+                  {% if item.item_status == 'DELIVERED' %}
+                    DELIVERED ON
+                  {% elif item.item_status == 'RETURN_REQUESTED' %}
+                    SCHEDULE PICKUP
+                  {% elif item.item_status == 'RETURN_APPROVED' %}
+                    EXPECTED PICKUP
+                  {% elif item.item_status == 'RETURN_PICKUP' %}
+                    PICKUP DATE
+                  {% elif item.item_status == 'RETURNED' %}
+                    RETURN DATE
+                  {% else %}
+                    EXPECTED DELIVERY
+                  {% endif %}
+                </span>
+                <span class="font-bold text-gray-700">
+                  {% if item.item_status in 'RETURN_REQUESTED,RETURN_APPROVED,RETURN_PICKUP,RETURNED' %}
+                    {{ item.effective_expected_pickup_date|date:"M d, Y"|upper }}
+                  {% else %}
+                    {{ item.effective_expected_delivery_date|date:"M d, Y"|upper }}
+                  {% endif %}
+                </span>
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="hidden md:flex items-center gap-4 shrink-0">
+              <!-- VIEW DETAILS LINK -->
+              <a href="{% url 'order_detail' item.order.order_id %}?item_id={{ item.id }}" class="flex items-center gap-1.5 text-[0.58rem] font-black uppercase tracking-wider text-brand-dark group-hover:text-[#E8500A] transition-colors no-underline">
+                <span>VIEW DETAILS</span>
+                <svg class="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- ITEM DETAILS SECTION -->
+          <div class="p-3 sm:p-4 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-6">
+            <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 w-full">
+              <a href="{% url 'order_detail' item.order.order_id %}?item_id={{ item.id }}" class="w-14 h-14 sm:w-20 sm:h-20 bg-[#0B0B0B] border border-gray-200 p-1 shrink-0 flex items-center justify-center overflow-hidden block">
+                {% if item.variant and item.variant.images.first %}
+                  <img src="{{ item.variant.images.first.image.url }}" alt="{{ item.product_name }}" class="max-h-full max-w-full object-contain">
+                {% elif item.product and item.product.images.first %}
+                  <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product_name }}" class="max-h-full max-w-full object-contain">
+                {% else %}
+                  <div class="text-[0.45rem] font-bold text-gray-500 uppercase">NO IMAGE</div>
+                {% endif %}
+              </a>
+
+              <div class="min-w-0 text-left flex-1">
+                <p class="text-[0.48rem] sm:text-[0.5rem] font-bold uppercase text-[#E8500A] tracking-wider mb-0.5">{{ item.product.brand|default:"ZITARRA" }}</p>
+                <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-brand-dark m-0 truncate">
+                  <a href="{% url 'order_detail' item.order.order_id %}?item_id={{ item.id }}" class="text-brand-dark hover:text-[#E8500A] transition-colors no-underline">
+                    {{ item.product_name }}
+                  </a>
+                </h4>
+                {% if item.variant_name %}
+                <p class="text-[0.52rem] sm:text-[0.55rem] font-bold uppercase text-gray-500 m-0 mt-0.5">FINISH: {{ item.variant_name }}</p>
+                {% endif %}
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-1">
+                  <p class="text-[0.52rem] sm:text-[0.55rem] text-gray-500 font-mono m-0">QTY: 0{{ item.quantity }} &bull; ₹{{ item.price|floatformat:2 }}</p>
+                  <span class="sm:hidden text-[0.5rem] font-black uppercase tracking-widest px-2.5 py-1 text-white shadow-xs inline-block
+                    {% if item.effective_status == 'DELIVERED' %}bg-green-600
+                    {% elif item.effective_status == 'CANCELLED' %}bg-red-600
+                    {% elif item.effective_status == 'RETURN_REQUESTED' %}bg-amber-600
+                    {% elif item.effective_status == 'RETURN_APPROVED' %}bg-blue-600
+                    {% elif item.effective_status == 'RETURN_PICKUP' %}bg-indigo-600
+                    {% elif item.effective_status == 'RETURNED' %}bg-purple-600
+                    {% else %}bg-[#E8500A]{% endif %}">
+                    {{ item.effective_status_display|upper }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ACTIONS (STATUS BADGE on sm+) -->
+            <div class="hidden sm:flex flex-wrap items-center gap-3 shrink-0 self-center">
+              {% if item.admin_note and 'reject' in item.admin_note|lower or item.cancel_reason and 'return rejected' in item.cancel_reason|lower %}
+              <span class="text-[0.55rem] font-black uppercase tracking-widest px-3.5 py-1.5 text-white bg-red-700 shadow-xs inline-block">
+                RETURN REJECTED
+              </span>
+              {% endif %}
+              <span class="text-[0.55rem] font-black uppercase tracking-widest px-3.5 py-1.5 text-white shadow-xs inline-block
+                {% if item.effective_status == 'DELIVERED' %}bg-green-600
+                {% elif item.effective_status == 'CANCELLED' %}bg-red-600
+                {% elif item.effective_status == 'RETURN_REQUESTED' %}bg-amber-600
+                {% elif item.effective_status == 'RETURN_APPROVED' %}bg-blue-600
+                {% elif item.effective_status == 'RETURN_PICKUP' %}bg-indigo-600
+                {% elif item.effective_status == 'RETURNED' %}bg-purple-600
+                {% else %}bg-[#E8500A]{% endif %}">
+                {{ item.effective_status_display|upper }}
+              </span>
+            </div>
+          </div>
+
+        </div>
+        {% empty %}
+        <!-- EMPTY ORDERS STATE -->
+        <div class="bg-white border border-gray-200 p-12 text-center my-6">
+          <div class="w-12 h-12 rounded-full bg-gray-100 border border-gray-300 flex items-center justify-center mx-auto mb-4 text-gray-400">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+          </div>
+          <h3 class="text-sm font-black uppercase tracking-wider text-brand-dark mb-2">NO ORDERS FOUND</h3>
+          <p class="text-xs text-gray-500 max-w-md mx-auto leading-relaxed mb-6">
+            {% if search_query or status_filter %}
+              No order items matched your search criteria. Try clearing your search query or filter.
+            {% else %}
+              You haven't placed any orders yet. Explore our luxury collection to place your first order.
+            {% endif %}
+          </p>
+          <a href="{% url 'shop' %}" class="inline-block bg-[#E8500A] text-white px-6 py-3 text-xs font-black uppercase tracking-widest hover:bg-[#c94008] transition-colors no-underline shadow-sm">
+            EXPLORE COLLECTION
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- PAGINATION CONTROLS -->
+      {% if orders.has_other_pages %}
+      <div class="flex flex-col sm:flex-row items-center justify-between border-t border-gray-200 pt-6 mt-8 gap-4">
+        <div class="text-[0.62rem] font-bold text-gray-500 uppercase tracking-wider">
+          SHOWING ITEMS {{ orders.start_index }} TO {{ orders.end_index }} OF {{ orders.paginator.count }}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-bold">
+          {% if orders.has_previous %}
+          <a href="?page={{ orders.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}"
+             class="px-3 py-1.5 bg-white border border-gray-300 text-brand-dark hover:border-[#E8500A] hover:text-[#E8500A] transition-colors no-underline uppercase text-[0.62rem] tracking-wider shadow-xs">
+            &laquo; PREV
+          </a>
+          {% else %}
+          <span class="px-3 py-1.5 bg-gray-100 border border-gray-200 text-gray-400 cursor-not-allowed uppercase text-[0.62rem] tracking-wider">
+            &laquo; PREV
+          </span>
+          {% endif %}
+
+          {% for i in orders.paginator.page_range %}
+            {% if orders.number == i %}
+            <span class="px-3 py-1.5 bg-[#E8500A] text-white border border-[#E8500A] font-black text-[0.62rem] shadow-xs">
+              {{ i }}
+            </span>
+            {% elif i > orders.number|add:'-3' and i < orders.number|add:'3' %}
+            <a href="?page={{ i }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}"
+               class="px-3 py-1.5 bg-white border border-gray-300 text-brand-dark hover:border-[#E8500A] hover:text-[#E8500A] transition-colors no-underline text-[0.62rem]">
+              {{ i }}
+            </a>
+            {% endif %}
+          {% endfor %}
+
+          {% if orders.has_next %}
+          <a href="?page={{ orders.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}"
+             class="px-3 py-1.5 bg-white border border-gray-300 text-brand-dark hover:border-[#E8500A] hover:text-[#E8500A] transition-colors no-underline uppercase text-[0.62rem] tracking-wider shadow-xs">
+            NEXT &raquo;
+          </a>
+          {% else %}
+          <span class="px-3 py-1.5 bg-gray-100 border border-gray-200 text-gray-400 cursor-not-allowed uppercase text-[0.62rem] tracking-wider">
+            NEXT &raquo;
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+    </main>
+
+  </div>
+</div>
+
+<!-- CANCEL PRODUCT ITEM MODAL -->
+<div id="cancel-item-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+  <div class="bg-white max-w-lg w-full p-6 md:p-8 shadow-2xl relative text-left border border-gray-200">
+    <button type="button" onclick="closeCancelItemModal()" class="absolute top-4 right-4 text-gray-400 hover:text-black text-xl font-bold bg-transparent border-none cursor-pointer">&times;</button>
+    
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-10 h-10 rounded-full bg-red-50 border border-red-200 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <div>
+        <h3 class="text-base font-black uppercase text-brand-dark tracking-wider m-0">CANCEL PRODUCT</h3>
+        <p id="cancel-item-title" class="text-xs text-gray-500 font-bold m-0 mt-0.5"></p>
+      </div>
+    </div>
+
+    <p class="text-xs text-gray-600 mb-6 leading-relaxed">Are you sure you want to cancel this product item? Once confirmed, stock will be restored and your order subtotal will be updated.</p>
+
+    <form id="cancel-item-form" action="" method="POST" class="space-y-4">
+      {% csrf_token %}
+      
+      <div>
+        <label class="block text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 mb-2">REASON FOR CANCELLATION</label>
+        <select name="cancel_reason_select" onchange="handleItemReasonChange(this)"
+                class="w-full bg-gray-50 border border-gray-300 p-2.5 text-xs font-sans text-brand-dark outline-none focus:border-[#E8500A] transition-colors mb-3">
+          <option value="">-- Select a reason --</option>
+          <option value="Changed my mind">Changed my mind</option>
+          <option value="Ordered by mistake">Ordered by mistake</option>
+          <option value="Found better price elsewhere">Found better price elsewhere</option>
+          <option value="Shipping time is too long">Shipping time is too long</option>
+          <option value="Other">Other reason...</option>
+        </select>
+        <textarea name="cancel_reason" id="cancel-item-custom-reason" rows="3" placeholder="Provide additional details..."
+                  class="w-full bg-gray-50 border border-gray-300 p-2.5 text-xs font-sans text-brand-dark placeholder-gray-400 outline-none focus:border-[#E8500A] transition-colors resize-none"></textarea>
+      </div>
+
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-4 border-t border-gray-100">
+        <button type="button" onclick="closeCancelItemModal()" class="px-5 py-2.5 bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-none">
+          KEEP PRODUCT
+        </button>
+        <button type="submit" class="px-5 py-2.5 bg-red-600 text-white hover:bg-red-700 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer border-none shadow-sm">
+          CONFIRM CANCELLATION
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openCancelItemModal(actionUrl, productName) {
+  document.getElementById('cancel-item-form').action = actionUrl;
+  document.getElementById('cancel-item-title').textContent = productName;
+  document.getElementById('cancel-item-modal').classList.remove('hidden');
+}
+
+function closeCancelItemModal() {
+  document.getElementById('cancel-item-modal').classList.add('hidden');
+}
+
+function handleItemReasonChange(selectElem) {
+  const textarea = document.getElementById('cancel-item-custom-reason');
+  if (selectElem.value && selectElem.value !== 'Other') {
+    textarea.value = selectElem.value;
+  }
+}
+
+// Scroll Bubble Spring Animation Trigger
+document.addEventListener('DOMContentLoaded', function() {
+  const bubbleCards = document.querySelectorAll('.scroll-bubble-card');
+  
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('bubble-in');
+          }, (index % 5) * 90);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -30px 0px'
+    });
+
+    bubbleCards.forEach(card => observer.observe(card));
+  } else {
+    bubbleCards.forEach(card => card.classList.add('bubble-in'));
+  }
+});
+</script>
+{% endblock %}
+

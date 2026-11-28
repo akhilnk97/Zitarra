@@ -7,25 +7,24 @@
 
 {% block content %}
 <div class="w-full max-w-full m-0 p-0 flex flex-col box-border min-h-[calc(100vh-60px-140px)] bg-[#f5f5f0]">
-  <div class="grid grid-cols-[240px_1fr] auto-rows-auto items-stretch gap-0 flex-1 w-full">
+  <div class="flex flex-col md:grid md:grid-cols-[220px_1fr] lg:grid-cols-[240px_1fr] items-stretch gap-0 flex-1 w-full">
 
-    <!-- ── Sidebar ── -->
-    <aside class="bg-white border-r border-[#e8e8e8] flex flex-col self-stretch">
-      <div class="p-6 pb-[18px] border-b border-[#f0f0f0]">
-        <p class="font-bold text-[0.55rem] tracking-[0.18em] uppercase text-brand-orange mb-[3px]">User Profile</p>
-        <p class="font-semibold text-[0.5rem] tracking-[0.12em] uppercase text-[#bbb]">Manage Your Account</p>
+    <!-- ── Sidebar (horizontal tabs on <md, sticky vertical sidebar on md+) ── -->
+    <aside class="bg-white border-b md:border-b-0 md:border-r border-[#e8e8e8] flex flex-col md:sticky md:top-[60px] md:h-[calc(100vh-60px)] self-start z-10 w-full min-w-0">
+      <div class="hidden md:block p-6 pb-[18px] border-b border-[#f0f0f0]">
+        <p class="font-bold text-[0.55rem] tracking-[0.18em] uppercase text-brand-orange">User Account</p>
       </div>
-      <nav class="flex-1 py-2">
+      <nav class="flex md:flex-col md:flex-1 overflow-x-auto md:overflow-visible py-0 md:py-2 whitespace-nowrap">
         <a href="{% url 'profiles:profile' %}"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 bg-brand-orange text-white border-brand-orange hover:bg-[#c94008] active">
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 md:border-b transition-all duration-200 bg-brand-orange text-white border-brand-orange hover:bg-[#c94008] active">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
           Account Overview
         </a>
-        <a href="/orders/"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+        <a href="{% url 'my_orders' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -33,7 +32,7 @@
           My Orders
         </a>
         <a href="{% url 'addresses' %}"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -41,25 +40,24 @@
           </svg>
           Addresses
         </a>
-        <a href="/wallet/"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+        <a href="{% url 'user_wallet' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Wallet
         </a>
-        <a href="#wishlist"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+        <a href="{% url 'user_referrals' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
-          Wishlist
+          Refer &amp; Earn
         </a>
         {% if not request.user.socialaccount_set.exists %}
         <a href="{% url 'profiles:profile_password' %}"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
@@ -69,8 +67,8 @@
         {% endif %}
       </nav>
 
-      <!-- Logout Button Container -->
-      <div class="p-6 border-t border-[#f0f0f0] mt-auto">
+      <!-- Logout Button Container (desktop sidebar) -->
+      <div class="hidden md:block p-6 border-t border-[#f0f0f0] mt-auto">
         <a href="{% url 'logout' %}"
           class="flex items-center justify-center gap-2.5 border border-brand-dark text-brand-dark text-[10px] font-bold tracking-[0.25em] uppercase w-full py-3 relative overflow-hidden transition-all duration-300 hover:text-white hover:border-brand-dark hover:-translate-y-[1px] group/logout before:content-[''] before:absolute before:inset-0 before:bg-brand-dark before:scale-x-0 before:origin-left before:transition-transform before:duration-350 hover:before:scale-x-100 before:z-0 no-underline text-center">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current fill-none relative z-10" viewBox="0 0 24 24" stroke-width="2">
@@ -83,13 +81,13 @@
     </aside>
 
     <!-- ── Main content area ── -->
-    <main class="bg-white flex flex-col min-h-full">
+    <main class="bg-white flex flex-col min-h-full min-w-0">
 
       <!-- Top profile head section with Avatar image and name -->
-      <div class="flex items-center gap-7 border-b border-[#ebebeb] px-9 py-8">
+      <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-4 sm:gap-7 border-b border-[#ebebeb] px-5 sm:px-9 py-6 sm:py-8">
         <!-- Avatar Wrapper -->
         <div
-          class="relative w-[90px] h-[90px] rounded-full overflow-hidden border border-[#d0d0d0] bg-[#f5f5f0] flex items-center justify-center shrink-0">
+          class="relative w-20 h-20 sm:w-[90px] sm:h-[90px] rounded-full overflow-hidden border border-[#d0d0d0] bg-[#f5f5f0] flex items-center justify-center shrink-0">
           {% if request.user.profile_image %}
           <img src="{{ request.user.profile_image.url }}" alt="Profile Avatar" class="w-full h-full object-cover" />
           {% else %}
@@ -100,21 +98,29 @@
           {% endif %}
         </div>
 
-        <div class="flex-1">
-          <h1 class="text-[2rem] font-black tracking-[0.05em] uppercase text-[#1a1a1a] leading-none mb-2.5"
+        <div class="flex-1 min-w-0">
+          <h1 class="text-2xl sm:text-[2rem] font-black tracking-[0.05em] uppercase text-[#1a1a1a] leading-none mb-2.5 break-words"
             id="display-name">
             {{ request.user.fullname|upper }}
           </h1>
-          <p class="flex items-center gap-2 text-[0.55rem] font-bold tracking-[0.14em] uppercase text-[#999] before:content-[''] before:inline-block before:w-[7px] before:h-[7px] before:rounded-full before:bg-brand-orange before:shrink-0"
+          <p class="flex items-center justify-center sm:justify-start gap-2 text-[0.55rem] font-bold tracking-[0.14em] uppercase text-[#999] before:content-[''] before:inline-block before:w-[7px] before:h-[7px] before:rounded-full before:bg-brand-orange before:shrink-0"
             id="display-since">
             Registered User Since {{ request.user.date_joined|date:"F d, Y" }}
           </p>
         </div>
       </div>
 
+      <!-- Alert Container -->
+      <div id="alert-container" class="px-5 sm:px-9 pt-5 sm:pt-6 hidden">
+        <div class="mb-4 p-4 bg-white border-l-4 border-green-500 text-brand-dark text-[0.72rem] font-bold tracking-widest uppercase shadow-sm flex items-center gap-3 msg-alert">
+          <svg class="w-5 h-5 text-green-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="alert-text">Profile updated successfully</span>
+        </div>
+      </div>
+
       <!-- User Details Card Grid -->
-      <div class="flex-1 px-9 py-10">
-        <div class="flex items-center justify-between border-b border-[#ebebeb] pb-3 mb-8">
+      <div class="flex-1 px-5 sm:px-9 py-7 sm:py-10">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ebebeb] pb-3 mb-6 sm:mb-8">
           <div class="flex items-center gap-2.5">
             <svg class="w-4 h-4 stroke-[#1a1a1a] shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round"
@@ -132,58 +138,80 @@
           </a>
         </div>
 
-        <div class="grid grid-cols-2 gap-0 max-w-3xl">
-          <div class="py-6 pr-12 border-b border-[#f0f0f0]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-0 max-w-3xl">
+          <div class="py-4 sm:py-6 sm:pr-8 lg:pr-12 border-b border-[#f0f0f0]">
             <p class="text-[0.45rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5">Full Name</p>
-            <p class="text-[0.95rem] font-semibold text-[#1a1a1a]">{{ request.user.fullname }}</p>
+            <p class="text-[0.95rem] font-semibold text-[#1a1a1a] break-words">{{ request.user.fullname }}</p>
           </div>
-          <div class="py-6 pl-12 border-b border-[#f0f0f0]">
+          <div class="py-4 sm:py-6 sm:pl-8 lg:pl-12 border-b border-[#f0f0f0]">
             <p class="text-[0.45rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5">Email Address</p>
-            <p class="text-[0.95rem] font-semibold text-[#1a1a1a]">{{ request.user.email }}</p>
+            <p class="text-[0.95rem] font-semibold text-[#1a1a1a] break-all sm:break-words">{{ request.user.email }}</p>
           </div>
-          <div class="py-6 pr-12 border-b border-[#f0f0f0]">
+          <div class="py-4 sm:py-6 sm:pr-8 lg:pr-12 border-b border-[#f0f0f0]">
             <p class="text-[0.45rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5">Phone Number</p>
             <p class="text-[0.95rem] font-semibold text-[#1a1a1a]">{{ request.user.mobile_number|default:"Not Provided" }}</p>
           </div>
-          <div class="py-6 pl-12 border-b border-[#f0f0f0]">
+          <div class="py-4 sm:py-6 sm:pl-8 lg:pl-12 border-b border-[#f0f0f0]">
             <p class="text-[0.45rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5">Registration Date</p>
             <p class="text-[0.95rem] font-semibold text-[#1a1a1a]">{{ request.user.date_joined|date:"F d, Y" }}</p>
           </div>
         </div>
       </div>
 
+      <!-- Mobile Logout Button -->
+      <div class="md:hidden px-5 pb-8 pt-2">
+        <a href="{% url 'logout' %}"
+          class="flex items-center justify-center gap-2.5 border border-brand-dark text-brand-dark text-[10px] font-bold tracking-[0.25em] uppercase w-full py-3 hover:bg-brand-dark hover:text-white transition-all duration-300 no-underline text-center">
+          <svg class="w-3.5 h-3.5 shrink-0 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>LOGOUT</span>
+        </a>
+      </div>
+
     </main>
   </div>
 </div>
 
-{% include 'user/partials/footer.html' %}
-
-<!-- ── Toast ── -->
-<div
-  class="fixed bottom-8 right-8 bg-[#1a1a1a] text-white px-5 py-3 text-[0.65rem] font-bold tracking-[0.12em] uppercase flex items-center gap-2.5 z-[99999] translate-y-4 opacity-0 transition-all duration-300 pointer-events-none [&.show]:opacity-100 [&.show]:translate-y-0"
-  id="toast">
-  <svg class="w-3.5 h-3.5 stroke-brand-orange" fill="none" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-  </svg>
-  <span id="toast-text">Profile updated successfully</span>
-</div>
-
 <script>
+  function copyProfileRefCode(code, btn) {
+    navigator.clipboard.writeText(code).then(() => {
+      if (btn) {
+        const orig = btn.innerText;
+        btn.innerText = 'COPIED!';
+        btn.classList.add('bg-emerald-600', 'text-white');
+        setTimeout(() => {
+          btn.innerText = orig;
+          btn.classList.remove('bg-emerald-600');
+        }, 2000);
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
-    // Check for success URL param to show toast
+    // Check for success URL param to show alert
     const urlParams = new URLSearchParams(window.location.search);
     const successVal = urlParams.get('success');
     if (successVal) {
-      const toast = document.getElementById('toast');
-      const toastText = document.getElementById('toast-text');
+      const alertContainer = document.getElementById('alert-container');
+      const alertText = document.getElementById('alert-text');
+      
       if (successVal === '2') {
-        toastText.textContent = 'Password updated successfully';
+        alertText.textContent = 'Password updated successfully';
       } else if (successVal === '1') {
-        toastText.textContent = 'Profile updated successfully';
+        alertText.textContent = 'Profile updated successfully';
       }
-      toast.classList.add('show');
+      
+      alertContainer.classList.remove('hidden');
+      
       setTimeout(() => {
-        toast.classList.remove('show');
+        alertContainer.style.transition = 'opacity 0.5s ease, max-height 0.5s ease, padding 0.5s ease, margin 0.5s ease';
+        alertContainer.style.opacity = '0';
+        setTimeout(() => {
+          alertContainer.classList.add('hidden');
+          alertContainer.style.opacity = '';
+        }, 500);
         // Clean parameter from URL without page reload
         window.history.replaceState({}, document.title, window.location.pathname);
       }, 3000);

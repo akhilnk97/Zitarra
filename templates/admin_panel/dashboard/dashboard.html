@@ -4,27 +4,26 @@
 {% block content %}
 <div class="w-full h-screen flex flex-col bg-[#fafafa] font-sans overflow-hidden">
 
-  <!-- Header Bar (Full Width) -->
-  <header
-    class="bg-white border-b border-[#e8e8e8] flex items-center justify-between px-8 h-[70px] shrink-0 w-full z-10">
-    <div class="flex items-center">
-      <a href="{% url 'admin_dashboard' %}"
-        class="text-[1.2rem] font-black tracking-[0.25em] uppercase text-[#1A1A1A] no-underline">ZITARRA</a>
+    <!-- Header Bar -->
+  <header class="bg-white border-b border-[#e8e8e8] flex items-center justify-between px-4 md:px-8 h-[70px] shrink-0 w-full z-10">
+    <div class="flex items-center gap-4">
+      <button id="sidebar-toggle" class="md:hidden text-gray-500 hover:text-[#1A1A1A] focus:outline-none cursor-pointer" title="Toggle Menu">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <a href="{% url 'admin_dashboard' %}" class="text-[1.2rem] font-black tracking-[0.25em] uppercase text-[#1A1A1A] no-underline">ZITARRA</a>
     </div>
 
     <!-- User Profile Header -->
     <div class="flex items-center gap-3.5">
       <div class="text-right select-none">
-        <p class="text-[0.48rem] font-extrabold tracking-[0.2em] uppercase text-gray-400 leading-none mb-1.5">MASTER
-          ACCESS</p>
-        <p class="text-[0.75rem] font-bold text-[#1A1A1A] leading-none">{{ admin_name }}</p>
+        <p class="text-[0.48rem] font-extrabold tracking-[0.2em] uppercase text-gray-400 leading-none mb-1.5">ADMIN ACCESS</p>
+        <p class="text-[0.75rem] font-bold text-[#1A1A1A] leading-none">{{ admin_name|default:request.user.fullname|default:request.user.username|default:"Admin" }}</p>
       </div>
-      <div
-        class="w-9.5 h-9.5 rounded-full border border-gray-200 flex items-center justify-center bg-gray-50 text-gray-500 hover:border-[#1A1A1A] transition-colors duration-250 cursor-pointer">
-        <svg class="w-4.5 h-4.5" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-          stroke-width="1.8">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+      <div class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center bg-gray-50 text-gray-500 hover:border-[#1A1A1A] transition-colors cursor-pointer">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
         </svg>
       </div>
     </div>
@@ -34,151 +33,12 @@
   <div class="flex flex-1 flex-row h-[calc(100vh-70px)] overflow-hidden">
 
     <!-- Sidebar Navigation -->
-    <aside
-      class="w-[260px] border-r border-[#e8e8e8] bg-white flex flex-col justify-between shrink-0 h-full overflow-hidden">
-
-      <nav class="flex flex-col overflow-y-auto flex-1">
-
-        <!-- Dashboard (Active) -->
-        <a href="{% url 'admin_dashboard' %}"
-          class="group flex items-center gap-3.5 px-8 py-[19px] bg-[#A33C08] text-white text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#e8e8e8]">
-          <svg class="w-4 h-4 shrink-0 text-white" width="16" height="16" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-          </svg>
-          <span>DASHBOARD</span>
-        </a>
-
-        <!-- Products -->
-        <a href="{% url 'admin_unimplemented' %}"
-          class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#e8e8e8]">
-          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A] transition-colors" width="16"
-            height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-          </svg>
-          <span>PRODUCTS</span>
-        </a>
-
-        <!-- Order List -->
-        <a href="{% url 'admin_unimplemented' %}"
-          class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#e8e8e8]">
-          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A] transition-colors" width="16"
-            height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-          </svg>
-          <span>ORDER LIST</span>
-        </a>
-
-        <!-- Returns Management -->
-        <a href="{% url 'admin_unimplemented' %}"
-          class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#e8e8e8]">
-          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A] transition-colors" width="16"
-            height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M16 15v-6a4 4 0 00-4-4H4m0 0l4-4m-4 4l4 4m6 5h.01M12 16h.01M12 12h.01" />
-          </svg>
-          <span>RETURNS MANAGEMENT</span>
-        </a>
-
-        <!-- Users -->
-        <a href="{% url 'admin_users' %}"
-          class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#e8e8e8]">
-          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A] transition-colors" width="16"
-            height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span>USERS</span>
-        </a>
-
-        <!-- Brands -->
-        <a href="{% url 'admin_unimplemented' %}"
-          class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#e8e8e8]">
-          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A] transition-colors" width="16"
-            height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-          </svg>
-          <span>BRANDS</span>
-        </a>
-
-        <!-- Sales Report -->
-        <a href="{% url 'admin_unimplemented' %}"
-          class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#e8e8e8]">
-          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A] transition-colors" width="16"
-            height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10a2 2 0 01-2 2h-2a2 2 0 01-2-2zm9-1v-4a2 2 0 00-2-2h-2a2 2 0 00-2 2v4a2 2 0 002 2h2a2 2 0 002-2z" />
-          </svg>
-          <span>SALES REPORT</span>
-        </a>
-
-        <!-- Coupons -->
-        <a href="{% url 'admin_unimplemented' %}"
-          class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#e8e8e8]">
-          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A] transition-colors" width="16"
-            height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-          </svg>
-          <span>COUPONS</span>
-        </a>
-
-        <!-- Category -->
-        <a href="{% url 'admin_unimplemented' %}"
-          class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#e8e8e8]">
-          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A] transition-colors" width="16"
-            height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-          </svg>
-          <span>CATEGORY</span>
-        </a>
-
-        <!-- Reviews -->
-        <a href="{% url 'admin_unimplemented' %}"
-          class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#e8e8e8]">
-          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A] transition-colors" width="16"
-            height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-          </svg>
-          <span>REVIEWS</span>
-        </a>
-
-        <!-- Banners -->
-        <a href="{% url 'admin_unimplemented' %}"
-          class="group flex items-center gap-3.5 px-8 py-[19px] text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 text-[0.62rem] font-bold tracking-[0.18em] uppercase transition-colors no-underline border-b border-[#e8e8e8]">
-          <svg class="w-4 h-4 shrink-0 text-gray-400 group-hover:text-[#1A1A1A] transition-colors" width="16"
-            height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          <span>BANNERS</span>
-        </a>
-
-      </nav>
-
-      <!-- Logout Button Container -->
-      <div class="p-6">
-        <a href="{% url 'admin_logout' %}"
-          class="border border-[#1A1A1A] flex items-center justify-center gap-2.5 text-[0.62rem] font-bold tracking-[0.2em] uppercase py-3.5 px-6 text-[#1A1A1A] w-full hover:bg-[#1a1a1a] hover:text-white transition-all duration-250 no-underline text-center">
-          <svg class="w-3.5 h-3.5" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-            stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-          <span>LOGOUT</span>
-        </a>
-      </div>
-
-    </aside>
+    <!-- Shared Admin Sidebar Navigation -->
+    {% include 'admin_panel/includes/sidebar.html' with active_page='dashboard' %}
 
     <!-- Main Content Area -->
-    <main class="flex-1 bg-white p-8 overflow-y-auto h-full">
+    <main class="flex-1 bg-[#FDFBF9] p-8 overflow-y-auto h-full">
+
 
       <!-- Metrics Grid -->
       <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-5 mb-8">
@@ -211,7 +71,7 @@
         <div class="border border-[#e8e8e8] p-5 flex flex-col justify-between relative bg-white h-[110px]">
           <span class="absolute top-4 right-4 w-1.5 h-1.5 rounded-full bg-[#ef4444]"></span>
           <p class="text-[0.52rem] font-bold tracking-[0.15em] text-gray-400 uppercase">TOTAL SALES</p>
-          <h3 class="text-2xl font-bold text-brand-dark leading-tight">${{ total_sales }}</h3>
+          <h3 class="text-2xl font-bold text-brand-dark leading-tight">₹{{ total_sales }}</h3>
           <span class="text-[0.52rem] font-bold tracking-wide text-[#ef4444]">-4.3% NET_DEC</span>
         </div>
 
@@ -236,245 +96,482 @@
       <!-- Mid Charts/Metrics Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
 
-        <!-- Sales Projection Chart -->
-        <div class="lg:col-span-2 border border-[#e8e8e8] p-6 bg-white flex flex-col justify-between h-[340px]">
-          <div>
-            <h3 class="text-[0.72rem] font-bold tracking-[0.18em] uppercase text-brand-dark mb-4">SALES PROJECTION</h3>
+        <!-- Sales Chart with Preset Filters -->
+        <div class="lg:col-span-2 border border-[#e8e8e8] p-6 bg-white flex flex-col justify-between h-[360px]">
+          <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <div>
+              <h3 class="text-[0.72rem] font-bold tracking-[0.18em] uppercase text-brand-dark m-0">SALES & REVENUE TREND</h3>
+              <p class="text-[0.6rem] font-semibold text-gray-400 uppercase tracking-wider m-0">Filter preset: {{ chart_preset }}</p>
+            </div>
+            <!-- Preset Filter Buttons -->
+            <div class="flex items-center gap-1.5">
+              <a href="?preset=DAILY{% if status_filter %}&status={{ status_filter }}{% endif %}" class="px-2.5 py-1 rounded text-[0.62rem] font-bold uppercase tracking-wider no-underline transition-colors {% if chart_preset == 'DAILY' %}bg-[#E8500A] text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">DAILY</a>
+              <a href="?preset=WEEKLY{% if status_filter %}&status={{ status_filter }}{% endif %}" class="px-2.5 py-1 rounded text-[0.62rem] font-bold uppercase tracking-wider no-underline transition-colors {% if chart_preset == 'WEEKLY' %}bg-[#E8500A] text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">WEEKLY</a>
+              <a href="?preset=MONTHLY{% if status_filter %}&status={{ status_filter }}{% endif %}" class="px-2.5 py-1 rounded text-[0.62rem] font-bold uppercase tracking-wider no-underline transition-colors {% if chart_preset == 'MONTHLY' %}bg-[#E8500A] text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">MONTHLY</a>
+              <a href="?preset=YEARLY{% if status_filter %}&status={{ status_filter }}{% endif %}" class="px-2.5 py-1 rounded text-[0.62rem] font-bold uppercase tracking-wider no-underline transition-colors {% if chart_preset == 'YEARLY' %}bg-[#E8500A] text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">YEARLY</a>
+            </div>
           </div>
 
-          <!-- Custom HTML Bar Chart -->
-          <div class="flex items-end justify-between h-[210px] px-8">
-
-            <!-- Mon -->
-            <div class="flex flex-col items-center gap-2.5 flex-1">
-              <div
-                class="w-12 bg-[#EBF1F5] h-[60px] flex items-end justify-center hover:bg-gray-200 transition-colors duration-200">
-              </div>
-              <span class="text-[0.55rem] font-bold text-gray-400">MON</span>
-            </div>
-
-            <!-- Tue -->
-            <div class="flex flex-col items-center gap-2.5 flex-1">
-              <div
-                class="w-12 bg-[#EBF1F5] h-[110px] flex items-end justify-center hover:bg-gray-200 transition-colors duration-200">
-              </div>
-              <span class="text-[0.55rem] font-bold text-gray-400">TUE</span>
-            </div>
-
-            <!-- Wed (Active) -->
-            <div class="flex flex-col items-center gap-2.5 flex-1">
-              <div
-                class="w-12 bg-[#E8500A] h-[160px] flex items-end justify-center hover:bg-[#c94008] transition-colors duration-200">
-              </div>
-              <span class="text-[0.55rem] font-bold text-gray-400">WED</span>
-            </div>
-
-            <!-- Thu -->
-            <div class="flex flex-col items-center gap-2.5 flex-1">
-              <div
-                class="w-12 bg-[#EBF1F5] h-[90px] flex items-end justify-center hover:bg-gray-200 transition-colors duration-200">
-              </div>
-              <span class="text-[0.55rem] font-bold text-gray-400">THU</span>
-            </div>
-
-            <!-- Fri -->
-            <div class="flex flex-col items-center gap-2.5 flex-1">
-              <div
-                class="w-12 bg-[#EBF1F5] h-[140px] flex items-end justify-center hover:bg-gray-200 transition-colors duration-200">
-              </div>
-              <span class="text-[0.55rem] font-bold text-gray-400">FRI</span>
-            </div>
-
-            <!-- Sat -->
-            <div class="flex flex-col items-center gap-2.5 flex-1">
-              <div
-                class="w-12 bg-[#EBF1F5] h-[50px] flex items-end justify-center hover:bg-gray-200 transition-colors duration-200">
-              </div>
-              <span class="text-[0.55rem] font-bold text-gray-400">SAT</span>
-            </div>
-
+          <!-- Chart Canvas -->
+          <div class="h-[270px] w-full relative">
+            <canvas id="dashboardSalesChart"></canvas>
           </div>
         </div>
 
-        <!-- Performance Log -->
-        <div class="lg:col-span-1 border border-[#e8e8e8] p-8 bg-white flex flex-col justify-between h-[340px]">
+        <!-- Ledger Book & Performance Log -->
+        <div class="lg:col-span-1 border border-[#e8e8e8] p-6 bg-white flex flex-col justify-between h-[360px]">
           <div>
-            <div class="flex items-center gap-2 mb-4">
+            <div class="flex items-center gap-2 mb-3">
               <span class="w-2.5 h-2.5 bg-[#E8500A] inline-block"></span>
-              <p class="text-[0.62rem] font-bold tracking-[0.18em] uppercase text-gray-400 leading-none">PERFORMANCE LOG
-              </p>
+              <p class="text-[0.62rem] font-bold tracking-[0.18em] uppercase text-gray-400 leading-none">TRANSACTION LEDGER & REPORTS</p>
             </div>
-            <h4 class="text-[1.05rem] font-bold tracking-tight text-brand-dark uppercase mb-3 leading-snug">OPTIMIZED
-              INVENTORY FLOW.</h4>
-            <p class="text-[0.7rem] text-gray-500 leading-relaxed">
-              System performance is currently operating at 98.4% efficiency. Catalog updates for acoustic instruments
-              show a 12% increase in user engagement over the last quarter.
+            <h4 class="text-[0.95rem] font-bold tracking-tight text-brand-dark uppercase mb-2 leading-snug">GENERATE FINANCIAL LEDGER</h4>
+            <p class="text-[0.68rem] text-gray-500 leading-relaxed mb-4">
+              Export comprehensive transaction ledgers, itemized order line items, tax, and discount breakdowns for accounting & financial auditing.
             </p>
           </div>
 
-          <button
-            class="relative overflow-hidden bg-[#E8500A] text-white text-[0.65rem] font-bold tracking-[0.2em] uppercase py-3.5 px-6 border-none cursor-pointer w-full transition-all duration-250 hover:bg-[#c94008] hover:-translate-y-[1px] hover:shadow-[0_4px_15px_rgba(232,80,10,0.25)] active:translate-y-0 active:scale-[0.99] active:shadow-none">
-            DOWNLOAD FULL REPORT
-          </button>
+          <div class="flex flex-col gap-2.5">
+            <a href="{% url 'admin_sales_report_excel' %}?preset={{ chart_preset }}"
+               class="bg-[#1A1A1A] text-white text-[0.62rem] font-bold tracking-[0.18em] uppercase py-3 px-4 no-underline text-center transition-all duration-200 hover:bg-black flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              EXPORT LEDGER BOOK (EXCEL / CSV)
+            </a>
+            <a href="{% url 'admin_sales_report_pdf' %}?preset={{ chart_preset }}" target="_blank"
+               class="bg-[#E8500A] text-white text-[0.62rem] font-bold tracking-[0.18em] uppercase py-3 px-4 no-underline text-center transition-all duration-200 hover:bg-[#c94008] flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+              <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              PRINT LEDGER BOOK (PDF)
+            </a>
+          </div>
+
         </div>
 
       </div>
+
+      <!-- TOP 10 BEST SELLERS SECTION -->
+      <div class="border border-[#e8e8e8] bg-white p-6 mb-8 shadow-xs">
+        <div class="flex items-center justify-between mb-6 flex-wrap gap-3 border-b border-gray-100 pb-4">
+          <div>
+            <h3 class="text-sm font-black uppercase tracking-[0.15em] text-brand-dark m-0">TOP 10 BEST SELLERS</h3>
+            <p class="text-[0.62rem] text-gray-400 font-bold uppercase tracking-wider m-0 mt-0.5">Highest performing products, categories, and brands by units sold</p>
+          </div>
+          <!-- Tab Navigation -->
+          <div class="flex items-center gap-2 bg-gray-100 p-1 rounded-lg">
+            <button type="button" onclick="switchBestSellerTab('products')" id="tab-btn-products" class="bestseller-tab-btn px-4 py-1.5 rounded-md text-[0.65rem] font-bold uppercase tracking-wider bg-[#1A1A1A] text-white shadow-xs border-none cursor-pointer">
+              Top Products (10)
+            </button>
+            <button type="button" onclick="switchBestSellerTab('categories')" id="tab-btn-categories" class="bestseller-tab-btn px-4 py-1.5 rounded-md text-[0.65rem] font-bold uppercase tracking-wider bg-transparent text-gray-600 hover:text-black border-none cursor-pointer">
+              Top Categories (10)
+            </button>
+            <button type="button" onclick="switchBestSellerTab('brands')" id="tab-btn-brands" class="bestseller-tab-btn px-4 py-1.5 rounded-md text-[0.65rem] font-bold uppercase tracking-wider bg-transparent text-gray-600 hover:text-black border-none cursor-pointer">
+              Top Brands (10)
+            </button>
+          </div>
+        </div>
+
+        <!-- Table 1: Top 10 Products -->
+        <div id="bestsellers-products-view" class="bestseller-content-view">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-gray-200 bg-gray-50 text-[0.62rem] font-black uppercase tracking-wider text-gray-500">
+                  <th class="py-3 px-4">RANK</th>
+                  <th class="py-3 px-4">PRODUCT NAME</th>
+                  <th class="py-3 px-4">CATEGORY</th>
+                  <th class="py-3 px-4 text-center">UNITS SOLD</th>
+                  <th class="py-3 px-4 text-right">TOTAL REVENUE</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 text-xs">
+                {% for item in top_products %}
+                <tr class="hover:bg-gray-50/80 transition-colors">
+                  <td class="py-3 px-4 font-bold text-gray-400">#{{ forloop.counter }}</td>
+                  <td class="py-3 px-4 font-extrabold text-[#1A1A1A]">{{ item.product__name }}</td>
+                  <td class="py-3 px-4 text-gray-500 font-medium">{{ item.product__category__name|default:"Uncategorized" }}</td>
+                  <td class="py-3 px-4 text-center font-bold text-emerald-600">{{ item.total_units }}</td>
+                  <td class="py-3 px-4 text-right font-black text-brand-dark">₹{{ item.total_revenue|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="5" class="py-8 text-center text-gray-400 text-xs font-semibold">No sales data available yet</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table 2: Top 10 Categories -->
+        <div id="bestsellers-categories-view" class="bestseller-content-view hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-gray-200 bg-gray-50 text-[0.62rem] font-black uppercase tracking-wider text-gray-500">
+                  <th class="py-3 px-4">RANK</th>
+                  <th class="py-3 px-4">CATEGORY NAME</th>
+                  <th class="py-3 px-4 text-center">UNITS SOLD</th>
+                  <th class="py-3 px-4 text-right">TOTAL REVENUE</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 text-xs">
+                {% for cat in top_categories %}
+                <tr class="hover:bg-gray-50/80 transition-colors">
+                  <td class="py-3 px-4 font-bold text-gray-400">#{{ forloop.counter }}</td>
+                  <td class="py-3 px-4 font-extrabold text-[#1A1A1A]">{{ cat.product__category__name }}</td>
+                  <td class="py-3 px-4 text-center font-bold text-emerald-600">{{ cat.total_units }}</td>
+                  <td class="py-3 px-4 text-right font-black text-brand-dark">₹{{ cat.total_revenue|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="4" class="py-8 text-center text-gray-400 text-xs font-semibold">No sales data available yet</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table 3: Top 10 Brands -->
+        <div id="bestsellers-brands-view" class="bestseller-content-view hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-gray-200 bg-gray-50 text-[0.62rem] font-black uppercase tracking-wider text-gray-500">
+                  <th class="py-3 px-4">RANK</th>
+                  <th class="py-3 px-4">BRAND NAME</th>
+                  <th class="py-3 px-4 text-center">UNITS SOLD</th>
+                  <th class="py-3 px-4 text-right">TOTAL REVENUE</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 text-xs">
+                {% for b in top_brands %}
+                <tr class="hover:bg-gray-50/80 transition-colors">
+                  <td class="py-3 px-4 font-bold text-gray-400">#{{ forloop.counter }}</td>
+                  <td class="py-3 px-4 font-extrabold text-[#1A1A1A]">{{ b.product__brand }}</td>
+                  <td class="py-3 px-4 text-center font-bold text-emerald-600">{{ b.total_units }}</td>
+                  <td class="py-3 px-4 text-right font-black text-brand-dark">₹{{ b.total_revenue|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="4" class="py-8 text-center text-gray-400 text-xs font-semibold">No sales data available yet</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
 
       <!-- Recent Activity Table -->
       <div class="border border-[#e8e8e8] bg-white p-6">
 
-        <!-- Table Header -->
-        <div class="flex justify-between items-center mb-6">
-          <h3 class="text-[0.72rem] font-bold tracking-[0.18em] text-brand-dark uppercase">RECENT ACTIVITY</h3>
+        <!-- Table Header with Functional Filter & Sort Forms -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          <h3 class="text-[0.72rem] font-bold tracking-[0.18em] text-brand-dark uppercase m-0">RECENT ACTIVITY</h3>
 
-          <div class="flex gap-2.5">
-            <button
-              class="border border-[#dcdcdc] px-3.5 py-1.5 text-[0.55rem] font-bold tracking-wider uppercase text-gray-500 hover:border-brand-dark hover:text-brand-dark transition-colors duration-200 bg-white">
-              FILTER
-            </button>
-            <button
-              class="border border-[#dcdcdc] px-3.5 py-1.5 text-[0.55rem] font-bold tracking-wider uppercase text-gray-500 hover:border-brand-dark hover:text-brand-dark transition-colors duration-200 bg-white">
-              SORT BY
-            </button>
+          <form method="GET" action="{% url 'admin_dashboard' %}" class="flex items-center gap-2.5 flex-wrap">
+            <!-- FILTER SELECT -->
+            <div class="relative">
+              <select name="status" onchange="this.form.submit()"
+                      class="border border-[#dcdcdc] px-3.5 py-1.5 text-[0.55rem] font-bold tracking-wider uppercase text-gray-700 hover:border-brand-dark transition-colors duration-200 bg-white cursor-pointer outline-none appearance-none pr-7">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>ALL STATUSES</option>
+                <option value="CONFIRMED" {% if status_filter == 'CONFIRMED' %}selected{% endif %}>CONFIRMED</option>
+                <option value="PROCESSING" {% if status_filter == 'PROCESSING' %}selected{% endif %}>PROCESSING</option>
+                <option value="SHIPPED" {% if status_filter == 'SHIPPED' %}selected{% endif %}>SHIPPED</option>
+                <option value="DELIVERED" {% if status_filter == 'DELIVERED' %}selected{% endif %}>DELIVERED</option>
+                <option value="RETURN_REQUESTED" {% if status_filter == 'RETURN_REQUESTED' %}selected{% endif %}>RETURN REQUESTED</option>
+                <option value="CANCELLED" {% if status_filter == 'CANCELLED' %}selected{% endif %}>CANCELLED</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </div>
+
+            <!-- SORT BY SELECT -->
+            <div class="relative">
+              <select name="sort" onchange="this.form.submit()"
+                      class="border border-[#dcdcdc] px-3.5 py-1.5 text-[0.55rem] font-bold tracking-wider uppercase text-gray-700 hover:border-brand-dark transition-colors duration-200 bg-white cursor-pointer outline-none appearance-none pr-7">
+                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>NEWEST FIRST</option>
+                <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>OLDEST FIRST</option>
+                <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>PRICE: HIGH TO LOW</option>
+                <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>PRICE: LOW TO HIGH</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </div>
+
+            {% if status_filter != 'all' or sort_by != 'newest' %}
+            <a href="{% url 'admin_dashboard' %}" class="px-3 py-1.5 border border-red-300 text-red-600 bg-red-50 text-[0.55rem] font-bold uppercase tracking-wider no-underline hover:bg-red-600 hover:text-white transition-colors">
+              RESET
+            </a>
+            {% endif %}
+          </form>
+        </div>
+
+        <!-- Table Data Card Container -->
+        <div class="bg-white border border-[#EAE3DC] shadow-xs overflow-hidden flex flex-col flex-1 min-h-0">
+          <div class="overflow-x-auto overflow-y-auto flex-1 min-h-0">
+            <table class="w-full text-left border-collapse min-w-[700px]">
+              <thead class="sticky top-0 z-10 bg-[#F7EFE9] shadow-xs">
+                <tr class="border-b border-[#E8DDD5] text-xs font-bold uppercase tracking-wider text-[#4A3E37]">
+                  <th class="py-3.5 px-5 text-left w-[30%]" style="vertical-align: middle;">PRODUCT</th>
+                  <th class="py-3.5 px-5 text-center w-[14%]" style="vertical-align: middle;">ID</th>
+                  <th class="py-3.5 px-5 text-center w-[22%]" style="vertical-align: middle;">STATUS</th>
+                  <th class="py-3.5 px-5 text-left w-[20%]" style="vertical-align: middle;">ADDRESS</th>
+                  <th class="py-3.5 px-5 text-right w-[14%]" style="vertical-align: middle;">ORDER VALUE</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#EFE8E1] text-xs font-sans text-[#2C241E]">
+
+                {% for order in recent_orders %}
+                {% with first_item=order.items.first %}
+                <tr class="hover:bg-[#FAF6F3] transition-colors">
+                  <!-- PRODUCT -->
+                  <td class="py-3.5 px-5 text-left" style="vertical-align: middle;">
+                    <a href="{% url 'admin_order_detail' order.order_id %}" class="flex items-center gap-3.5 no-underline group">
+                      <div class="w-11 h-11 border border-[#E0D5C9] overflow-hidden shrink-0 bg-gray-100 flex items-center justify-center rounded-xs">
+                        {% if first_item and first_item.variant and first_item.variant.images.first %}
+                          <img src="{{ first_item.variant.images.first.image.url }}" alt="{{ first_item.product_name }}" class="w-full h-full object-cover" />
+                        {% elif first_item and first_item.product and first_item.product.images.first %}
+                          <img src="{{ first_item.product.images.first.image.url }}" alt="{{ first_item.product_name }}" class="w-full h-full object-cover" />
+                        {% else %}
+                          <span class="text-xs font-bold text-gray-500">ZT</span>
+                        {% endif %}
+                      </div>
+                      <div class="min-w-0">
+                        <span class="block text-xs font-bold text-gray-900 group-hover:text-[#A33C08] uppercase tracking-wide transition-colors truncate max-w-[220px]">
+                          {{ first_item.product_name|default:"General Order" }}
+                        </span>
+                        {% if order.items.count > 1 %}
+                        <span class="block text-[0.58rem] font-bold text-[#A33C08] uppercase tracking-widest mt-0.5">+ {{ order.items.count|add:"-1" }} MORE ITEM(S)</span>
+                        {% endif %}
+                      </div>
+                    </a>
+                  </td>
+
+                  <!-- ORDER ID -->
+                  <td class="py-3.5 px-5 text-center text-xs font-mono font-bold text-[#A33C08] uppercase whitespace-nowrap" style="vertical-align: middle;">
+                    <a href="{% url 'admin_order_detail' order.order_id %}" class="no-underline text-[#A33C08] hover:underline font-mono font-bold">
+                      #{{ order.order_id }}
+                    </a>
+                  </td>
+
+                  <!-- STATUS -->
+                  <td class="py-3.5 px-5 text-center whitespace-nowrap" style="vertical-align: middle;">
+                    <span class="w-[145px] py-1 text-[0.55rem] font-bold uppercase tracking-widest rounded-xs border inline-flex items-center justify-center mx-auto text-center leading-none
+                      {% if order.order_status == 'DELIVERED' %}bg-[#DEF7EC] text-[#03543F] border-green-300
+                      {% elif order.order_status == 'CANCELLED' %}bg-[#FDE8E8] text-[#C53030] border-[#F8B4B4]
+                      {% elif order.order_status == 'RETURN_REQUESTED' %}bg-purple-100 text-purple-800 border-purple-300
+                      {% elif order.order_status == 'SHIPPED' or order.order_status == 'OUT_FOR_DELIVERY' %}bg-[#DCEAFD] text-[#1E56A0] border-blue-300
+                      {% elif order.order_status == 'PROCESSING' %}bg-[#A33C08] text-white border-[#A33C08]
+                      {% else %}bg-[#FDEEE9] text-[#A33C08] border-[#F5D5C8]{% endif %}">
+                      {{ order.get_order_status_display|upper }}
+                    </span>
+                  </td>
+
+                  <!-- ADDRESS -->
+                  <td class="py-3.5 px-5 text-left text-xs font-mono font-bold text-[#A33C08] uppercase tracking-wider whitespace-nowrap" style="vertical-align: middle;">
+                    {{ order.shipping_city|default:"India" }}, {{ order.shipping_state|default:"IN" }}
+                  </td>
+
+                  <!-- ORDER VALUE -->
+                  <td class="py-3.5 px-5 text-right text-xs font-mono font-bold text-[#A33C08] uppercase tracking-wider whitespace-nowrap" style="vertical-align: middle;">
+                    ₹{{ order.total_price|floatformat:2 }}
+                  </td>
+                </tr>
+                {% endwith %}
+                {% empty %}
+                <tr>
+                  <td colspan="5" class="py-16 text-center text-gray-400">
+                    <svg class="w-10 h-10 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#4A3E37] m-0">NO RECENT ORDERS FOUND</p>
+                  </td>
+                </tr>
+                {% endfor %}
+
+              </tbody>
+            </table>
           </div>
+
+          <!-- Table Pagination Controls (Matching Brand design) -->
+          {% if recent_orders.has_other_pages %}
+          <div class="px-6 py-4 border-t border-gray-200/60 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0 w-full select-none">
+
+            <p class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-[0.2em] m-0">
+              SHOWING {{ recent_orders.start_index|default:0|stringformat:"02d" }} - {{ recent_orders.end_index|default:0|stringformat:"02d" }} &nbsp;/&nbsp; {{ recent_orders.paginator.count|stringformat:"02d" }} TOTAL ORDERS
+            </p>
+
+            <div class="flex items-center gap-2">
+              {% if recent_orders.has_previous %}
+              <a href="?page={{ recent_orders.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+                 class="w-10 h-10 flex items-center justify-center rounded-2xl bg-white border border-gray-200 text-gray-700 hover:bg-black hover:text-white transition-colors no-underline text-xs font-bold shadow-xs">
+                &lsaquo;
+              </a>
+              {% else %}
+              <span class="w-10 h-10 flex items-center justify-center rounded-2xl bg-gray-100/70 text-gray-300 text-xs font-bold cursor-not-allowed">&lsaquo;</span>
+              {% endif %}
+
+              {% for num in recent_orders.paginator.page_range %}
+                {% if recent_orders.number == num %}
+                <span class="w-10 h-10 flex items-center justify-center rounded-2xl bg-[#A33C08] text-white text-xs font-black shadow-sm">{{ num|stringformat:"02d" }}</span>
+                {% elif num > recent_orders.number|add:'-3' and num < recent_orders.number|add:'3' %}
+                <a href="?page={{ num }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+                   class="w-10 h-10 flex items-center justify-center rounded-2xl bg-white border border-gray-200 text-gray-700 hover:bg-black hover:text-white transition-colors no-underline text-xs font-bold shadow-xs">
+                  {{ num|stringformat:"02d" }}
+                </a>
+                {% endif %}
+              {% endfor %}
+
+              {% if recent_orders.has_next %}
+              <a href="?page={{ recent_orders.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+                 class="w-10 h-10 flex items-center justify-center rounded-2xl bg-white border border-gray-200 text-gray-700 hover:bg-black hover:text-white transition-colors no-underline text-xs font-bold shadow-xs">
+                &rsaquo;
+              </a>
+              {% else %}
+              <span class="w-10 h-10 flex items-center justify-center rounded-2xl bg-gray-100/70 text-gray-300 text-xs font-bold cursor-not-allowed">&rsaquo;</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+
+
         </div>
-
-        <!-- Table Data -->
-        <div class="w-full overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[600px]">
-            <thead>
-              <tr class="border-b border-[#e8e8e8] bg-[#fcfbfa]">
-                <th class="py-3 px-4 text-[0.55rem] font-bold tracking-[0.15em] text-gray-400 uppercase">PRODUCT</th>
-                <th class="py-3 px-4 text-[0.55rem] font-bold tracking-[0.15em] text-gray-400 uppercase">ID</th>
-                <th class="py-3 px-4 text-[0.55rem] font-bold tracking-[0.15em] text-gray-400 uppercase">STATUS</th>
-                <th class="py-3 px-4 text-[0.55rem] font-bold tracking-[0.15em] text-gray-400 uppercase">ADDRESS</th>
-                <th class="py-3 px-4 text-[0.55rem] font-bold tracking-[0.15em] text-gray-400 uppercase text-right">
-                  ORDER VALUE</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
-
-              <!-- Violin -->
-              <tr class="border-b border-gray-100">
-                <td class="py-4 px-4 align-middle">
-                  <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 border border-gray-200 overflow-hidden shrink-0">
-                      <img
-                        src="https://images.unsplash.com/photo-1612222869049-d8ec83637a3c?w=100&auto=format&fit=crop&q=60"
-                        alt="Violin" class="w-full h-full object-cover object-center" />
-                    </div>
-                    <span class="text-[0.68rem] font-bold text-brand-dark uppercase tracking-wider">VIOLIN</span>
-                  </div>
-                </td>
-                <td class="py-4 px-4 text-[0.62rem] font-bold tracking-wide text-[#a0aec0] uppercase">#STR-902-61</td>
-                <td class="py-4 px-4">
-                  <span
-                    class="text-[0.48rem] font-bold tracking-wider px-2.5 py-1 bg-[#E6F6ED] text-[#1E7E34] uppercase rounded-sm">IN_STOCK</span>
-                </td>
-                <td class="py-4 px-4 text-[0.68rem] font-medium text-gray-500">Milan, IT</td>
-                <td class="py-4 px-4 text-[0.68rem] font-bold text-brand-dark text-right">₹4,200.00</td>
-              </tr>
-
-              <!-- Tabla -->
-              <tr class="border-b border-gray-100">
-                <td class="py-4 px-4 align-middle">
-                  <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 border border-gray-200 overflow-hidden shrink-0">
-                      <img
-                        src="https://images.unsplash.com/photo-1599839575945-a9e5af0c3fa5?w=100&auto=format&fit=crop&q=60"
-                        alt="Tabla" class="w-full h-full object-cover object-center" />
-                    </div>
-                    <span class="text-[0.68rem] font-bold text-brand-dark uppercase tracking-wider">TABLA</span>
-                  </div>
-                </td>
-                <td class="py-4 px-4 text-[0.62rem] font-bold tracking-wide text-[#a0aec0] uppercase">#PER-412-88</td>
-                <td class="py-4 px-4">
-                  <span
-                    class="text-[0.48rem] font-bold tracking-wider px-2.5 py-1 bg-[#FFF3E0] text-[#E65100] uppercase rounded-sm">PENDING</span>
-                </td>
-                <td class="py-4 px-4 text-[0.68rem] font-medium text-gray-500">Mumbai, IN</td>
-                <td class="py-4 px-4 text-[0.68rem] font-bold text-brand-dark text-right">₹850.00</td>
-              </tr>
-
-              <!-- Piano -->
-              <tr class="border-b border-gray-100">
-                <td class="py-4 px-4 align-middle">
-                  <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 border border-gray-200 overflow-hidden shrink-0">
-                      <img
-                        src="https://images.unsplash.com/photo-1552422535-c45813c61732?w=100&auto=format&fit=crop&q=60"
-                        alt="Piano" class="w-full h-full object-cover object-center" />
-                    </div>
-                    <span class="text-[0.68rem] font-bold text-brand-dark uppercase tracking-wider">PIANO</span>
-                  </div>
-                </td>
-                <td class="py-4 px-4 text-[0.62rem] font-bold tracking-wide text-[#a0aec0] uppercase">#KEY-002-FF</td>
-                <td class="py-4 px-4">
-                  <span
-                    class="text-[0.48rem] font-bold tracking-wider px-2.5 py-1 bg-[#F1F3F4] text-[#5F6368] uppercase rounded-sm">ARCHIVES</span>
-                </td>
-                <td class="py-4 px-4 text-[0.68rem] font-medium text-gray-500">Vienna, AT</td>
-                <td class="py-4 px-4 text-[0.68rem] font-bold text-brand-dark text-right">₹12,400.00</td>
-              </tr>
-
-              <!-- Violin 2 -->
-              <tr class="border-b border-gray-100">
-                <td class="py-4 px-4 align-middle">
-                  <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 border border-gray-200 overflow-hidden shrink-0">
-                      <img
-                        src="https://images.unsplash.com/photo-1612222869049-d8ec83637a3c?w=100&auto=format&fit=crop&q=60"
-                        alt="Violin" class="w-full h-full object-cover object-center" />
-                    </div>
-                    <span class="text-[0.68rem] font-bold text-brand-dark uppercase tracking-wider">VIOLIN</span>
-                  </div>
-                </td>
-                <td class="py-4 px-4 text-[0.62rem] font-bold tracking-wide text-[#a0aec0] uppercase">#STR-902-61</td>
-                <td class="py-4 px-4">
-                  <span
-                    class="text-[0.48rem] font-bold tracking-wider px-2.5 py-1 bg-[#E6F6ED] text-[#1E7E34] uppercase rounded-sm">IN_STOCK</span>
-                </td>
-                <td class="py-4 px-4 text-[0.68rem] font-medium text-gray-500">Milan, IT</td>
-                <td class="py-4 px-4 text-[0.68rem] font-bold text-brand-dark text-right">₹4,200.00</td>
-              </tr>
-
-              <!-- Tabla 2 -->
-              <tr class="border-b border-gray-100">
-                <td class="py-4 px-4 align-middle">
-                  <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 border border-gray-200 overflow-hidden shrink-0">
-                      <img
-                        src="https://images.unsplash.com/photo-1599839575945-a9e5af0c3fa5?w=100&auto=format&fit=crop&q=60"
-                        alt="Tabla" class="w-full h-full object-cover object-center" />
-                    </div>
-                    <span class="text-[0.68rem] font-bold text-brand-dark uppercase tracking-wider">TABLA</span>
-                  </div>
-                </td>
-                <td class="py-4 px-4 text-[0.62rem] font-bold tracking-wide text-[#a0aec0] uppercase">#PER-412-88</td>
-                <td class="py-4 px-4">
-                  <span
-                    class="text-[0.48rem] font-bold tracking-wider px-2.5 py-1 bg-[#FFF3E0] text-[#E65100] uppercase rounded-sm">PENDING</span>
-                </td>
-                <td class="py-4 px-4 text-[0.68rem] font-medium text-gray-500">Mumbai, IN</td>
-                <td class="py-4 px-4 text-[0.68rem] font-bold text-brand-dark text-right">₹850.00</td>
-              </tr>
-
-            </tbody>
-          </table>
-        </div>
-
-      </div>
 
     </main>
 
   </div>
 
 </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
   window.addEventListener('pageshow', function (event) {
     if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
       window.location.reload();
     }
+  });
+
+  // Best Sellers Tab Switcher
+  function switchBestSellerTab(tabName) {
+    const views = document.querySelectorAll('.bestseller-content-view');
+    views.forEach(v => v.classList.add('hidden'));
+
+    const btns = document.querySelectorAll('.bestseller-tab-btn');
+    btns.forEach(b => {
+      b.className = 'bestseller-tab-btn px-4 py-1.5 rounded-md text-[0.65rem] font-bold uppercase tracking-wider bg-transparent text-gray-600 hover:text-black border-none cursor-pointer';
+    });
+
+    const activeView = document.getElementById('bestsellers-' + tabName + '-view');
+    const activeBtn = document.getElementById('tab-btn-' + tabName);
+    if (activeView) activeView.classList.remove('hidden');
+    if (activeBtn) activeBtn.className = 'bestseller-tab-btn px-4 py-1.5 rounded-md text-[0.65rem] font-bold uppercase tracking-wider bg-[#1A1A1A] text-white shadow-xs border-none cursor-pointer';
+  }
+
+  // Render Dashboard Chart.js
+  document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('dashboardSalesChart');
+    if (!ctx) return;
+
+    const labels = {{ chart_labels_json|safe }};
+    const salesData = {{ chart_sales_json|safe }};
+    const ordersData = {{ chart_orders_json|safe }};
+
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Sales Revenue (₹)',
+            data: salesData,
+            borderColor: '#E8500A',
+            backgroundColor: 'rgba(232, 80, 10, 0.08)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.3,
+            pointRadius: 4,
+            pointBackgroundColor: '#E8500A',
+            yAxisID: 'y'
+          },
+          {
+            label: 'Order Count',
+            data: ordersData,
+            borderColor: '#1A1A1A',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            borderDash: [5, 5],
+            fill: false,
+            tension: 0.3,
+            pointRadius: 3,
+            pointBackgroundColor: '#1A1A1A',
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              font: { size: 11, weight: 'bold' },
+              color: '#374151'
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                let label = context.dataset.label || '';
+                if (label) label += ': ';
+                if (context.datasetIndex === 0) {
+                  label += '₹' + context.parsed.y.toLocaleString('en-IN', {minimumFractionDigits: 2});
+                } else {
+                  label += context.parsed.y + ' Orders';
+                }
+                return label;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 10, weight: '600' }, color: '#6B7280' }
+          },
+          y: {
+            type: 'linear',
+            display: true,
+            position: 'left',
+            grid: { color: '#F3F4F6' },
+            ticks: {
+              font: { size: 10 },
+              color: '#E8500A',
+              callback: function(val) { return '₹' + val.toLocaleString('en-IN'); }
+            }
+          },
+          y1: {
+            type: 'linear',
+            display: true,
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            ticks: {
+              font: { size: 10 },
+              color: '#1A1A1A',
+              stepSize: 1,
+              callback: function(val) { return val + ' orders'; }
+            }
+          }
+        }
+      }
+    });
   });
 </script>
 {% endblock %}

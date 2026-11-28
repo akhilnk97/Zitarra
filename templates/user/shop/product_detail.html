@@ -1,0 +1,1831 @@
+{% extends 'user/base/base.html' %}
+{% block title %}{{ product.name }} — Zitarra{% endblock %}
+
+{% block navbar %}{% include 'user/partials/navbar_shop.html' %}{% endblock %}
+
+{% block content %}
+
+<div class="bg-white min-h-screen">
+    <div class="w-full px-4 sm:px-6 md:px-10 lg:px-12 py-4 sm:py-6 md:py-8">
+
+        <!-- Breadcrumbs -->
+        <nav
+            class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-4 sm:mb-6 text-[0.58rem] sm:text-[0.62rem] font-bold uppercase tracking-wider text-gray-400 select-none">
+            <a href="/home/" class="hover:text-brand-orange transition-colors">Home</a>
+            <span>/</span>
+            <a href="/shop/" class="hover:text-brand-orange transition-colors">Shop</a>
+            <span>/</span>
+            <span class="text-gray-500">{{ product.category.name }}</span>
+            <span>/</span>
+            <span class="text-brand-dark normal-case font-extrabold">{{ product.name }}</span>
+        </nav>
+
+        <!-- MOBILE PRODUCT HEADER (shown above image on < lg) -->
+        <div class="lg:hidden mb-3">
+            <p class="text-[0.6rem] sm:text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#A04100] mb-1">{{ product.category.name }}</p>
+            <h1 class="text-xl sm:text-2xl font-normal uppercase leading-[1.08] text-brand-dark tracking-tight m-0">{{ product.name }}</h1>
+        </div>
+
+        <!-- PRODUCT SECTION: left image, right info, side by side full width -->
+        <div class="flex flex-col lg:flex-row mb-6 sm:mb-8 pb-0 border-b border-gray-300">
+
+            <!-- LEFT: IMAGES — takes up 50% width -->
+            <div class="w-full lg:w-1/2 lg:pr-10 xl:pr-12 lg:border-r border-gray-300">
+                <div id="main-image-container"
+                    class="bg-[#f7f7f5] border border-gray-200 mb-3 sm:mb-4 flex items-center justify-center h-[260px] sm:h-[340px] md:h-[400px] overflow-hidden relative select-none"
+                    style="touch-action: pan-y;">
+                    <!-- Dynamically loads first_available variant/product image or falls back to unsplash image if none exist -->
+                    <img id="main-image"
+                        src="{% if first_available and first_available.images.all %}{{ first_available.images.first.image.url }}{% elif variants and variants.0.images.all %}{{ variants.0.images.first.image.url }}{% elif product.images.all %}{{ product.images.first.image.url }}{% else %}https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=800&q=85{% endif %}"
+                        alt="{{ product.name }}"
+                        class="max-h-[220px] sm:max-h-[300px] md:max-h-[360px] max-w-[90%] w-auto h-auto object-contain cursor-zoom-in transition-opacity duration-200" />
+                </div>
+                <!-- Thumbnails list -->
+                <div class="flex justify-center gap-2 sm:gap-3" id="thumbnails-container">
+                    {% if first_available and first_available.images.all %}
+                    {% for img_obj in first_available.images.all %}
+                    <div class="thumbnail {% if forloop.first %}active border-brand-orange{% else %}border-gray-300{% endif %} hover:border-gray-600 bg-[#f7f7f5] border-2 w-[22%] aspect-square flex items-center justify-center p-2 cursor-pointer transition-all duration-200"
+                        onclick="changeImage(this,'{{ img_obj.image.url }}')">
+                        <img src="{{ img_obj.image.url }}" class="w-full h-full object-contain" />
+                    </div>
+                    {% endfor %}
+                    {% elif variants and variants.0.images.all %}
+                    {% for img_obj in variants.0.images.all %}
+                    <div class="thumbnail {% if forloop.first %}active border-brand-orange{% else %}border-gray-300{% endif %} hover:border-gray-600 bg-[#f7f7f5] border-2 w-[22%] aspect-square flex items-center justify-center p-2 cursor-pointer transition-all duration-200"
+                        onclick="changeImage(this,'{{ img_obj.image.url }}')">
+                        <img src="{{ img_obj.image.url }}" class="w-full h-full object-contain" />
+                    </div>
+                    {% endfor %}
+                    {% elif product.images.all %}
+                    {% for img in product.images.all %}
+                    <div class="thumbnail {% if forloop.first %}active border-brand-orange{% else %}border-gray-300{% endif %} hover:border-gray-600 bg-[#f7f7f5] border-2 w-[22%] aspect-square flex items-center justify-center p-2 cursor-pointer transition-all duration-200"
+                        onclick="changeImage(this,'{{ img.image.url }}')">
+                        <img src="{{ img.image.url }}" class="w-full h-full object-contain" />
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+
+                <!-- Craftsmanship & Quality Assurance Card (Desktop) -->
+                <div class="hidden lg:flex mt-6 mb-8 p-4 bg-[#FAF8F5] border border-gray-200 flex-col gap-3 select-none">
+                    <div class="flex items-center gap-2.5 border-b border-gray-200 pb-2">
+                        <div class="w-7 h-7 rounded-full bg-[#E8500A]/10 text-[#E8500A] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-[0.6rem] sm:text-[0.64rem] font-extrabold uppercase tracking-[0.12em] text-brand-dark">Craftsmanship &amp; Sound Guarantee</h4>
+                            <p class="text-[0.48rem] sm:text-[0.52rem] font-bold text-gray-400 uppercase tracking-wide">100% Certified Acoustic Calibration</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-0.5 text-center">
+                        <div class="p-1.5 sm:p-2 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] sm:text-[0.58rem] font-black text-brand-dark uppercase tracking-wider">Luthier Setup</span>
+                            <span class="text-[0.44rem] sm:text-[0.5rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Fine-Tuned</span>
+                        </div>
+                        <div class="p-1.5 sm:p-2 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] sm:text-[0.58rem] font-black text-brand-dark uppercase tracking-wider">Tone Tested</span>
+                            <span class="text-[0.44rem] sm:text-[0.5rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Harmonic Peak</span>
+                        </div>
+                        <div class="p-1.5 sm:p-2 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] sm:text-[0.58rem] font-black text-brand-dark uppercase tracking-wider">Flight Crate</span>
+                            <span class="text-[0.44rem] sm:text-[0.5rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Safe Transit</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: PRODUCT INFO — takes up remaining 50% -->
+            <div class="w-full lg:w-1/2 lg:pl-10 xl:pl-12 flex flex-col gap-4 sm:gap-6 mt-4 lg:mt-0">
+                <div class="hidden lg:block">
+                    <p class="text-[0.65rem] sm:text-[0.72rem] font-bold tracking-[0.2em] uppercase text-[#A04100] mb-1.5 sm:mb-2">{{ product.category.name }}</p>
+                    <h1 class="text-2xl sm:text-3xl lg:text-[2.2rem] xl:text-[2.6rem] font-normal uppercase leading-[1.08] text-brand-dark tracking-tight">{{ product.name }}</h1>
+                </div>
+
+                <!-- Price row with active offer discount checking -->
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-4 pb-4 sm:pb-5 border-b border-gray-300">
+                    {% if has_discount %}
+                    <p class="text-2xl sm:text-[2rem] font-bold text-brand-dark" id="price-display">₹{{ discounted_price|floatformat:2 }}</p>
+                    <p class="text-sm sm:text-[1.05rem] text-gray-400 line-through" id="original-price-display">₹{{ product_price|default:product.price|floatformat:2 }}</p>
+                    <span id="discount-badge"
+                        class="bg-[#A33C08] text-white text-[0.54rem] sm:text-[0.58rem] font-bold tracking-[0.15em] uppercase px-2.5 sm:px-3 py-[4px]">SAVE
+                        {{ discount_pct }}%</span>
+                    {% else %}
+                    <p class="text-2xl sm:text-[2rem] font-bold text-brand-dark" id="price-display">₹{{ product_price|default:product.price|floatformat:2 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Balanced details layout split into Left (checkout flow) and Right (coupons & highlights) -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-start justify-between gap-6 xl:gap-8 mt-2 sm:mt-4">
+                    <!-- Left: Buying actions -->
+                    <div class="flex-grow flex flex-col gap-6">
+                        <!-- Star Rating & Review Link UI -->
+                        <div class="flex items-center gap-2">
+                            {% if total_reviews > 0 and avg_rating %}
+                            <div class="flex items-center text-[#E8500A] text-xs tracking-[2px]">
+                                {% if avg_rating >= 4.5 %}★★★★★
+                                {% elif avg_rating >= 3.5 %}★★★★<span class="text-gray-300">★</span>
+                                {% elif avg_rating >= 2.5 %}★★★<span class="text-gray-300">★★</span>
+                                {% elif avg_rating >= 1.5 %}★★<span class="text-gray-300">★★★</span>
+                                {% else %}★<span class="text-gray-300">★★★★</span>
+                                {% endif %}
+                            </div>
+                            <span class="text-[0.68rem] font-black text-brand-dark">{{ avg_rating|floatformat:1 }}</span>
+                            <span class="text-gray-300 text-xs">•</span>
+                            <a href="#reviews-section" onclick="document.getElementById('reviews-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); return false;" class="text-[0.6rem] font-bold tracking-wider uppercase text-gray-500 hover:text-[#E8500A] transition-colors no-underline cursor-pointer">
+                                {{ total_reviews }} Verified {{ total_reviews|pluralize:"Review,Reviews" }}
+                            </a>
+                            {% else %}
+                            <div class="flex items-center text-gray-300 text-xs tracking-[2px]">
+                                ★★★★★
+                            </div>
+                            <span class="text-[0.65rem] font-bold uppercase tracking-wider text-gray-400">No reviews yet</span>
+                            <span class="text-gray-300 text-xs">•</span>
+                            <a href="#reviews-section" onclick="document.getElementById('reviews-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); return false;" class="text-[0.6rem] font-bold tracking-wider uppercase text-gray-400 hover:text-[#E8500A] transition-colors no-underline cursor-pointer">
+                                Reviews
+                            </a>
+                            {% endif %}
+                        </div>
+
+                        <!-- Stock Status -->
+                        <div id="stock-status-container">
+                            {% with initial_item=first_available|default:product %}
+                            <div class="flex items-center justify-between gap-3 lg:flex-col lg:items-start lg:gap-2.5">
+                                <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 m-0">
+                                    Availability</p>
+                                {% if initial_item.stock_info.is_out %}
+                                <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-red-50 border border-red-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                    <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
+                                        <span class="text-white font-black text-[9px] leading-none">!</span>
+                                    </div>
+                                    <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">{{ initial_item.stock_info.label }}</span>
+                                </div>
+                                {% elif initial_item.stock_info.status == 'low_stock' %}
+                                <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-red-50 border border-red-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                    <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
+                                        <span class="text-white font-black text-[9px] leading-none">!</span>
+                                    </div>
+                                    <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">{{ initial_item.stock_info.label }}</span>
+                                </div>
+                                {% else %}
+                                <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-green-50 border border-green-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                    <div class="w-4 h-4 rounded-full bg-green-600 flex items-center justify-center shrink-0">
+                                        <span class="text-white font-black text-[9px] leading-none">✓</span>
+                                    </div>
+                                    <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-green-700 whitespace-nowrap">{{ initial_item.stock_info.label }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% if initial_item.stock_info.is_out %}
+                            <p class="text-[0.58rem] font-semibold uppercase text-red-700 mt-2 lg:mt-2.5 tracking-wider select-none leading-relaxed lg:max-w-[240px]">
+                                Temporarily sold out. Add to wishlist for alerts.</p>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+
+                        <!-- Finish / Color Choices (Dynamic or fallbacks) -->
+                        <div class="flex flex-col gap-2.5" id="finish-selection-container">
+                            <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500">Color:
+                                <span id="selected-finish-name" class="text-brand-dark font-extrabold ml-1">
+                                    {% if first_available %}{{ first_available.name }}{% elif variants %}{{ variants.0.name }}{% else %}Standard{% endif %}
+                                </span>
+                            </p>
+                            <div class="flex gap-3">
+                                {% if variants %}
+                                    {% for var in variants %}
+                                    <div class="color-option {% if first_available and var.id == first_available.id or not first_available and forloop.first %}active ring-2 ring-white ring-offset-2 ring-brand-dark{% else %}border border-black/15{% endif %} w-9 h-9 rounded-full cursor-pointer transition-all duration-200"
+                                        style="background-color: {{ var.color_code }};"
+                                        data-variant-id="{{ var.id }}"
+                                        data-name="{{ var.name }}"
+                                        data-sku="{{ var.sku|default:'' }}"
+                                        data-price="{{ var.display_price|floatformat:2 }}"
+                                        data-discounted-price="{{ var.display_discounted|floatformat:2 }}"
+                                        data-stock="{{ var.stock }}"
+                                        data-stock-label="{{ var.stock_info.label }}"
+                                        data-stock-status="{{ var.stock_info.status }}"
+                                        data-is-out="{{ var.stock_info.is_out|yesno:'true,false' }}"
+                                        data-images="{% for img in var.images.all %}{{ img.image.url }}{% if not forloop.last %},{% endif %}{% endfor %}"></div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="color-option active ring-2 ring-white ring-offset-2 ring-brand-dark w-9 h-9 rounded-full bg-[#d4a574] cursor-pointer transition-all duration-200"
+                                        data-variant-id="base"
+                                        data-name="Standard"
+                                        data-sku=""
+                                        data-price="{{ product.price|floatformat:2 }}"
+                                        data-discounted-price="{{ discounted_price|floatformat:2 }}"
+                                        data-stock="{{ product.stock }}"
+                                        data-stock-label="{{ product.stock_info.label }}"
+                                        data-stock-status="{{ product.stock_info.status }}"
+                                        data-is-out="{{ product.stock_info.is_out|yesno:'true,false' }}"
+                                        data-images="{% for img in product.images.all %}{{ img.image.url }}{% if not forloop.last %},{% endif %}{% endfor %}"></div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="flex flex-col gap-3">
+                            {% with initial_item=first_available|default:product %}
+                            <form id="product-detail-add-to-cart-form" action="{% url 'add_to_cart' product.id %}" method="POST" class="w-full flex flex-col gap-3">
+                                {% csrf_token %}
+                                <input type="hidden" name="variant_id" id="selected-variant-id" value="{% if first_available and first_available.id and variants %}{{ first_available.id }}{% elif variants %}{{ variants.0.id }}{% else %}base{% endif %}">
+                                <!-- Quantity Selector Control -->
+                                <div class="flex items-center justify-between border border-gray-200 bg-[#FAF8F5] px-3 py-2 select-none">
+                                    <span class="text-[0.62rem] font-bold tracking-[0.15em] uppercase text-gray-500">Quantity </span>
+                                    <div class="flex items-center border border-gray-300 bg-white">
+                                        <button type="button" onclick="decreaseQuantity()" class="w-7 h-6 flex items-center justify-center text-gray-600 hover:bg-gray-100 font-black text-xs transition-colors cursor-pointer select-none">−</button>
+                                        <input id="quantity-input" type="number" name="quantity" value="{% if initial_item.stock_info.is_out %}0{% else %}1{% endif %}" min="1" data-max-stock="{% if initial_item.stock < 5 %}{{ initial_item.stock }}{% else %}5{% endif %}" max="{% if initial_item.stock < 5 %}{{ initial_item.stock }}{% else %}5{% endif %}" readonly class="w-8 h-6 text-center text-xs font-bold text-brand-dark focus:outline-none bg-transparent">
+                                        <button type="button" onclick="increaseQuantity()" class="w-7 h-6 flex items-center justify-center text-gray-600 hover:bg-gray-100 font-black text-xs transition-colors cursor-pointer select-none">+</button>
+                                    </div>
+                                </div>
+
+                                <button id="add-to-cart-btn" type="submit"
+                                    data-is-in-cart="{% if is_in_cart %}true{% else %}false{% endif %}"
+                                    class="w-full {% if is_in_cart %}bg-[#1A1A1A] hover:bg-black{% else %}bg-[#E8500A] hover:bg-[#c94008]{% endif %} text-white text-[0.72rem] font-bold tracking-[0.15em] uppercase py-[13px] leading-none transition-colors flex items-center justify-center gap-2.5 cursor-pointer {% if initial_item.stock_info.is_out and not is_in_cart %}opacity-50 cursor-not-allowed{% endif %}"
+                                    {% if initial_item.stock_info.is_out and not is_in_cart %}disabled{% endif %}>
+                                    <svg class="w-4 h-4 fill-none stroke-current shrink-0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0" />
+                                    </svg>
+                                    <span id="add-to-cart-text" class="leading-none">{% if is_in_cart %}Go to Cart{% elif initial_item.stock_info.is_out %}Out of Stock{% else %}Add to Cart{% endif %}</span>
+                                </button>
+                            </form>
+                            {% endwith %}
+                            <form id="product-detail-wishlist-form" action="{% url 'wishlist:add_to_wishlist' product.id %}" method="POST" class="w-full">
+                                {% csrf_token %}
+                                <input type="hidden" name="variant_id" id="wishlist-variant-id" value="{% if first_available and first_available.id and variants %}{{ first_available.id }}{% elif variants %}{{ variants.0.id }}{% else %}base{% endif %}">
+                                <button id="product-detail-wishlist-btn" type="submit"
+                                    class="w-full {% if is_in_wishlist %}border border-red-600 text-red-600 hover:bg-red-600 hover:text-white{% else %}border border-black text-black hover:bg-black hover:text-white{% endif %} text-[0.72rem] font-bold tracking-[0.15em] uppercase py-[13px] leading-none transition-colors bg-white cursor-pointer flex items-center justify-center gap-2.5">
+                                    <svg id="product-detail-wishlist-svg" class="w-4 h-4 {% if is_in_wishlist %}fill-current{% else %}fill-none stroke-current{% endif %} shrink-0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                        <path
+                                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                    </svg>
+                                    <span id="product-detail-wishlist-text" class="leading-none">{% if is_in_wishlist %}In Wishlist (Remove){% else %}Add to Wishlist{% endif %}</span>
+                                </button>
+                            </form>
+
+                            <!-- Express Checkout Reassurance Micro Badges -->
+                            <div class="flex items-center justify-between px-1 py-1 select-none border-t border-gray-200/80 pt-3.5 mt-1">
+                                <span class="text-[0.52rem] font-bold uppercase tracking-wider text-gray-400">Guaranteed Safe Checkout</span>
+                                <div class="flex items-center gap-1.5 text-[0.52rem] font-extrabold uppercase tracking-widest text-gray-500">
+                                    <span>UPI</span> • <span>Cards</span> • <span>EMI</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Info & Coupons & Highlights -->
+                    <div class="w-full sm:w-[270px] xl:w-[320px] shrink-0 flex flex-col gap-4 sm:gap-5">
+                        <!-- Interactive Coupon Box with Expandable Drawer -->
+                        {% if active_coupons %}
+                        <div id="pdp-coupon-container" class="border border-dashed border-[#E8500A] bg-[#FFFBF9] p-3.5 select-none relative transition-all">
+                            <!-- Main Featured Coupon Row -->
+                            <div class="flex justify-between items-center gap-3">
+                                <div onclick="togglePdpCouponsDrawer()" class="min-w-0 flex-1 text-left cursor-pointer group">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <span class="text-[0.62rem] font-mono font-black uppercase tracking-wider text-[#A04100] shrink-0">CODE:</span>
+                                        <span id="pdp-featured-code" class="text-[0.62rem] font-mono font-black uppercase tracking-wider text-[#A04100] group-hover:text-[#E8500A] transition-colors truncate">
+                                            {{ active_coupons.0.code }}
+                                        </span>
+
+                                        {% if active_coupons|length > 1 %}
+                                        <span class="inline-flex items-center gap-1 text-[0.52rem] font-bold uppercase tracking-wider text-[#E8500A] bg-[#E8500A]/10 px-2 py-0.5 rounded-full ml-1 whitespace-nowrap shrink-0">
+                                            <span>{{ active_coupons|length }} OFFERS</span>
+                                            <svg id="pdp-coupon-chevron" class="w-3 h-3 text-[#E8500A] transition-transform duration-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <p id="pdp-featured-desc" class="text-[0.54rem] text-gray-500 uppercase tracking-wide leading-tight m-0 mt-1 truncate">
+                                        {% if active_coupons.0.discount_type == 'PERCENTAGE' %}
+                                            GET AN EXTRA {{ active_coupons.0.discount_value|floatformat:0 }}% DISCOUNT AT CHECKOUT
+                                        {% else %}
+                                            FLAT ₹{{ active_coupons.0.discount_value|floatformat:0 }} OFF AT CHECKOUT
+                                        {% endif %}
+                                        {% if active_coupons.0.min_purchase > 0 %} (MIN CART ₹{{ active_coupons.0.min_purchase|floatformat:0 }}){% endif %}
+                                    </p>
+                                </div>
+
+                                <button type="button"
+                                    onclick="event.stopPropagation(); copyCurrentPdpCoupon()"
+                                    class="border border-[#E8500A] text-[#E8500A] hover:bg-[#E8500A] hover:text-white transition-all text-[0.52rem] font-black uppercase tracking-widest px-3 py-1.5 active:scale-95 cursor-pointer shrink-0">
+                                    COPY
+                                </button>
+                            </div>
+
+                            {% if active_coupons|length > 1 %}
+                            <!-- Floating Dropdown Popover (Absolute Positioned — Zero Layout Shift) -->
+                            <div id="pdp-coupons-drawer" class="hidden absolute top-full left-0 right-0 mt-1.5 bg-[#FFFBF9] border border-[#E8500A] p-3 shadow-xl z-[50] rounded-xs space-y-2 text-left transition-all">
+                                <div class="flex items-center justify-between border-b border-dashed border-[#E8500A]/30 pb-1.5 mb-2">
+                                    <span class="text-[0.55rem] font-black uppercase tracking-wider text-[#A04100]">
+                                        ALL AVAILABLE PROMO CODES:
+                                    </span>
+                                    <span class="text-[0.5rem] text-gray-400 font-bold uppercase tracking-wider shrink-0">CLICK TO SELECT</span>
+                                </div>
+                                
+                                <div class="max-h-48 overflow-y-auto space-y-2 pr-0.5 highlights-scrollbar">
+                                    {% for coupon in active_coupons %}
+                                    <div onclick="selectPdpCoupon('{{ coupon.code|escapejs }}', '{% if coupon.discount_type == 'PERCENTAGE' %}GET AN EXTRA {{ coupon.discount_value|floatformat:0 }}% DISCOUNT AT CHECKOUT{% else %}FLAT ₹{{ coupon.discount_value|floatformat:0 }} OFF AT CHECKOUT{% endif %}{% if coupon.min_purchase > 0 %} (MIN CART ₹{{ coupon.min_purchase|floatformat:0 }}){% endif %}')"
+                                        class="flex justify-between items-center gap-2 bg-white border border-[#E8500A]/20 p-2 hover:border-[#E8500A] transition-all cursor-pointer rounded-xs">
+                                        <div class="min-w-0 flex-1">
+                                            <p class="text-[0.58rem] font-mono font-black uppercase tracking-wider text-[#A04100] m-0 truncate">
+                                                CODE: {{ coupon.code }}
+                                            </p>
+                                            <p class="text-[0.52rem] text-gray-500 uppercase tracking-wide leading-tight m-0 mt-0.5 truncate">
+                                                {% if coupon.discount_type == 'PERCENTAGE' %}
+                                                    Get an extra {{ coupon.discount_value|floatformat:0 }}% OFF
+                                                {% else %}
+                                                    Flat ₹{{ coupon.discount_value|floatformat:0 }} OFF
+                                                {% endif %}
+                                                {% if coupon.min_purchase > 0 %} (Min cart ₹{{ coupon.min_purchase|floatformat:0 }}){% endif %}
+                                            </p>
+                                        </div>
+                                        <button type="button"
+                                            onclick="event.stopPropagation(); copyCouponCode('{{ coupon.code }}')"
+                                            class="border border-[#E8500A] text-[#E8500A] hover:bg-[#E8500A] hover:text-white transition-all text-[0.48rem] font-black uppercase tracking-widest px-2 py-1 active:scale-95 cursor-pointer shrink-0">
+                                            COPY
+                                        </button>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Product Highlights -->
+                        <div class="border border-gray-200 bg-[#FAF8F5] p-4 sm:p-5 select-none">
+                            <p
+                                class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 mb-2.5 border-b border-gray-200 pb-2">
+                                Product Highlights</p>
+                            <ul
+                                class="list-disc pl-4 space-y-2 text-[0.58rem] font-semibold uppercase tracking-wider text-gray-600 h-auto sm:h-[285px] max-h-[220px] sm:max-h-[285px] overflow-y-auto pr-2 highlights-scrollbar">
+                                {% for highlight in highlights_list %}
+                                <li>{{ highlight }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unified Full-Width Divider Line and Badges -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 pb-5 border-t border-gray-200 mt-auto select-none">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p class="text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-[0.08em] text-gray-500">One Year Warranty
+                        </p>
+                    </div>
+                    <div class="sm:w-[270px] xl:w-[320px] flex items-center gap-2 shrink-0">
+                        <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path
+                                d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                        </svg>
+                        <p class="text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-[0.08em] text-gray-500">Free Express
+                            Shipping</p>
+                    </div>
+                </div>
+                <!-- Craftsmanship & Quality Assurance Card (Mobile, below buying actions) -->
+                <div class="flex lg:hidden mb-5 p-3 bg-[#FAF8F5] border border-gray-200 flex-col gap-2.5 select-none">
+                    <div class="flex items-center gap-2.5 border-b border-gray-200 pb-2">
+                        <div class="w-7 h-7 rounded-full bg-[#E8500A]/10 text-[#E8500A] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-[0.6rem] font-extrabold uppercase tracking-[0.12em] text-brand-dark">Craftsmanship &amp; Sound Guarantee</h4>
+                            <p class="text-[0.48rem] font-bold text-gray-400 uppercase tracking-wide">100% Certified Acoustic Calibration</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-center">
+                        <div class="p-1.5 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] font-black text-brand-dark uppercase tracking-wider">Luthier Setup</span>
+                            <span class="text-[0.44rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Fine-Tuned</span>
+                        </div>
+                        <div class="p-1.5 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] font-black text-brand-dark uppercase tracking-wider">Tone Tested</span>
+                            <span class="text-[0.44rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Harmonic Peak</span>
+                        </div>
+                        <div class="p-1.5 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] font-black text-brand-dark uppercase tracking-wider">Flight Crate</span>
+                            <span class="text-[0.44rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Safe Transit</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- END PRODUCT SECTION -->
+
+        <!-- SPECS / SHIPPING / RETURN — 3 column layout -->
+        <div id="specs" class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-300 border border-gray-300 mb-6 sm:mb-8 bg-[#FDF8F5] scroll-mt-24">
+
+            <!-- Manufacturer Specs -->
+            <div class="p-4 sm:p-6 cursor-pointer hover:bg-black/5 transition-colors group/spec" onclick="openSpecsModal()">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="text-[0.72rem] font-black tracking-[0.16em] uppercase text-brand-dark">Manufacturer Specs
+                    </h3>
+                    <span class="text-gray-400 group-hover/spec:text-brand-orange text-xs transition-colors">Know More
+                        ↗</span>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex gap-4">
+                        <p class="text-[0.65rem] font-bold uppercase tracking-wider text-gray-400 w-20 shrink-0">Description</p>
+                        <p class="text-[0.65rem] text-gray-700 font-semibold uppercase line-clamp-1 break-words min-w-0 flex-1">{{ product.description }}</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <p class="text-[0.65rem] font-bold uppercase tracking-wider text-gray-400 w-20 shrink-0">Category</p>
+                        <p class="text-[0.65rem] text-gray-700 font-semibold uppercase break-words min-w-0 flex-1">{{ product.category.name }}</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <p class="text-[0.65rem] font-bold uppercase tracking-wider text-gray-400 w-20 shrink-0">Brand</p>
+                        <p class="text-[0.65rem] text-gray-700 font-semibold uppercase break-words min-w-0 flex-1">{{ product.brand|default:"Zitarra" }}</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <p class="text-[0.65rem] font-bold uppercase tracking-wider text-gray-400 w-20 shrink-0">Finish</p>
+                        <p class="text-[0.65rem] text-gray-700 font-semibold uppercase break-words min-w-0 flex-1" id="specs-finish-val">{% if first_available %}{{ first_available.name }}{% elif variants %}{{ variants.0.name }}{% else %}Standard{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping -->
+            <div class="p-4 sm:p-6 cursor-pointer hover:bg-black/5 transition-colors group/ship" onclick="openShippingModal()">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="text-[0.72rem] font-black tracking-[0.16em] uppercase text-brand-dark">Shipping</h3>
+                    <span class="text-gray-400 group-hover/ship:text-brand-orange text-xs transition-colors">Know More
+                        ↗</span>
+                </div>
+                <p class="text-[0.7rem] text-gray-600 leading-relaxed mb-4">Professional crate packaging. Insured
+                    transit via specialized instrument logistics.</p>
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-[#E8500A]" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                    </svg>
+                    <span class="text-[0.62rem] font-bold uppercase tracking-widest text-[#E8500A]">Delivery: 14–21
+                        Business Days</span>
+                </div>
+            </div>
+
+            <!-- Return Policy -->
+            <div class="p-4 sm:p-6 cursor-pointer hover:bg-black/5 transition-colors group/ret" onclick="openReturnModal()">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="text-[0.72rem] font-black tracking-[0.16em] uppercase text-brand-dark">Return Policy</h3>
+                    <span class="text-gray-400 group-hover/ret:text-brand-orange text-xs transition-colors">Know More
+                        ↗</span>
+                </div>
+                <p class="text-[0.7rem] text-gray-600 leading-relaxed mb-4">30-day satisfaction guarantee. Must be
+                    returned in original flight cases. 15% restocking fee for custom configurations.</p>
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="text-[0.62rem] font-bold uppercase tracking-widest text-gray-500">Full Warranty
+                        Included</span>
+                </div>
+            </div>
+
+        </div>
+        <!-- END SPECS SECTION -->
+
+        <!-- REVIEWS SECTION (Dynamic & Interactive) -->
+        <div id="reviews-section" class="mb-8 sm:mb-12 pb-8 sm:pb-10 border-b border-gray-300 scroll-mt-8">
+            
+            <!-- Section Header & Rating Stats Summary -->
+            <div class="bg-gradient-to-br from-[#FAF5EF] to-[#FDF8F5] border border-gray-200 p-4 sm:p-6 md:p-8 mb-6 sm:mb-8 rounded-lg shadow-xs">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-center">
+                    
+                    <!-- Overall Rating Score Box -->
+                    <div class="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left border-b lg:border-b-0 lg:border-r border-gray-200 pb-5 lg:pb-0 lg:pr-8">
+                        <div class="flex items-center gap-2 mb-2">
+                            <h2 class="text-xs font-black tracking-[0.16em] uppercase text-brand-dark">Customer Reviews & Ratings</h2>
+                        </div>
+                        {% if total_reviews > 0 and avg_rating %}
+                        <div class="flex items-baseline gap-3 my-2">
+                            <span class="text-4xl sm:text-5xl font-black text-brand-dark tracking-tight">{{ avg_rating|floatformat:1 }}</span>
+                            <span class="text-sm font-bold text-gray-500 uppercase tracking-widest">out of 5.0</span>
+                        </div>
+                        <div class="flex items-center gap-1 text-[#E8500A] text-lg mb-2">
+                            {% if avg_rating >= 4.5 %}★ ★ ★ ★ ★
+                            {% elif avg_rating >= 3.5 %}★ ★ ★ ★ <span class="text-gray-300">★</span>
+                            {% elif avg_rating >= 2.5 %}★ ★ ★ <span class="text-gray-300">★ ★</span>
+                            {% elif avg_rating >= 1.5 %}★ ★ <span class="text-gray-300">★ ★ ★</span>
+                            {% else %}★ <span class="text-gray-300">★ ★ ★ ★</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Based on {{ total_reviews }} Verified {{ total_reviews|pluralize:"Review,Reviews" }}</p>
+                        {% else %}
+                        <div class="flex items-baseline gap-3 my-2">
+                            <span class="text-4xl font-black text-gray-300 tracking-tight">—</span>
+                            <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Not yet rated</span>
+                        </div>
+                        <div class="flex items-center gap-1 text-gray-300 text-lg mb-2">
+                            ★ ★ ★ ★ ★
+                        </div>
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">No customer ratings yet</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Rating Distribution Progress Bars -->
+                    <div class="lg:col-span-5 flex flex-col gap-2">
+                        {% for item in rating_breakdown %}
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="font-bold text-gray-700 w-8 text-right shrink-0">{{ item.star }} ★</span>
+                            <div class="flex-1 bg-gray-200 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-[#E8500A] h-full transition-all duration-500" style="width: {{ item.pct }}%;"></div>
+                            </div>
+                            <span class="font-medium text-gray-500 w-16 text-right shrink-0">{{ item.count }} ({{ item.pct }}%)</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Verified Quality & Recommendation Stat Card -->
+                    <div class="lg:col-span-3 border-t lg:border-t-0 lg:border-l border-gray-200/80 pt-5 lg:pt-0 lg:pl-6 flex flex-col justify-center items-center text-center gap-2">
+                        <div class="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mb-0.5 shadow-xs">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                        </div>
+                        <h4 class="text-xs font-black uppercase tracking-[0.12em] text-brand-dark m-0">100% Verified Feedback</h4>
+                        <p class="text-[0.62rem] text-gray-500 leading-relaxed uppercase tracking-wider m-0">All reviews & media are submitted exclusively by buyers who completed their delivery.</p>
+                    </div>
+
+
+
+                </div>
+            </div>
+
+            <!-- Reviews Carousel Header & Navigation Controls -->
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-3">
+                    <h3 class="text-xs font-black tracking-[0.14em] uppercase text-brand-dark">Verified Buyer Feedback</h3>
+                </div>
+                <!-- Navigation Arrows -->
+                <div class="flex items-center gap-2">
+                    <button onclick="scrollReviews(-320)" class="w-9 h-9 rounded-full border border-gray-300 flex items-center justify-center text-gray-700 hover:bg-brand-dark hover:text-white hover:border-brand-dark transition-all cursor-pointer shadow-sm active:scale-95 text-lg font-bold leading-none select-none" title="Scroll Left">
+                        ‹
+                    </button>
+                    <button onclick="scrollReviews(320)" class="w-9 h-9 rounded-full border border-gray-300 flex items-center justify-center text-gray-700 hover:bg-brand-dark hover:text-white hover:border-brand-dark transition-all cursor-pointer shadow-sm active:scale-95 text-lg font-bold leading-none select-none" title="Scroll Right">
+                        ›
+                    </button>
+                </div>
+            </div>
+
+            <!-- Horizontal Scrolling Cards Container -->
+            <div id="reviews-container" class="overflow-x-auto scroll-smooth flex gap-3 sm:gap-4 pb-4 snap-x">
+                {% for rev in reviews %}
+                <div class="min-w-[260px] max-w-[260px] sm:min-w-[290px] sm:max-w-[290px] bg-[#FDF8F5] border border-gray-200 p-4 sm:p-5 shrink-0 flex flex-col justify-between shadow-xs hover:shadow-md transition-shadow snap-start">
+                    <div>
+                        <!-- Rating Stars -->
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="text-[#E8500A] text-xs font-bold tracking-tight">
+                                {% if rev.rating == 5 %}★★★★★
+                                {% elif rev.rating == 4 %}★★★★<span class="text-gray-300">★</span>
+                                {% elif rev.rating == 3 %}★★★<span class="text-gray-300">★★</span>
+                                {% elif rev.rating == 2 %}★★<span class="text-gray-300">★★★</span>
+                                {% else %}★<span class="text-gray-300">★★★★</span>
+                                {% endif %}
+                            </div>
+                            <span class="text-[0.6rem] font-extrabold text-brand-dark bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded uppercase tracking-wider">{{ rev.rating }}.0 / 5.0</span>
+                        </div>
+
+                        <!-- Reviewer Info & Badge -->
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <p class="text-xs font-black uppercase tracking-wide text-brand-dark truncate">{{ rev.reviewer_name }}</p>
+                            {% if rev.is_verified_buyer %}
+                            <span class="flex items-center text-[0.6rem] text-emerald-600 font-bold gap-0.5 shrink-0" title="Verified Purchase">
+                                <svg class="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                                Verified
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Review Title -->
+                        <p class="text-xs font-black text-gray-800 tracking-tight mb-2 line-clamp-1">{{ rev.title }}</p>
+                        
+                        <!-- Review Comment -->
+                        <p class="text-[0.72rem] text-gray-600 leading-relaxed mb-3 line-clamp-4">{{ rev.comment }}</p>
+
+                        <!-- Attached Media (Image / Video) -->
+                        {% if rev.image or rev.video %}
+                        <div class="flex items-center gap-2 mb-3 pt-2 border-t border-gray-200/60">
+                            {% if rev.image %}
+                            <div onclick="openMediaLightbox('{{ rev.image.url }}', 'image')" class="relative w-14 h-14 rounded overflow-hidden border border-gray-300 cursor-pointer group shrink-0">
+                                <img src="{{ rev.image.url }}" alt="Review Photo" class="w-full h-full object-cover group-hover:scale-110 transition-transform">
+                                <div class="absolute inset-0 bg-black/30 group-hover:bg-black/10 flex items-center justify-center transition-colors">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if rev.video %}
+                            <div onclick="openMediaLightbox('{{ rev.video.url }}', 'video')" class="relative w-14 h-14 rounded bg-gray-900 border border-gray-300 cursor-pointer group shrink-0 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                                </svg>
+                                <span class="absolute bottom-0.5 right-0.5 text-[0.5rem] bg-red-600 text-white font-bold px-1 rounded uppercase">Video</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Footer Date -->
+                    <div class="pt-2 border-t border-gray-200 flex justify-between items-center">
+                        <p class="text-[0.6rem] font-medium text-gray-400 uppercase tracking-wider">{{ rev.created_at|date:"M. d, Y" }}</p>
+                    </div>
+
+                </div>
+                {% empty %}
+                <div class="min-w-[300px] bg-white border border-dashed border-gray-300 p-8 text-center flex flex-col items-center justify-center">
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">No reviews yet for this product</p>
+                    <span class="text-xs font-semibold text-gray-400 uppercase">Reviews are submitted by verified delivered buyers</span>
+                </div>
+                {% endfor %}
+
+                {% if total_reviews > 0 %}
+                <!-- CTA Dark Card at End of Carousel -->
+                <div class="min-w-[270px] max-w-[270px] bg-brand-dark text-white p-6 shrink-0 flex flex-col items-center justify-between border border-brand-dark">
+                    <div class="flex flex-col items-center justify-center my-auto text-center">
+                        <svg class="w-10 h-10 mb-3 opacity-60 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <p class="text-xs font-black tracking-[0.15em] uppercase mb-2">Verified Purchases Only</p>
+                        <p class="text-[0.62rem] text-gray-300 leading-relaxed mb-4 uppercase tracking-wider">Explore all customer feedback, photos, and videos uploaded by verified buyers.</p>
+                    </div>
+                    <button type="button" onclick="openAllReviewsModal()" class="w-full border-2 border-white text-white text-xs font-black tracking-[0.15em] uppercase py-3 hover:bg-white hover:text-brand-dark transition-all cursor-pointer text-center block">
+                        VIEW MORE
+                    </button>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+        <!-- END REVIEWS -->
+
+
+
+        <!-- RELATED PRODUCTS -->
+        <div class="pb-6 sm:pb-8">
+            <h3 class="text-[0.62rem] font-black tracking-[0.16em] uppercase text-brand-dark mb-3 sm:mb-4">Related Instruments
+            </h3>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-gray-200">
+                {% for item in related_products %}
+                <a href="{% url 'product_detail' item.id %}"
+                    class="border-r border-b border-gray-200 group hover:shadow-md transition-shadow duration-200 cursor-pointer no-underline block text-brand-dark">
+                    <div class="bg-[#1a1a1a] aspect-square flex items-center justify-center p-4 sm:p-6">
+                        <img src="{% if item.images.all %}{{ item.images.first.image.url }}{% else %}https://images.unsplash.com/photo-1525201548942-d8732f6617a0?w=400&q=80{% endif %}"
+                            alt="{{ item.name }}"
+                            class="max-h-full max-w-full object-contain grayscale group-hover:grayscale-0 transition-all duration-400" />
+                    </div>
+                    <div class="p-3 sm:p-4">
+                        <p class="text-[0.44rem] font-bold tracking-[0.2em] uppercase text-gray-400 mb-1 truncate">{{ item.category.name }}</p>
+                        <p class="text-[0.6rem] sm:text-[0.65rem] font-bold uppercase tracking-[0.04em] text-brand-dark leading-snug mb-1.5 sm:mb-2 line-clamp-2">{{ item.name }}</p>
+                        <p class="text-[0.7rem] sm:text-[0.75rem] font-black text-[#E8500A]">₹{{ item.price|floatformat:2 }}</p>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="col-span-2 lg:col-span-4 border-r border-b border-gray-200 p-8 text-center text-gray-400 uppercase tracking-widest text-[0.6rem]">No related instruments available</div>
+                {% endfor %}
+            </div>
+        </div>
+        <!-- END RELATED -->
+
+    </div>
+</div>
+
+{% include 'user/partials/footer.html' %}
+
+
+<!-- Hidden modal contents -->
+<div id="specs-content-raw" class="hidden">
+    <div class="space-y-3.5 text-xs font-normal normal-case tracking-normal">
+        <div class="flex border-b border-gray-100 pb-2.5 gap-4">
+            <span class="font-bold text-gray-500 w-32 shrink-0">Model Name</span>
+            <span class="text-gray-900 font-semibold flex-1 min-w-0 break-words">{{ product.name }}</span>
+        </div>
+        <div class="flex border-b border-gray-100 pb-2.5 gap-4">
+            <span class="font-bold text-gray-500 w-32 shrink-0">Category</span>
+            <span class="text-gray-900 font-semibold flex-1 min-w-0 break-words">{{ product.category.name }}</span>
+        </div>
+        <div class="flex border-b border-gray-100 pb-2.5 gap-4">
+            <span class="font-bold text-gray-500 w-32 shrink-0">Brand Manufacturer</span>
+            <span class="text-gray-900 font-semibold flex-1 min-w-0 break-words">{{ product.brand|default:"Zitarra" }}</span>
+        </div>
+        <div class="flex border-b border-gray-100 pb-2.5 gap-4">
+            <span class="font-bold text-gray-500 w-32 shrink-0">Finish Option</span>
+            <span class="text-gray-900 font-semibold flex-1 min-w-0 break-words" id="modal-specs-finish-val">{% if first_available %}{{ first_available.name }}{% elif variants %}{{ variants.0.name }}{% else %}Standard{% endif %}</span>
+        </div>
+        <div class="flex border-b border-gray-100 pb-2.5 gap-4">
+            <span class="font-bold text-gray-500 w-32 shrink-0">Stock Availability</span>
+            <span class="text-gray-900 font-semibold flex-1 min-w-0 break-words">{% if product.stock > 0 %}In Stock ({{ product.stock }} units available){% else %}Out of Stock{% endif %}</span>
+        </div>
+        <div class="flex border-b border-gray-100 pb-2.5 gap-4">
+            <span class="font-bold text-gray-500 w-32 shrink-0">Product Info</span>
+            <span class="text-gray-900 leading-relaxed flex-1 min-w-0 break-words overflow-hidden">{{ product.description }}</span>
+        </div>
+        <div class="flex pb-2 gap-4">
+            <span class="font-bold text-gray-500 w-32 shrink-0">Warranty Coverage</span>
+            <span class="text-gray-900 flex-1 min-w-0 break-words">Standard 1-Year (12 months) warranty covered by Zitarra Protection Plan, covering all mechanical and electronics hardware failures.</span>
+        </div>
+    </div>
+</div>
+
+<div id="shipping-content-raw" class="hidden">
+    <div class="space-y-4 text-xs font-normal normal-case tracking-normal text-gray-600 leading-relaxed">
+        <p><strong class="text-brand-dark font-bold block mb-1">DELIVERY ESTIMATE</strong> Orders are processed within
+            24–48 hours. Shipping to your destination is estimated to take between 14 to 21 business days.</p>
+        <p><strong class="text-brand-dark font-bold block mb-1">SECURE PACKAGING</strong> Delicate stringed instruments
+            and drums are packed in high-density professional flight crates. Inside, custom thermo-molded foam keeps the
+            necks, hardware, and finishes free from vibration damage.</p>
+        <p><strong class="text-brand-dark font-bold block mb-1">TRANSIT INSURANCE</strong> Full cargo insurance is
+            standard for all premium shipments at zero extra fee. Should any structural damage occur during shipping,
+            Zitarra will replace or fully refund your order.</p>
+        <p><strong class="text-brand-dark font-bold block mb-1">SPECIALIZED LOGISTICS</strong> Deliveries are executed
+            by specialized premium cargo carriers (e.g. FedEx Custom Critical or DHL Express Specialty Air) to maintain
+            high environment standards during flight and road transport.</p>
+    </div>
+</div>
+
+<div id="return-content-raw" class="hidden">
+    <div class="space-y-4 text-xs font-normal normal-case tracking-normal text-gray-600 leading-relaxed">
+        <p><strong class="text-brand-dark font-bold block mb-1">30-DAY REFUND WINDOW</strong> If you are not completely
+            satisfied with your purchase, you have 30 calendar days from the delivery date to initiate a return request.
+        </p>
+        <p><strong class="text-brand-dark font-bold block mb-1">INSTRUMENT CONDITION</strong> Returns must be shipped
+            back in the original, undamaged instrument cases, along with all accessories, certificates, user guides, and
+            hex adjustment tools included in the package.</p>
+        <p><strong class="text-brand-dark font-bold block mb-1">15% RESTOCKING FEE</strong> Due to the professional
+            setups (calibration, string action adjustments, and fine-tuning) performed by our luthier team prior to
+            shipping, a standard 15% restocking fee is deducted from the refund total.</p>
+        <p><strong class="text-brand-dark font-bold block mb-1">REFUND PROCESSING</strong> Once received and checked by
+            our inspection technicians, refunds are authorized and processed back to your original payment method in 5
+            to 7 business days.</p>
+    </div>
+</div>
+
+<!-- Modal Overlay -->
+<div id="info-modal-overlay"
+    class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] hidden transition-opacity duration-300 opacity-0 flex items-center justify-center p-4">
+    <!-- Modal Content Container -->
+    <div id="info-modal-content"
+        class="bg-white border border-gray-200 max-w-lg w-full p-5 sm:p-8 shadow-2xl relative transition-transform duration-300 scale-95 flex flex-col gap-4 sm:gap-5 rounded-sm">
+        <!-- Close Button -->
+        <button type="button" onclick="closeInfoModal()"
+            class="absolute top-4 right-4 text-gray-400 hover:text-brand-dark transition-colors cursor-pointer text-2xl leading-none" title="Close">&times;</button>
+        <!-- Dynamic Modal Header -->
+        <h3 id="info-modal-title"
+            class="text-[0.78rem] font-black tracking-[0.16em] uppercase text-brand-dark border-b border-gray-200 pb-3 m-0">
+        </h3>
+        <!-- Dynamic Modal Body -->
+        <div id="info-modal-body" class="text-xs text-gray-700 leading-relaxed max-h-[65vh] overflow-y-auto pr-2"></div>
+        <!-- Modal Footer -->
+        <div class="pt-3 border-t border-gray-100 flex justify-end">
+            <button type="button" onclick="closeInfoModal()"
+                class="bg-brand-dark text-white hover:bg-black text-[0.62rem] font-bold tracking-[0.16em] uppercase px-5 py-2.5 transition-colors cursor-pointer">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- CUSTOM ZITARRA MODAL FOR COUPONS & NOTIFICATIONS -->
+<div id="zitarra-custom-modal"
+  class="fixed top-0 left-0 w-screen h-screen bg-slate-950/70 backdrop-blur-md z-[999999] flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4 select-none">
+  <div id="zitarra-modal-box"
+    class="bg-white border border-gray-100 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.35)] rounded-2xl w-full max-w-sm transform scale-95 opacity-0 transition-all duration-300 ease-out overflow-hidden text-center font-sans relative p-6">
+    
+    <!-- Close Button -->
+    <button type="button" onclick="closeZitarraModal()" title="Close Modal"
+      class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-colors border-none cursor-pointer">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <!-- Status Icon Badge -->
+    <div class="flex justify-center mt-2 mb-4">
+      <div id="zitarra-modal-icon-bg"
+        class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25 ring-4 ring-emerald-50 transition-all duration-300">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Category Pill -->
+    <span id="zitarra-modal-title" class="inline-block px-3 py-0.5 bg-gray-100 text-[0.6rem] font-mono font-bold uppercase tracking-widest text-gray-500 rounded-full mb-1">
+      COUPON SYSTEM
+    </span>
+
+    <!-- Heading & Message -->
+    <h3 id="zitarra-modal-heading" class="text-base font-black uppercase tracking-wider text-gray-900 m-0 mt-1">
+      COUPON COPIED!
+    </h3>
+    <p id="zitarra-modal-message" class="text-xs text-gray-500 leading-relaxed font-sans mt-2 mb-6 px-2">
+      Coupon code copied to clipboard!
+    </p>
+
+    <!-- Action Button -->
+    <button type="button" onclick="closeZitarraModal()"
+      class="w-full bg-gradient-to-r from-[#E8500A] to-[#C94008] text-white text-[0.7rem] font-black uppercase tracking-[0.2em] py-3 rounded-xl hover:shadow-lg hover:shadow-[#E8500A]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 border-none cursor-pointer">
+      Continue
+    </button>
+  </div>
+</div>
+<style>
+    .highlights-scrollbar::-webkit-scrollbar {
+        width: 3px;
+    }
+    .highlights-scrollbar::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.04);
+    }
+    .highlights-scrollbar::-webkit-scrollbar-thumb {
+        background: #E8500A;
+        border-radius: 2px;
+    }
+    .highlights-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #c94008;
+    }
+</style>
+
+<script>
+    function scrollReviews(distance) {
+        const container = document.getElementById('reviews-container');
+        if (container) {
+            container.scrollBy({ left: distance, behavior: 'smooth' });
+        }
+    }
+
+
+
+    function changeImage(thumb, src) {
+        document.getElementById('main-image').src = src;
+        if (typeof resetImageZoom === 'function') {
+            resetImageZoom();
+        }
+        document.querySelectorAll('.thumbnail').forEach(function (t) {
+            t.classList.remove('active', 'border-brand-orange');
+            t.classList.add('border-gray-300');
+        });
+        thumb.classList.add('active', 'border-brand-orange');
+        thumb.classList.remove('border-gray-300');
+    }
+
+    // Default product images array
+    const defaultProductImages = [
+        {% for img in product.images.all %}
+    "{{ img.image.url }}"{% if not forloop.last %}, {% endif %}
+    {% empty %}
+    "https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=800&q=85"
+    {% endfor %}
+    ];
+
+    const cartVariantIds = new Set(({{ cart_variant_json|default:"[]"|safe }}).map(String));
+    const cartPageUrl = "{% url 'cart_view' %}";
+
+    function updateCartButtonState(currentVarId, isOut) {
+        const btn = document.getElementById('add-to-cart-btn');
+        const cartText = document.getElementById('add-to-cart-text');
+        if (!btn || !cartText) return;
+
+        const inCart = cartVariantIds.has(String(currentVarId));
+        if (inCart) {
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed', 'bg-[#E8500A]', 'hover:bg-[#c94008]');
+            btn.classList.add('bg-[#1A1A1A]', 'hover:bg-black');
+            btn.setAttribute('data-is-in-cart', 'true');
+            cartText.textContent = 'Go to Cart';
+        } else if (isOut) {
+            btn.disabled = true;
+            btn.classList.remove('bg-[#1A1A1A]', 'hover:bg-black');
+            btn.classList.add('bg-[#E8500A]', 'hover:bg-[#c94008]', 'opacity-50', 'cursor-not-allowed');
+            btn.setAttribute('data-is-in-cart', 'false');
+            cartText.textContent = 'Out of Stock';
+        } else {
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed', 'bg-[#1A1A1A]', 'hover:bg-black');
+            btn.classList.add('bg-[#E8500A]', 'hover:bg-[#c94008]');
+            btn.setAttribute('data-is-in-cart', 'false');
+            cartText.textContent = 'Add to Cart';
+        }
+    }
+
+    document.querySelectorAll('.color-option').forEach(function (opt) {
+        opt.addEventListener('click', function () {
+            document.querySelectorAll('.color-option').forEach(function (o) {
+                o.classList.remove('active', 'ring-2', 'ring-white', 'ring-offset-2', 'ring-brand-dark', 'border-transparent');
+                o.classList.add('border-black/15');
+            });
+            this.classList.add('active', 'ring-2', 'ring-white', 'ring-offset-2', 'ring-brand-dark', 'border-transparent');
+            this.classList.remove('border-black/15');
+
+            // Hide variant selection error message if visible
+            const errEl = document.getElementById('variant-error-msg');
+            if (errEl) {
+                errEl.classList.add('hidden');
+            }
+
+            // Update selected variant ID
+            const varId = this.getAttribute('data-variant-id') || 'base';
+            const varIdInput = document.getElementById('selected-variant-id');
+            if (varIdInput) {
+                varIdInput.value = varId;
+            }
+            const wishVarInput = document.getElementById('wishlist-variant-id');
+            if (wishVarInput) {
+                wishVarInput.value = varId;
+            }
+
+            // Update selected finish name
+            const selectedName = this.getAttribute('data-name');
+            const selectedNameEl = document.getElementById('selected-finish-name');
+            if (selectedNameEl) {
+                selectedNameEl.textContent = selectedName;
+                selectedNameEl.classList.remove('text-[#A33C08]');
+                selectedNameEl.classList.add('text-brand-dark');
+            }
+            const specsFinishVal = document.getElementById('specs-finish-val');
+            if (specsFinishVal) {
+                specsFinishVal.textContent = selectedName;
+            }
+            const modalSpecsFinishVal = document.getElementById('modal-specs-finish-val');
+            if (modalSpecsFinishVal) {
+                modalSpecsFinishVal.textContent = selectedName;
+            }
+
+            // Update main photo and thumbnails based on variant image
+            const dataImagesStr = this.getAttribute('data-images');
+            const dataImages = dataImagesStr ? dataImagesStr.split(',').filter(x => x.trim() !== '') : [];
+            const mainImg = document.getElementById('main-image');
+            const thumbContainer = document.getElementById('thumbnails-container');
+
+            if (mainImg) {
+                mainImg.style.opacity = '0';
+                setTimeout(() => {
+                    if (dataImages.length > 0) {
+                        mainImg.src = dataImages[0];
+                    } else if (defaultProductImages.length > 0) {
+                        mainImg.src = defaultProductImages[0];
+                    }
+                    mainImg.style.opacity = '1';
+                    // Reset zoom background image
+                    if (typeof resetImageZoom === 'function') {
+                        resetImageZoom();
+                    }
+                }, 150);
+            }
+
+            if (thumbContainer) {
+                if (dataImages.length > 0) {
+                    // Show all variant image thumbnails
+                    let html = '';
+                    dataImages.forEach((imgUrl, index) => {
+                        const activeClass = (index === 0) ? 'active border-brand-orange' : 'border-gray-300';
+                        html += `
+                            <div class="thumbnail ${activeClass} hover:border-gray-600 bg-[#f7f7f5] border-2 w-[22%] aspect-square flex items-center justify-center p-2 cursor-pointer transition-all duration-200"
+                                onclick="changeImage(this, '${imgUrl}')">
+                                <img src="${imgUrl}" class="w-full h-full object-contain" />
+                            </div>
+                        `;
+                    });
+                    thumbContainer.innerHTML = html;
+                } else if (defaultProductImages.length > 0) {
+                    // Show all product default images as thumbnails
+                    let html = '';
+                    defaultProductImages.forEach((imgUrl, index) => {
+                        const activeClass = (index === 0) ? 'active border-brand-orange' : 'border-gray-300';
+                        html += `
+                            <div class="thumbnail ${activeClass} hover:border-gray-600 bg-[#f7f7f5] border-2 w-[22%] aspect-square flex items-center justify-center p-2 cursor-pointer transition-all duration-200"
+                                onclick="changeImage(this, '${imgUrl}')">
+                                <img src="${imgUrl}" class="w-full h-full object-contain" />
+                            </div>
+                        `;
+                    });
+                    thumbContainer.innerHTML = html;
+                }
+            }
+
+            // Update price displays
+            const price = parseFloat(this.getAttribute('data-price'));
+            const discountedPrice = parseFloat(this.getAttribute('data-discounted-price'));
+
+            const priceEl = document.getElementById('price-display');
+            if (priceEl) {
+                priceEl.textContent = '₹' + discountedPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+            const originalPriceEl = document.getElementById('original-price-display');
+            if (originalPriceEl) {
+                originalPriceEl.textContent = '₹' + price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            // Update stock availability badge using backend model properties
+            const stockStatus = this.getAttribute('data-stock-status');
+            const stockLabel = this.getAttribute('data-stock-label');
+            const isOut = this.getAttribute('data-is-out') === 'true';
+            const stockContainer = document.getElementById('stock-status-container');
+            const btn = document.getElementById('add-to-cart-btn');
+
+            if (stockContainer) {
+                if (stockStatus === 'out_of_stock') {
+                    stockContainer.innerHTML = `
+                        <div class="flex items-center justify-between gap-3 lg:flex-col lg:items-start lg:gap-2.5">
+                            <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 m-0">Availability</p>
+                            <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-red-50 border border-red-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
+                                    <span class="text-white font-black text-[9px] leading-none">!</span>
+                                </div>
+                                <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">${stockLabel}</span>
+                            </div>
+                        </div>
+                        <p class="text-[0.58rem] font-semibold uppercase text-red-700 mt-2 lg:mt-2.5 tracking-wider select-none leading-relaxed lg:max-w-[240px]">Temporarily sold out. Add to wishlist for alerts.</p>
+                    `;
+                } else if (stockStatus === 'low_stock') {
+                    stockContainer.innerHTML = `
+                        <div class="flex items-center justify-between gap-3 lg:flex-col lg:items-start lg:gap-2.5">
+                            <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 m-0">Availability</p>
+                            <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-red-50 border border-red-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
+                                    <span class="text-white font-black text-[9px] leading-none">!</span>
+                                </div>
+                                <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">${stockLabel}</span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    stockContainer.innerHTML = `
+                        <div class="flex items-center justify-between gap-3 lg:flex-col lg:items-start lg:gap-2.5">
+                            <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 m-0">Availability</p>
+                            <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-green-50 border border-green-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                <div class="w-4 h-4 rounded-full bg-green-600 flex items-center justify-center shrink-0">
+                                    <span class="text-white font-black text-[9px] leading-none">✓</span>
+                                </div>
+                                <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-green-700 whitespace-nowrap">${stockLabel}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            // Update quantity max stock limit
+            const variantStock = parseInt(this.getAttribute('data-stock') || '0');
+            const newMax = Math.min(variantStock, 5);
+            const qInput = document.getElementById('quantity-input');
+            if (qInput) {
+                qInput.setAttribute('data-max-stock', newMax);
+                qInput.setAttribute('max', newMax);
+                if (isOut || newMax === 0) {
+                    qInput.value = 0;
+                } else if (parseInt(qInput.value) > newMax || parseInt(qInput.value) === 0) {
+                    qInput.value = 1;
+                }
+            }
+
+            updateCartButtonState(varId, isOut);
+        });
+    });
+
+    // Handle Click and AJAX Submit on Add to Cart button on Product Detail page
+    const addToCartBtn = document.getElementById('add-to-cart-btn');
+    if (addToCartBtn) {
+        addToCartBtn.addEventListener('click', function (e) {
+            if (this.getAttribute('data-is-in-cart') === 'true') {
+                e.preventDefault();
+                e.stopPropagation();
+                window.location.href = cartPageUrl;
+            }
+        });
+    }
+
+    const detailCartForm = document.getElementById('product-detail-add-to-cart-form');
+    if (detailCartForm) {
+        detailCartForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('add-to-cart-btn');
+            const cartText = document.getElementById('add-to-cart-text');
+            const isInCart = submitBtn && submitBtn.getAttribute('data-is-in-cart') === 'true';
+
+            if (isInCart) {
+                window.location.href = cartPageUrl;
+                return;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                if (cartText) cartText.textContent = 'Adding...';
+            }
+
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (response.redirected && response.url.includes('/login/')) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                const data = await response.json();
+                if (response.ok && data.status === 'success') {
+                    if (window.showToastAlert) {
+                        window.showToastAlert(data.message || 'Product added to cart!', 'success');
+                    }
+
+                    // Update navbar cart count badge
+                    if (data.cart_count !== undefined) {
+                        const badge = document.getElementById('nav-cart-badge');
+                        if (badge) {
+                            badge.textContent = data.cart_count;
+                            if (data.cart_count > 0) {
+                                badge.classList.remove('hidden');
+                                badge.style.display = 'flex';
+                            } else {
+                                badge.classList.add('hidden');
+                                badge.style.display = 'none';
+                            }
+                        }
+                    }
+
+                    // Sync wishlist badge if item was in wishlist
+                    if (data.wishlist_count !== undefined) {
+                        const wishBadge = document.getElementById('nav-wishlist-badge');
+                        if (wishBadge) {
+                            wishBadge.textContent = data.wishlist_count;
+                            if (data.wishlist_count > 0) {
+                                wishBadge.classList.remove('hidden');
+                                wishBadge.style.display = 'flex';
+                            } else {
+                                wishBadge.classList.add('hidden');
+                                wishBadge.style.display = 'none';
+                            }
+                        }
+                    }
+
+                    const wishSubmitBtn = document.getElementById('product-detail-wishlist-btn');
+                    const wishText = document.getElementById('product-detail-wishlist-text');
+                    const wishSvg = document.getElementById('product-detail-wishlist-svg');
+                    if (wishSubmitBtn && wishText) {
+                        wishSubmitBtn.className = 'w-full border border-black text-black hover:bg-black hover:text-white text-[0.72rem] font-bold tracking-[0.15em] uppercase py-[13px] leading-none transition-colors bg-white cursor-pointer flex items-center justify-center gap-2.5';
+                        wishText.textContent = 'Add to Wishlist';
+                        if (wishSvg) {
+                            wishSvg.setAttribute('class', 'w-4 h-4 fill-none stroke-current shrink-0');
+                        }
+                    }
+
+                    const currentVarId = document.getElementById('selected-variant-id')?.value || 'base';
+                    const addedVarId = data.variant_id ? String(data.variant_id) : String(currentVarId);
+                    cartVariantIds.add(addedVarId);
+                    cartVariantIds.add(String(currentVarId));
+
+                    updateCartButtonState(currentVarId, false);
+                } else {
+                    if (window.showToastAlert) {
+                        window.showToastAlert(data.message || 'Unable to add to cart.', data.status === 'warning' ? 'warning' : 'error');
+                    }
+                    const currentVarId = document.getElementById('selected-variant-id')?.value || 'base';
+                    const activeColor = document.querySelector('.color-option.active');
+                    const isOut = activeColor ? activeColor.getAttribute('data-is-out') === 'true' : false;
+                    updateCartButtonState(currentVarId, isOut);
+                }
+            } catch (err) {
+                console.error('AJAX add to cart detail error:', err);
+                detailCartForm.submit();
+            } finally {
+                if (submitBtn) {
+                    const nowInCart = submitBtn.getAttribute('data-is-in-cart') === 'true';
+                    if (nowInCart) {
+                        submitBtn.disabled = false;
+                    }
+                }
+            }
+        });
+    }
+
+    // Handle AJAX Wishlist button on Product Detail page
+    const detailWishlistForm = document.getElementById('product-detail-wishlist-form');
+    if (detailWishlistForm) {
+        detailWishlistForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('product-detail-wishlist-btn');
+            const wishlistText = document.getElementById('product-detail-wishlist-text');
+            const svgIcon = document.getElementById('product-detail-wishlist-svg');
+            if (submitBtn) submitBtn.disabled = true;
+
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (response.redirected && response.url.includes('/login/')) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                const data = await response.json();
+                if (response.ok && data.status === 'success') {
+                    if (window.showToastAlert) {
+                        window.showToastAlert(data.message, 'success');
+                    }
+
+                    if (submitBtn && wishlistText) {
+                        if (data.in_wishlist) {
+                            submitBtn.className = 'w-full border border-red-600 text-red-600 hover:bg-red-600 hover:text-white text-[0.72rem] font-bold tracking-[0.15em] uppercase py-[13px] leading-none transition-colors bg-white cursor-pointer flex items-center justify-center gap-2.5';
+                            wishlistText.textContent = 'In Wishlist';
+                            if (svgIcon) {
+                                svgIcon.setAttribute('class', 'w-4 h-4 fill-current shrink-0');
+                            }
+                        } else {
+                            submitBtn.className = 'w-full border border-black text-black hover:bg-black hover:text-white text-[0.72rem] font-bold tracking-[0.15em] uppercase py-[13px] leading-none transition-colors bg-white cursor-pointer flex items-center justify-center gap-2.5';
+                            wishlistText.textContent = 'Add to Wishlist';
+                            if (svgIcon) {
+                                svgIcon.setAttribute('class', 'w-4 h-4 fill-none stroke-current shrink-0');
+                            }
+                        }
+                    }
+
+                    // Update navbar wishlist count badge
+                    const badge = document.getElementById('nav-wishlist-badge');
+                    if (badge) {
+                        badge.textContent = data.wishlist_count || 0;
+                        if (data.wishlist_count > 0) {
+                            badge.classList.remove('hidden');
+                            badge.style.display = 'flex';
+                        } else {
+                            badge.classList.add('hidden');
+                            badge.style.display = 'none';
+                        }
+                    }
+                } else {
+                    if (window.showToastAlert) window.showToastAlert(data.message || 'Unable to update wishlist.', 'error');
+                }
+            } catch (err) {
+                console.error('AJAX wishlist detail error:', err);
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        });
+    }
+
+    function increaseQuantity() {
+        const q = document.getElementById('quantity-input');
+        if (!q) return;
+        const maxAllowed = parseInt(q.getAttribute('data-max-stock') || '5');
+        const currentVal = parseInt(q.value || '1');
+        if (currentVal < maxAllowed) {
+            q.value = currentVal + 1;
+        }
+    }
+
+    function decreaseQuantity() {
+        const q = document.getElementById('quantity-input');
+        if (!q) return;
+        const currentVal = parseInt(q.value || '1');
+        if (currentVal > 1) {
+            q.value = currentVal - 1;
+        }
+    }
+
+    function openInfoModal(title, bodyHtml) {
+        const overlay = document.getElementById('info-modal-overlay');
+        const modalTitle = document.getElementById('info-modal-title');
+        const modalBody = document.getElementById('info-modal-body');
+        const content = document.getElementById('info-modal-content');
+
+        if (modalTitle) modalTitle.innerHTML = title;
+        if (modalBody) modalBody.innerHTML = bodyHtml;
+
+        if (overlay && content) {
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+            }, 20);
+        }
+    }
+
+    function closeInfoModal() {
+        const overlay = document.getElementById('info-modal-overlay');
+        const content = document.getElementById('info-modal-content');
+        if (!overlay || !content) return;
+
+        overlay.classList.add('opacity-0');
+        content.classList.add('scale-95');
+        setTimeout(() => {
+            overlay.classList.add('hidden');
+        }, 250);
+    }
+
+    const infoModalOverlay = document.getElementById('info-modal-overlay');
+    if (infoModalOverlay) {
+        infoModalOverlay.addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeInfoModal();
+            }
+        });
+    }
+
+    function openSpecsModal() {
+        const el = document.getElementById("specs-content-raw");
+        if (el) {
+            openInfoModal("Manufacturer Specifications", el.innerHTML);
+        }
+    }
+
+    function openShippingModal() {
+        const el = document.getElementById("shipping-content-raw");
+        if (el) {
+            openInfoModal("Shipping & Packaging", el.innerHTML);
+        }
+    }
+
+    function openReturnModal() {
+        const el = document.getElementById("return-content-raw");
+        if (el) {
+            openInfoModal("Returns & Refund Policy", el.innerHTML);
+        }
+    }
+
+    // Sync initial active variant with specs finish labels on load
+    document.addEventListener('DOMContentLoaded', function() {
+        const activeColorOpt = document.querySelector('.color-option.active');
+        if (activeColorOpt) {
+            const initName = activeColorOpt.getAttribute('data-name');
+            if (initName) {
+                const sf = document.getElementById('specs-finish-val');
+                if (sf) sf.textContent = initName;
+                const msf = document.getElementById('modal-specs-finish-val');
+                if (msf) msf.textContent = initName;
+            }
+        }
+    });
+
+    // Image Hover-Zoom (Desktop) + Tap-to-Zoom & Touch-Pan (Mobile)
+    const zoomContainer = document.getElementById('main-image-container');
+    const zoomImg = document.getElementById('main-image');
+    let isTouchZoomed = false;
+    let touchMoved = false;
+
+    function resetImageZoom() {
+        isTouchZoomed = false;
+        if (zoomContainer) {
+            zoomContainer.style.backgroundImage = 'none';
+            zoomContainer.style.touchAction = 'pan-y';
+        }
+        if (zoomImg) {
+            zoomImg.style.opacity = '1';
+        }
+    }
+
+    function applyZoomPosition(clientX, clientY, rectSource) {
+        if (!zoomContainer || !rectSource) return;
+        const rect = rectSource.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+        zoomContainer.style.backgroundPosition = `${x}% ${y}%`;
+    }
+
+    if (zoomContainer && zoomImg) {
+        const isDesktopPointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        // Desktop hover zoom
+        zoomImg.addEventListener('mouseenter', () => {
+            if (!isDesktopPointer()) return;
+            zoomContainer.style.backgroundImage = `url('${zoomImg.src}')`;
+            zoomContainer.style.backgroundSize = '220%';
+            zoomContainer.style.backgroundRepeat = 'no-repeat';
+            zoomImg.style.opacity = '0';
+        });
+
+        zoomImg.addEventListener('mousemove', (e) => {
+            if (!isDesktopPointer()) return;
+            applyZoomPosition(e.clientX, e.clientY, zoomImg);
+        });
+
+        zoomImg.addEventListener('mouseleave', () => {
+            if (!isDesktopPointer()) return;
+            resetImageZoom();
+        });
+
+        // Mobile tap-to-toggle zoom + single-finger touch pan
+        zoomContainer.addEventListener('touchstart', (e) => {
+            touchMoved = false;
+            if (isTouchZoomed && e.touches.length === 1) {
+                applyZoomPosition(e.touches[0].clientX, e.touches[0].clientY, zoomContainer);
+            }
+        }, { passive: true });
+
+        zoomContainer.addEventListener('touchmove', (e) => {
+            touchMoved = true;
+            if (isTouchZoomed && e.touches.length === 1) {
+                e.preventDefault();
+                applyZoomPosition(e.touches[0].clientX, e.touches[0].clientY, zoomContainer);
+            }
+        }, { passive: false });
+
+        zoomContainer.addEventListener('touchend', (e) => {
+            if (touchMoved) return;
+            e.preventDefault();
+            if (!isTouchZoomed) {
+                isTouchZoomed = true;
+                zoomContainer.style.backgroundImage = `url('${zoomImg.src}')`;
+                zoomContainer.style.backgroundSize = '220%';
+                zoomContainer.style.backgroundRepeat = 'no-repeat';
+                zoomContainer.style.touchAction = 'none';
+                zoomImg.style.opacity = '0';
+                if (e.changedTouches && e.changedTouches.length > 0) {
+                    applyZoomPosition(e.changedTouches[0].clientX, e.changedTouches[0].clientY, zoomContainer);
+                }
+            } else {
+                resetImageZoom();
+            }
+        });
+    }
+
+    function copyCouponCode(code) {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(code).then(() => {
+                showZitarraModal('PROMO CODE COPIED', 'COUPON COPIED!', `Coupon code "${code}" copied to clipboard! Use it at checkout for discount.`, true);
+            }).catch(() => {
+                showZitarraModal('PROMO CODE', 'COUPON CODE', `Coupon code: ${code}`, true);
+            });
+        } else {
+            showZitarraModal('PROMO CODE', 'COUPON CODE', `Coupon code: ${code}`, true);
+        }
+    }
+
+    let currentPdpCouponCode = "{{ active_coupons.0.code|default:''|escapejs }}";
+
+    function togglePdpCouponsDrawer() {
+        const drawer = document.getElementById('pdp-coupons-drawer');
+        const chevron = document.getElementById('pdp-coupon-chevron');
+        if (drawer) {
+            drawer.classList.toggle('hidden');
+            if (chevron) {
+                chevron.classList.toggle('rotate-180');
+            }
+        }
+    }
+
+    function selectPdpCoupon(code, desc) {
+        currentPdpCouponCode = code;
+        const codeElem = document.getElementById('pdp-featured-code');
+        const descElem = document.getElementById('pdp-featured-desc');
+        if (codeElem) codeElem.textContent = code;
+        if (descElem) descElem.textContent = desc;
+        
+        // Close drawer after selection
+        const drawer = document.getElementById('pdp-coupons-drawer');
+        const chevron = document.getElementById('pdp-coupon-chevron');
+        if (drawer) drawer.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+    }
+
+    function copyCurrentPdpCoupon() {
+        if (currentPdpCouponCode) {
+            copyCouponCode(currentPdpCouponCode);
+        }
+    }
+
+    document.addEventListener('click', function(e) {
+        const container = document.getElementById('pdp-coupon-container');
+        const drawer = document.getElementById('pdp-coupons-drawer');
+        const chevron = document.getElementById('pdp-coupon-chevron');
+        if (container && drawer && !container.contains(e.target)) {
+            drawer.classList.add('hidden');
+            if (chevron) chevron.classList.remove('rotate-180');
+        }
+    });
+
+    function showZitarraModal(title, heading, message, isSuccess = true) {
+        const modal = document.getElementById('zitarra-custom-modal');
+        const box = document.getElementById('zitarra-modal-box');
+        const titleEl = document.getElementById('zitarra-modal-title');
+        const headingEl = document.getElementById('zitarra-modal-heading');
+        const messageEl = document.getElementById('zitarra-modal-message');
+        const iconBg = document.getElementById('zitarra-modal-icon-bg');
+
+        if (titleEl) titleEl.textContent = title || 'COUPON SYSTEM';
+        if (headingEl) headingEl.textContent = heading || 'NOTIFICATION';
+        if (messageEl) messageEl.textContent = message || '';
+
+        if (iconBg) {
+            if (isSuccess) {
+                iconBg.className = 'w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25 ring-4 ring-emerald-50 transition-all duration-300';
+                iconBg.innerHTML = '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+            } else {
+                iconBg.className = 'w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-lg shadow-amber-500/25 ring-4 ring-amber-50 transition-all duration-300';
+                iconBg.innerHTML = '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+            }
+        }
+
+        if (modal && box) {
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                box.classList.remove('scale-95', 'opacity-0');
+                box.classList.add('scale-100', 'opacity-100');
+            });
+        }
+    }
+
+    function closeZitarraModal() {
+        const modal = document.getElementById('zitarra-custom-modal');
+        const box = document.getElementById('zitarra-modal-box');
+        if (modal && box) {
+            modal.classList.add('opacity-0');
+            box.classList.remove('scale-100', 'opacity-100');
+            box.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+    }
+
+    /* --- ALL REVIEWS MODAL FUNCTIONS --- */
+    function openAllReviewsModal() {
+        const modal = document.getElementById('allReviewsModal');
+        if (modal) {
+            document.body.appendChild(modal);
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function closeAllReviewsModal() {
+        const modal = document.getElementById('allReviewsModal');
+        if (modal) {
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function filterModalReviews(filterType) {
+        const items = document.querySelectorAll('.modal-review-item');
+        const buttons = document.querySelectorAll('.review-filter-btn');
+
+        buttons.forEach(btn => {
+            if (btn.getAttribute('data-filter') === filterType) {
+                btn.className = 'review-filter-btn px-3 py-1.5 rounded-full text-[0.68rem] font-bold uppercase tracking-wider bg-brand-dark text-white shadow-xs cursor-pointer border-none';
+            } else {
+                btn.className = 'review-filter-btn px-3 py-1.5 rounded-full text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer';
+            }
+        });
+
+        items.forEach(item => {
+            const rating = item.getAttribute('data-rating');
+            const hasMedia = item.getAttribute('data-has-media') === 'true';
+
+            if (filterType === 'all') {
+                item.classList.remove('hidden');
+            } else if (filterType === 'media') {
+                if (hasMedia) item.classList.remove('hidden');
+                else item.classList.add('hidden');
+            } else if (filterType === '5' && rating === '5') {
+                item.classList.remove('hidden');
+            } else if (filterType === '4' && rating === '4') {
+                item.classList.remove('hidden');
+            } else if (filterType === '3' && parseInt(rating) <= 3) {
+                item.classList.remove('hidden');
+            } else {
+                item.classList.add('hidden');
+            }
+        });
+    }
+
+    /* --- MEDIA LIGHTBOX & SPLIT VIEW FUNCTIONS (AMAZON / FLIPKART STYLE) --- */
+    function openSplitMediaLightbox(mediaUrl, mediaType, reviewerName, rating, title, comment, dateStr) {
+        const modal = document.getElementById('mediaLightboxModal');
+        const content = document.getElementById('lightboxContent');
+        if (!modal || !content) return;
+
+        let mediaHtml = '';
+        if (mediaType === 'image') {
+            mediaHtml = `<img src="${mediaUrl}" alt="Customer Uploaded Photo" class="max-w-full max-h-[70vh] object-contain rounded-lg shadow-xl mx-auto">`;
+        } else if (mediaType === 'video') {
+            mediaHtml = `<video src="${mediaUrl}" controls autoplay class="max-w-full max-h-[70vh] rounded-lg shadow-xl mx-auto"></video>`;
+        }
+
+        let starsHtml = '';
+        const rInt = parseInt(rating) || 5;
+        for (let i = 1; i <= 5; i++) {
+            if (i <= rInt) starsHtml += '★';
+            else starsHtml += '<span class="text-gray-300">★</span>';
+        }
+
+        content.innerHTML = `
+            <div class="bg-white rounded-xl shadow-2xl overflow-hidden max-w-4xl w-full grid grid-cols-1 md:grid-cols-12 max-h-[85vh] relative border border-gray-200">
+                <button type="button" onclick="closeMediaLightbox()" class="absolute top-3 right-3 text-gray-400 hover:text-black transition-colors text-2xl font-bold bg-white/80 hover:bg-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer border-none z-20">&times;</button>
+                
+                <!-- Left: Media Showcase -->
+                <div class="md:col-span-7 bg-black p-6 flex items-center justify-center min-h-[300px]">
+                    ${mediaHtml}
+                </div>
+
+                <!-- Right: Associated Review Context -->
+                <div class="md:col-span-5 p-6 flex flex-col justify-between overflow-y-auto bg-gray-50/50">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="text-[#E8500A] text-sm font-bold tracking-tight">${starsHtml}</div>
+                            <span class="text-xs font-black uppercase text-brand-dark">${reviewerName}</span>
+                            <span class="flex items-center text-[0.6rem] text-emerald-600 font-bold gap-0.5" title="Verified Purchase">
+                                <svg class="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                Verified Buyer
+                            </span>
+                        </div>
+
+                        <h4 class="text-xs font-black text-gray-900 uppercase tracking-wide mb-2">${title}</h4>
+                        <p class="text-xs text-gray-700 leading-relaxed font-sans">${comment}</p>
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-200 mt-6 flex justify-between items-center text-[0.62rem] text-gray-400 uppercase tracking-wider font-bold">
+                        <span>Submitted: ${dateStr}</span>
+                        <span class="text-brand-dark">Zitarra Verified Media</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function openMediaLightbox(mediaUrl, mediaType) {
+        openSplitMediaLightbox(mediaUrl, mediaType, 'Verified Customer', '5', 'Customer Upload', 'Uploaded customer media review.', 'Recent');
+    }
+
+    function closeMediaLightbox() {
+        const modal = document.getElementById('mediaLightboxModal');
+        const content = document.getElementById('lightboxContent');
+        if (modal) modal.classList.add('hidden');
+        if (content) content.innerHTML = '';
+        document.body.style.overflow = '';
+    }
+</script>
+
+<!-- ALL REVIEWS MODAL -->
+<div id="allReviewsModal" class="fixed inset-0 z-[99999] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
+    <div class="bg-white max-w-4xl w-full max-h-[88vh] rounded-xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col my-auto relative">
+        <!-- Modal Header -->
+        <div class="bg-brand-dark text-white px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center gap-3 shrink-0">
+            <div class="min-w-0">
+                <h3 class="text-xs sm:text-sm font-black uppercase tracking-[0.14em] text-white m-0">Customer Reviews & Uploaded Media</h3>
+                <p class="text-[0.58rem] sm:text-[0.65rem] text-gray-300 uppercase tracking-wider truncate max-w-md m-0 mt-0.5">{{ product.name }} — {{ total_reviews }} Verified Reviews</p>
+            </div>
+            <button type="button" onclick="closeAllReviewsModal()" class="text-gray-400 hover:text-white transition-colors text-2xl font-bold leading-none cursor-pointer bg-transparent border-none shrink-0">&times;</button>
+        </div>
+
+        <!-- Customer Media Gallery Ribbon (Amazon / Flipkart Style) -->
+        <div class="bg-[#FAF5EF] border-b border-gray-200 px-4 sm:px-6 py-2.5 sm:py-3 shrink-0">
+            <div class="flex items-center justify-between mb-2">
+                <h4 class="text-[0.62rem] sm:text-[0.68rem] font-black uppercase tracking-[0.14em] text-brand-dark flex items-center gap-1.5 m-0">
+                    <svg class="w-4 h-4 text-[#E8500A] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Customer Photos & Videos
+                </h4>
+                <span class="hidden sm:inline text-[0.58rem] font-bold text-gray-500 uppercase tracking-wider">Click any media to open split review view</span>
+            </div>
+            <div class="flex items-center gap-3 overflow-x-auto pb-1">
+                {% for rev in reviews %}
+                    {% if rev.image %}
+                    <div onclick="openSplitMediaLightbox('{{ rev.image.url }}', 'image', '{{ rev.reviewer_name|escapejs }}', '{{ rev.rating }}', '{{ rev.title|escapejs }}', '{{ rev.comment|escapejs }}', '{{ rev.created_at|date:"M. d, Y" }}')" class="relative w-14 h-14 rounded-md overflow-hidden border-2 border-white shadow-xs hover:shadow-md cursor-pointer group shrink-0">
+                        <img src="{{ rev.image.url }}" alt="Customer Photo" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4 text-white opacity-90 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if rev.video %}
+                    <div onclick="openSplitMediaLightbox('{{ rev.video.url }}', 'video', '{{ rev.reviewer_name|escapejs }}', '{{ rev.rating }}', '{{ rev.title|escapejs }}', '{{ rev.comment|escapejs }}', '{{ rev.created_at|date:"M. d, Y" }}')" class="relative w-14 h-14 rounded-md bg-gray-900 border-2 border-white shadow-xs hover:shadow-md cursor-pointer group shrink-0 flex items-center justify-center overflow-hidden">
+                        <svg class="w-6 h-6 text-white group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                        </svg>
+                        <span class="absolute bottom-0.5 right-0.5 text-[0.45rem] bg-red-600 text-white font-bold px-1 rounded uppercase">Video</span>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Modal Sub-header: Quick Filter Tabs -->
+        <div class="bg-gray-50 border-b border-gray-200 px-4 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto w-full sm:w-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <button type="button" onclick="filterModalReviews('all')" class="review-filter-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[0.6rem] sm:text-[0.68rem] font-bold uppercase tracking-wider bg-brand-dark text-white shadow-xs cursor-pointer border-none" data-filter="all">
+                    All Reviews ({{ total_reviews }})
+                </button>
+                <button type="button" onclick="filterModalReviews('media')" class="review-filter-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[0.6rem] sm:text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="media">
+                    With Media
+                </button>
+                <button type="button" onclick="filterModalReviews('5')" class="review-filter-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[0.6rem] sm:text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="5">
+                    5 ★
+                </button>
+                <button type="button" onclick="filterModalReviews('4')" class="review-filter-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[0.6rem] sm:text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="4">
+                    4 ★
+                </button>
+                <button type="button" onclick="filterModalReviews('3')" class="review-filter-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[0.6rem] sm:text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="3">
+                    3 ★ & below
+                </button>
+            </div>
+            <span class="text-[0.58rem] sm:text-[0.65rem] font-bold text-gray-500 uppercase tracking-wider">Average Rating: <strong class="text-brand-dark">{% if avg_rating %}{{ avg_rating|floatformat:1 }} / 5.0{% else %}Not yet rated{% endif %}</strong></span>
+        </div>
+
+        <!-- Modal Body (Scrollable) -->
+        <div class="p-4 sm:p-6 overflow-y-auto space-y-4 divide-y divide-gray-100 flex-1">
+            {% for rev in reviews %}
+            <div class="modal-review-item pt-4 first:pt-0" data-rating="{{ rev.rating }}" data-has-media="{% if rev.image or rev.video %}true{% else %}false{% endif %}">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <!-- Rating Stars -->
+                        <div class="text-[#E8500A] text-sm font-bold tracking-tight">
+                            {% if rev.rating == 5 %}★★★★★
+                            {% elif rev.rating == 4 %}★★★★<span class="text-gray-300">★</span>
+                            {% elif rev.rating == 3 %}★★★<span class="text-gray-300">★★</span>
+                            {% elif rev.rating == 2 %}★★<span class="text-gray-300">★★★</span>
+                            {% else %}★<span class="text-gray-300">★★★★</span>
+                            {% endif %}
+                        </div>
+                        <span class="text-xs font-black uppercase text-brand-dark">{{ rev.reviewer_name }}</span>
+                        {% if rev.is_verified_buyer %}
+                        <span class="flex items-center text-[0.6rem] text-emerald-600 font-bold gap-0.5" title="Verified Purchase">
+                            <svg class="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            Verified Buyer
+                        </span>
+                        {% endif %}
+                    </div>
+                    <span class="text-[0.62rem] text-gray-400 uppercase tracking-wider">{{ rev.created_at|date:"F d, Y" }}</span>
+                </div>
+
+                <!-- Headline -->
+                <p class="text-xs font-black text-gray-900 tracking-tight mb-1">{{ rev.title }}</p>
+
+                <!-- Comment -->
+                <p class="text-xs text-gray-700 leading-relaxed mb-3">{{ rev.comment }}</p>
+
+                <!-- Uploaded Media Thumbnails -->
+                {% if rev.image or rev.video %}
+                <div class="flex items-center gap-3 mt-2 mb-1">
+                    {% if rev.image %}
+                    <div onclick="openSplitMediaLightbox('{{ rev.image.url }}', 'image', '{{ rev.reviewer_name|escapejs }}', '{{ rev.rating }}', '{{ rev.title|escapejs }}', '{{ rev.comment|escapejs }}', '{{ rev.created_at|date:"M. d, Y" }}')" class="relative w-16 h-16 rounded overflow-hidden border border-gray-300 cursor-pointer group shrink-0">
+                        <img src="{{ rev.image.url }}" alt="User Photo" class="w-full h-full object-cover group-hover:scale-110 transition-transform">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/10 flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if rev.video %}
+                    <div onclick="openSplitMediaLightbox('{{ rev.video.url }}', 'video', '{{ rev.reviewer_name|escapejs }}', '{{ rev.rating }}', '{{ rev.title|escapejs }}', '{{ rev.comment|escapejs }}', '{{ rev.created_at|date:"M. d, Y" }}')" class="relative w-16 h-16 rounded bg-gray-900 border border-gray-300 cursor-pointer group shrink-0 flex items-center justify-center">
+                        <svg class="w-7 h-7 text-white group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                        </svg>
+                        <span class="absolute bottom-0.5 right-0.5 text-[0.5rem] bg-red-600 text-white font-bold px-1 rounded uppercase">Video</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="text-center text-xs text-gray-500 py-8 uppercase tracking-wider">No reviews available</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- MEDIA LIGHTBOX MODAL -->
+<div id="mediaLightboxModal" class="fixed inset-0 z-[999999] hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+
+
+    <button type="button" onclick="closeMediaLightbox()" class="absolute top-4 right-6 text-white text-4xl font-bold hover:text-amber-400 transition-colors cursor-pointer z-50">&times;</button>
+    <div class="max-w-4xl w-full max-h-[85vh] flex items-center justify-center p-2" id="lightboxContent">
+        <!-- Dynamic Content -->
+    </div>
+</div>
+{% endblock %}
+
+

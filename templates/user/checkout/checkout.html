@@ -1,0 +1,1755 @@
+{% extends 'user/base/base.html' %}
+{% block title %}Checkout — Zitarra{% endblock %}
+
+{% block navbar %}{% include 'user/partials/navbar_shop.html' %}{% endblock %}
+
+{% block extra_head %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+  .address-card {
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .address-card.active {
+    border-color: #E8500A !important;
+    background-color: #FFF9F6 !important;
+  }
+
+
+  .payment-option-card {
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+  }
+
+  .payment-option-card.active {
+    border-color: #A33C08 !important;
+    background-color: #FFFBF8 !important;
+  }
+
+  /* Left Section Scroll Bubble Spring Animation */
+  .scroll-bubble-card {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.35s ease,
+      transform 0.35s ease,
+      box-shadow 0.3s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .scroll-bubble-card.bubble-in {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .scroll-bubble-card:hover {
+    transform: translateY(-4px) scale(1.008);
+    box-shadow: 0 14px 28px -6px rgba(232, 80, 10, 0.14), 0 6px 14px -3px rgba(0, 0, 0, 0.06);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="bg-white min-h-screen">
+
+  <form id="checkout-form" action="{% url 'place_order' %}" method="POST">
+    {% csrf_token %}
+
+    <div class="flex w-full flex-col lg:flex-row px-0 sm:px-4 md:px-8">
+
+      <!-- LEFT COLUMN: ADDRESS & PAYMENT -->
+      <div class="order-2 lg:order-1 flex-1 px-4 py-5 sm:px-6 sm:py-8 lg:px-12 bg-white min-w-0">
+
+        <!-- SECTION 1: ADDRESS SELECTION -->
+        <div class="mb-6 sm:mb-10">
+          <div class="mb-4 sm:mb-6">
+            <h2 class="text-base sm:text-[1.2rem] font-black uppercase tracking-tight text-brand-dark m-0">Address Selection</h2>
+            <p class="text-[0.5rem] sm:text-[0.52rem] font-bold tracking-[0.22em] uppercase text-[#E8500A] mt-0.5 sm:mt-1">Select Your Address</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4" id="address-grid">
+
+            {% for addr in addresses %}
+            <div
+              class="scroll-bubble-card address-card border-2 p-3.5 sm:p-5 rounded-none relative flex flex-col justify-between cursor-pointer transition-all duration-200 {% if default_address and default_address.id == addr.id %}active bg-[#FFFBF8] border-[#A33C08] shadow-xs{% else %}bg-white border-gray-200 hover:border-gray-400{% endif %}"
+              onclick="selectAddress({{ addr.id }})">
+
+              <input type="radio" name="selected_address" value="{{ addr.id }}" id="addr-radio-{{ addr.id }}"
+                class="hidden" {% if default_address and default_address.id == addr.id %}checked{% endif %}>
+
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  {% if addr.is_default or addr.badge == 'DEFAULT' %}
+                  <span data-primary="true"
+                    class="address-badge bg-[#A33C08] text-white text-[0.5rem] font-bold tracking-[0.18em] uppercase px-2.5 py-1">
+                    Primary Address
+                  </span>
+                  {% else %}
+                  <span
+                    class="address-badge text-[0.5rem] font-bold tracking-[0.18em] uppercase px-2.5 py-1 transition-colors {% if default_address and default_address.id == addr.id %}bg-[#A33C08] text-white{% else %}bg-gray-100 text-gray-600{% endif %}">
+                    {{ addr.label|default:"STUDIO_HUB" }}
+                  </span>
+                  {% endif %}
+                </div>
+
+                <h4 class="text-[0.82rem] font-black uppercase tracking-wider text-[#1A1A1A] mb-2">{{ addr.full_name }}
+                </h4>
+                <p class="text-xs text-gray-700 uppercase font-medium leading-relaxed mb-1">{{ addr.address_line_1 }}
+                </p>
+                {% if addr.address_line_2 %}
+                <p class="text-xs text-gray-700 uppercase font-medium leading-relaxed mb-1">{{ addr.address_line_2 }}
+                </p>
+                {% endif %}
+                <p class="text-xs text-gray-700 uppercase font-medium leading-relaxed mb-2">{{ addr.city }}, {{ addr.state }} {{ addr.pincode }}</p>
+              </div>
+
+              <div class="pt-2.5 sm:pt-3 border-t border-gray-200/80 flex items-center justify-between gap-2 mt-2">
+                <span class="text-[0.65rem] sm:text-xs font-mono tracking-wider font-semibold text-gray-500 truncate">MOBILE: {{ addr.phone_number }}</span>
+                <span class="text-[0.65rem] sm:text-xs font-bold uppercase tracking-widest text-[#A33C08] cursor-pointer hover:underline shrink-0"
+                  onclick="event.stopPropagation(); openEditAddressModal({{ addr.id }}, '{{ addr.full_name|escapejs }}', '{{ addr.phone_number|escapejs }}', '{{ addr.address_line_1|escapejs }}', '{{ addr.address_line_2|default:""|escapejs }}', '{{ addr.city|escapejs }}', '{{ addr.state|escapejs }}', '{{ addr.pincode|escapejs }}', '{{ addr.label|escapejs }}', {{ addr.is_default|yesno:'true,false' }})">
+                  EDIT
+                </span>
+              </div>
+
+            </div>
+            {% empty %}
+            <div class="col-span-1 md:col-span-2 text-center py-6 border border-dashed border-gray-300">
+              <p class="text-xs font-bold uppercase text-gray-400 mb-2">No logistics endpoints saved</p>
+              <p class="text-[0.55rem] text-gray-400">Please add a delivery address below to continue.</p>
+            </div>
+            {% endfor %}
+
+            <!-- ADD NEW ADDRESS CARD -->
+            {% if addresses.count >= 3 %}
+            <div
+              class="scroll-bubble-card border border-dashed border-gray-300 p-4 sm:p-5 flex flex-col items-center justify-center bg-gray-50/80 min-h-[120px] sm:min-h-[160px] text-center select-none">
+              <div
+                class="w-8 h-8 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center mb-2">
+                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2"
+                  viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <p class="text-[0.62rem] font-black uppercase tracking-wider text-gray-700 m-0">Address Limit Reached
+                (3/3)</p>
+              <p class="text-[0.5rem] font-semibold text-gray-500 uppercase leading-snug mt-1.5 px-2">You can save up to
+                3 addresses. Edit any existing address above to make changes.</p>
+            </div>
+            {% else %}
+            <div
+              class="scroll-bubble-card border border-dashed border-gray-300 p-4 sm:p-6 flex flex-col items-center justify-center cursor-pointer hover:border-[#E8500A] transition-colors group min-h-[120px] sm:min-h-[160px]"
+              onclick="openAddAddressModal()">
+              <div
+                class="w-8 h-8 rounded-none border border-gray-300 flex items-center justify-center mb-2 group-hover:border-[#E8500A] group-hover:bg-[#FFF9F6]">
+                <svg class="w-4 h-4 text-gray-500 group-hover:text-[#E8500A]" fill="none" stroke="currentColor"
+                  stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M12 4v16m8-8H4" />
+                </svg>
+              </div>
+              <p
+                class="text-[0.62rem] font-black uppercase tracking-wider text-brand-dark m-0 group-hover:text-[#E8500A]">
+                Add New Address ({{ addresses.count }}/3)</p>
+              <p class="text-[0.48rem] font-bold uppercase tracking-widest text-gray-400 mt-0.5">ADD.SHIPPING.ADDRESS
+              </p>
+            </div>
+            {% endif %}
+
+          </div>
+        </div>
+
+        <!-- SECTION 2: PAYMENT OPTIONS -->
+        <div class="mb-6 sm:mb-10">
+          <div class="mb-4 sm:mb-6 flex items-center justify-between">
+            <div>
+              <h2 class="text-base sm:text-[1.2rem] font-black uppercase tracking-tight text-brand-dark m-0">Payment Options</h2>
+              <p class="text-[0.5rem] sm:text-[0.52rem] font-bold tracking-[0.22em] uppercase text-[#E8500A] mt-0.5 sm:mt-1">Flexible payment
+                options</p>
+            </div>
+            <svg class="w-5 h-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+
+          <div class="space-y-2.5 sm:space-y-3">
+
+            <!-- OPTION 1: CASH ON DELIVERY -->
+            <div
+              class="scroll-bubble-card payment-option-card border border-gray-200 bg-white p-3.5 sm:p-4 flex flex-col transition-all duration-200 cursor-pointer"
+              onclick="selectPaymentOption('COD', this)">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                  <input type="radio" name="payment_method" value="CASH_ON_DELIVERY"
+                    class="accent-[#A33C08] w-4 h-4 cursor-pointer shrink-0">
+                  <span class="text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider text-gray-900">Cash on Delivery (COD)</span>
+                </div>
+              </div>
+              <p class="text-[0.56rem] sm:text-[0.6rem] font-sans font-medium text-gray-600 mt-1.5 sm:mt-2 ml-6 sm:ml-7 uppercase tracking-wide">Pay cash to
+                delivery officer upon shipment arrival. Zero surcharge.</p>
+            </div>
+
+            <!-- OPTION 2: RAZORPAY (ONLINE PAYMENT) -->
+            <div
+              class="scroll-bubble-card payment-option-card border border-gray-200 bg-white p-3.5 sm:p-4 flex flex-col transition-all duration-200 cursor-pointer"
+              onclick="selectPaymentOption('RAZORPAY', this)">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                  <input type="radio" name="payment_method" value="RAZORPAY"
+                    class="accent-[#A33C08] w-4 h-4 cursor-pointer shrink-0">
+                  <span class="text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider text-gray-900">Razorpay (Cards, Netbanking,
+                    Wallets)</span>
+                </div>
+              </div>
+              <p class="text-[0.56rem] sm:text-[0.6rem] font-sans font-medium text-gray-600 mt-1.5 sm:mt-2 ml-6 sm:ml-7 uppercase tracking-wide">Pay
+                securely via Credit/Debit Card, Netbanking, or Digital Wallets.</p>
+            </div>
+
+            <!-- OPTION 3: ZITARRA DIGITAL WALLET -->
+            <div id="wallet-option-card"
+              class="scroll-bubble-card payment-option-card border border-gray-200 bg-white p-3.5 sm:p-4 flex flex-col transition-all duration-200 cursor-pointer {% if wallet_balance < total_price %}opacity-60{% endif %}"
+              onclick="selectPaymentOption('WALLET', this)">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                  <input type="radio" name="payment_method" value="WALLET" id="pay_wallet"
+                    class="accent-[#E8500A] w-4 h-4 cursor-pointer shrink-0" {% if wallet_balance < total_price %}disabled{% endif %}>
+                  <span class="text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider text-gray-900">Zitarra Digital Wallet</span>
+                </div>
+                <span class="text-[0.58rem] sm:text-[0.65rem] font-bold tracking-wider font-mono uppercase text-[#E8500A] ml-6 sm:ml-0">
+                  BALANCE: ₹{{ wallet_balance|floatformat:2 }}
+                </span>
+              </div>
+              <p id="wallet-desc-text"
+                class="text-[0.56rem] sm:text-[0.6rem] font-sans font-medium text-gray-600 mt-1.5 sm:mt-2 ml-6 sm:ml-7 uppercase tracking-wide">
+                {% if wallet_balance >= total_price %}
+                Instant 1-click checkout using your Zitarra store balance.
+                {% else %}
+                Insufficient balance (₹{{ wallet_balance|floatformat:2 }}). Select Razorpay or top up your wallet.
+                {% endif %}
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- PROMO CODE / COUPON INPUT & OFFERS BOX -->
+        <div class="mt-6 sm:mt-8 bg-[#FAF6F2] border border-gray-200 p-4 sm:p-5 select-none text-left">
+          <span class="text-[0.62rem] font-black uppercase tracking-[0.15em] text-gray-500 block mb-2">Have a Promo
+            Code?</span>
+
+          <!-- Applied Coupon Active Badge -->
+          <div id="applied-coupon-container"
+            class="{% if not applied_coupon %}hidden{% endif %} bg-emerald-50/90 border border-emerald-200 p-3 mb-3 flex items-center justify-between transition-all">
+            <div class="flex items-center gap-2.5">
+              <span
+                class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+              <div>
+                <p class="text-xs font-black uppercase tracking-wider text-emerald-950 m-0">Coupon Applied: <span
+                    id="active-coupon-name" class="font-mono text-emerald-700">{{ applied_coupon.code }}</span></p>
+                <p class="text-[0.58rem] text-emerald-700 font-medium m-0 mt-0.5">Discount: ₹<span
+                    id="active-coupon-discount">{{ discount_amount|floatformat:2 }}</span> saved on this order</p>
+              </div>
+            </div>
+            <button type="button" onclick="event.preventDefault(); handleCouponRemove();" title="Remove Coupon"
+              class="w-7 h-7 rounded-full bg-red-100/80 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer border-none shadow-xs group shrink-0">
+              <svg class="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" fill="none"
+                stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Available Coupons Dropdown Select -->
+          <div id="available-coupons-dropdown-wrapper" class="{% if applied_coupon %}hidden{% endif %}">
+            <div class="relative">
+              <select id="available-coupons-select" data-no-search onchange="onCouponSelectChange(this)"
+                class="w-full bg-[#FFFBF9] border border-dashed border-[#E8500A] px-3.5 py-2.5 pr-9 text-[0.65rem] font-mono font-bold uppercase text-[#A04100] outline-none cursor-pointer appearance-none transition-colors hover:bg-[#FFF3EC] truncate">
+                <option value="" selected>🏷️ SELECT AVAILABLE COUPON FROM LIST...</option>
+                {% for coupon in available_coupons %}
+                <option value="{{ coupon.code }}">
+                  {{ coupon.code }} —
+                  {% if coupon.discount_type == 'PERCENTAGE' %}
+                  Save {{ coupon.discount_value|floatformat:0 }}% Extra
+                  {% else %}
+                  Flat ₹{{ coupon.discount_value|floatformat:0 }} OFF
+                  {% endif %}
+                  {% if coupon.min_purchase > 0 %}
+                  (Min Cart: ₹{{ coupon.min_purchase|floatformat:0 }})
+                  {% endif %}
+                </option>
+                {% empty %}
+                <option value="" disabled>NO ACTIVE COUPONS AVAILABLE</option>
+                {% endfor %}
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#E8500A]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coupon Input Form -->
+          <div id="coupon-input-container" class="{% if applied_coupon %}hidden{% endif %} flex gap-2 mt-3">
+            <input type="text" id="checkout-coupon-input" autocomplete="off" placeholder="Enter Code (e.g. ZITARRA10)"
+              class="flex-1 min-w-0 bg-white border border-gray-300 px-3 py-2 text-[0.7rem] font-mono uppercase focus:outline-none focus:border-[#E8500A] transition-colors" />
+            <button type="button" onclick="event.preventDefault(); handleCouponApply();"
+              class="shrink-0 bg-brand-dark text-white text-[0.6rem] font-black uppercase tracking-widest px-4 py-2 hover:bg-[#E8500A] transition-colors border-none cursor-pointer">
+              Apply
+            </button>
+          </div>
+        </div>
+
+        <!-- ACTION BUTTON: COMPLEATE PURCHASE -->
+        <div class="mt-6 sm:mt-8">
+          <button type="submit" id="submit-order-btn"
+            class="w-full bg-[#E8500A] text-white text-[0.7rem] sm:text-[0.75rem] font-black tracking-[0.2em] sm:tracking-[0.25em] uppercase py-4 sm:py-5 hover:bg-[#c94008] transition-colors flex items-center justify-center gap-3 sm:gap-4 border-none cursor-pointer shadow-md">
+            <span>Complete Purchase</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+      <!-- END LEFT COLUMN -->
+
+      <!-- RIGHT COLUMN: ORDER SUMMARY -->
+      <div class="order-1 lg:order-2 w-full lg:w-[420px] shrink-0 bg-[#FAF6F2] px-4 py-5 sm:px-8 sm:py-8 flex flex-col">
+
+        <div class="flex-1 flex flex-col justify-between lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]">
+          <div class="flex flex-col min-h-0">
+          <div class="mb-4 sm:mb-6 flex items-center justify-between border-b border-gray-300 pb-3 sm:pb-4 shrink-0">
+            <div>
+              <h3 class="text-sm sm:text-[0.95rem] font-black tracking-[0.18em] uppercase text-brand-dark m-0">Order Summary</h3>
+            </div>
+            <svg class="w-5 h-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+
+          <!-- ITEMS LIST -->
+          <div class="space-y-2.5 sm:space-y-4 mb-5 sm:mb-6 lg:overflow-y-auto lg:pr-1">
+            {% for item in items %}
+            <div class="flex items-center gap-3 sm:gap-4 bg-white p-2.5 sm:p-3 border border-gray-200">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 bg-[#111111] shrink-0 flex items-center justify-center overflow-hidden">
+                <img
+                  src="{% if item.variant and item.variant.images.first %}{{ item.variant.images.first.image.url }}{% elif item.product.images.first %}{{ item.product.images.first.image.url }}{% else %}https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=400&q=80{% endif %}"
+                  alt="{{ item.product.name }}" class="w-full h-full object-cover" />
+              </div>
+              <div class="flex-1 text-left min-w-0">
+                <h5 class="text-[0.72rem] sm:text-[0.78rem] font-black uppercase tracking-wider text-brand-dark m-0 leading-tight truncate">{{ item.product.name }}</h5>
+                {% if item.variant %}
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="w-2 h-2 rounded-full border border-gray-300 shrink-0"
+                    style="background-color: {{ item.variant.color_code }};"></span>
+                  <span class="text-[0.55rem] font-bold uppercase tracking-wider text-gray-600 font-mono">COLOR: {{ item.variant.name }}</span>
+                </div>
+                {% endif %}
+                <div class="flex items-center gap-3 mt-1 text-[0.6rem] font-mono text-gray-500 uppercase">
+                  <span>Count: 0{{ item.quantity }}_Unit</span>
+                  <span class="text-green-600 font-bold">In_Stock</span>
+                </div>
+                {% if item.has_discount %}
+                <div class="mt-1">
+                  <span
+                    class="inline-block px-1.5 py-0.5 text-[0.48rem] font-black uppercase tracking-wider bg-[#FDEEE9] text-[#A33C08] border border-[#F5D5C8]">
+                    {{ item.discount_percent }}% OFF ({{ item.offer_name|default:"OFFER" }})
+                  </span>
+                </div>
+                {% endif %}
+                <p class="text-[0.58rem] font-mono text-gray-400 uppercase mt-0.5">{{ item.product.brand|default:"ZITARRA" }}</p>
+              </div>
+              <div class="text-right shrink-0">
+                {% if item.has_discount %}
+                <p class="text-[0.62rem] sm:text-[0.68rem] text-gray-400 line-through font-bold m-0">₹{{ item.get_original_subtotal|floatformat:2 }}</p>
+                {% endif %}
+                <p class="text-xs sm:text-[0.88rem] font-black text-brand-dark m-0 whitespace-nowrap">₹{{ item.get_subtotal|floatformat:2 }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          </div>
+
+          <!-- SYSTEM TOTALS BREAKDOWN -->
+          <div class="pt-4 border-t border-gray-300 shrink-0">
+
+            <div class="space-y-3 font-mono text-[0.72rem]">
+              <div class="flex justify-between items-center text-gray-600">
+                <span class="uppercase tracking-wider">Items Total</span>
+                <span id="summary-original-subtotal" class="font-bold text-brand-dark">₹{{ original_subtotal|floatformat:2 }}</span>
+              </div>
+
+              <!-- DYNAMIC OFFER DISCOUNT BREAKDOWN ROW -->
+              <div id="offer-discount-row"
+                class="{% if not offer_discount or offer_discount == 0 %}hidden{% endif %} flex justify-between items-center text-emerald-600 font-bold">
+                <span class="uppercase tracking-wider">Offer Discount</span>
+                <span id="summary-offer-discount">-₹{{ offer_discount|floatformat:2 }}</span>
+              </div>
+
+              <div class="flex justify-between items-center text-gray-600">
+                <span class="uppercase tracking-wider">Subtotal</span>
+                <span id="summary-subtotal" class="font-bold text-brand-dark">₹{{ subtotal|floatformat:2 }}</span>
+              </div>
+              <div class="flex justify-between items-center text-gray-600">
+                <span class="uppercase tracking-wider">Delivery Charges</span>
+                <span id="summary-shipping"
+                  class="font-bold {% if shipping_cost == 0 %}text-green-600 uppercase{% else %}text-brand-dark{% endif %}">
+                  {% if shipping_cost == 0 %}Free{% else %}₹{{ shipping_cost|floatformat:2 }}{% endif %}
+                </span>
+              </div>
+
+              <!-- DYNAMIC COUPON DISCOUNT BREAKDOWN ROW -->
+              <div id="coupon-discount-row"
+                class="{% if not discount_amount or discount_amount == 0 %}hidden{% endif %} flex justify-between items-center text-gray-600 pb-3 border-b border-gray-200">
+                <span class="uppercase tracking-wider">Coupon Discount (<span id="summary-coupon-code">{{ applied_coupon.code|default:"" }}</span>)</span>
+                <span id="summary-discount" class="font-bold text-brand-dark">-₹{{ discount_amount|floatformat:2 }}</span>
+              </div>
+
+              <div class="flex justify-between items-center text-gray-600 pb-3 border-b border-gray-200">
+                <span class="uppercase tracking-wider">Tax (5% GST)</span>
+                <span id="summary-tax" class="font-bold text-brand-dark">₹{{ tax_amount|floatformat:2 }}</span>
+              </div>
+            </div>
+
+            <!-- TOTAL DUE NOW -->
+            <div class="mt-4 sm:mt-6 flex flex-col text-left">
+              <span class="text-[0.62rem] sm:text-[0.65rem] font-mono font-bold uppercase tracking-widest text-gray-500">Total
+                Payment</span>
+              <span id="summary-total-price" class="text-2xl sm:text-[1.8rem] font-black text-[#E8500A] leading-tight mt-1">₹{{ total_price|floatformat:2 }}</span>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+      <!-- END RIGHT COLUMN -->
+
+    </div>
+  </form>
+
+</div>
+
+{% endblock %}
+
+{% block modal %}
+<!-- ADD ADDRESS MODAL -->
+<div id="add-address-modal"
+  class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center hidden p-2.5 sm:p-4">
+  <div
+    class="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl relative flex flex-col md:flex-row text-left font-sans">
+
+    <!-- LEFT COLUMN: CREAM PROTOCOL PANEL -->
+    <div class="hidden md:flex md:w-[36%] bg-[#F9EFE9] p-8 flex-col justify-between border-r border-[#F0DFD5]">
+      <div>
+        <!-- Brand Title -->
+        <h2 class="text-lg font-black uppercase tracking-[0.25em] text-brand-dark mb-8">
+          ZITARRA
+        </h2>
+
+        <!-- Protocol Subtitle -->
+        <p class="text-[0.52rem] font-bold tracking-[0.22em] uppercase text-[#D4501B] mb-2">
+          LOGISTICS PROTOCOL
+        </p>
+
+        <!-- Italicized Description -->
+        <p class="text-xs font-serif italic text-gray-700 leading-relaxed mb-8">
+          White-glove delivery, climate-stabilized for architectural precision.
+        </p>
+      </div>
+
+      <!-- Feature Bullets -->
+      <div
+        class="space-y-3 font-mono text-[0.55rem] font-bold tracking-widest text-gray-700 uppercase pt-4 border-t border-[#EBD4C7]">
+        <div class="flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 text-[#D4501B]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>VERIFIED ROUTING</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 text-[#D4501B]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707" />
+          </svg>
+          <span>CLIMATE STABLE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: FORM PANEL -->
+    <div class="w-full md:w-[64%] p-4 sm:p-8 bg-white relative flex flex-col justify-between">
+
+      <!-- Close Button -->
+      <button type="button" onclick="closeAddAddressModal()"
+        class="absolute top-3 right-3 sm:top-5 sm:right-5 text-gray-400 hover:text-black text-lg leading-none cursor-pointer bg-transparent border-none p-1"
+        title="Close">&times;</button>
+
+      <div>
+        <!-- Modal Title -->
+        <h3 class="text-sm sm:text-lg font-black uppercase tracking-[0.15em] text-brand-dark m-0 mb-0.5">
+          NEW DESTINATION
+        </h3>
+        <p class="text-[0.48rem] sm:text-[0.52rem] font-bold tracking-[0.2em] uppercase text-gray-400 mb-3 sm:mb-6">
+          SPECIFY DELIVERY COORDINATES
+        </p>
+
+        <form id="add-address-form" action="{% url 'checkout_add_address' %}" method="POST" class="space-y-2.5 sm:space-y-4">
+          {% csrf_token %}
+
+          <!-- Full Name -->
+          <div>
+            <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">FULL
+              NAME *</label>
+            <input type="text" name="full_name" required placeholder="E.g. Sterling Archer"
+              class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+            <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+          </div>
+
+          <!-- Address Line 1 & City -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <div>
+              <label
+                class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">ADDRESS
+                LINE 1 *</label>
+              <input type="text" name="address_line_1" id="add-addr-line1" required
+                placeholder="Primary Street / Flat No."
+                class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+              <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+            </div>
+            <div>
+              <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">CITY
+                *</label>
+              <input type="text" name="city" id="add-addr-city" required placeholder="E.g. Kochi"
+                class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+              <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+            </div>
+          </div>
+
+          <!-- Address Line 2 -->
+          <div>
+            <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">ADDRESS
+              LINE 2</label>
+            <input type="text" name="address_line_2" id="add-addr-line2"
+              placeholder="Apartment, Suite, Landmark (Optional)"
+              class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+            <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+          </div>
+
+          <!-- Postal Code & State -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <div>
+              <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">POSTAL
+                CODE *</label>
+              <input type="text" name="pincode" id="add-addr-pincode" maxlength="6" required placeholder="6-Digit PIN"
+                class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+              <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+            </div>
+            <div>
+              <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">STATE
+                *</label>
+              <input type="text" name="state" id="add-addr-state" required placeholder="E.g. Kerala"
+                class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+              <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+            </div>
+          </div>
+
+          <!-- Phone Number & Label Chips -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 pt-0.5 sm:pt-1">
+            <div>
+              <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">PHONE
+                NUMBER *</label>
+              <input type="text" name="phone_number" required placeholder="Mobile Number"
+                class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+              <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+            </div>
+            <div>
+              <label
+                class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">ADDRESS
+                LABEL *</label>
+              <div class="relative">
+                <select name="label" id="add-addr-label" required
+                  class="w-full border-b border-gray-300 py-1.5 sm:py-2 pr-8 text-xs font-sans font-semibold text-gray-900 outline-none focus:border-[#A33C08] transition-colors bg-transparent appearance-none cursor-pointer">
+                  <option value="HOME">HOME</option>
+                  <option value="OFFICE">OFFICE</option>
+                </select>
+                <svg class="w-3.5 h-3.5 text-gray-500 absolute right-1 top-2 pointer-events-none" fill="none"
+                  viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Address Checkbox -->
+          <div class="flex items-center gap-2 pt-1 sm:pt-2">
+            <input type="checkbox" name="is_default" id="add-is-default" class="accent-[#A33C08]">
+            <label for="add-is-default"
+              class="text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-700 cursor-pointer">SET AS
+              PRIMARY ADDRESS</label>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-2.5 sm:pt-5 grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 sm:gap-3">
+            <button type="button" onclick="closeAddAddressModal()"
+              class="w-full sm:w-auto border border-gray-300 text-gray-600 hover:text-black px-4 sm:px-5 py-2 sm:py-2.5 text-[0.6rem] sm:text-[0.65rem] font-sans font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer bg-white">
+              CANCEL
+            </button>
+            <button type="submit"
+              class="w-full sm:w-auto bg-[#1A1A1A] text-white hover:bg-[#A33C08] px-4 sm:px-6 py-2 sm:py-2.5 text-[0.6rem] sm:text-[0.65rem] font-sans font-bold uppercase tracking-[0.16em] transition-all cursor-pointer border-none shadow-xs">
+              ADD ADDRESS
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- EDIT ADDRESS MODAL -->
+<div id="edit-address-modal"
+  class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center hidden p-2.5 sm:p-4">
+  <div
+    class="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl relative flex flex-col md:flex-row text-left font-sans">
+
+    <!-- LEFT COLUMN: CREAM PROTOCOL PANEL -->
+    <div class="hidden md:flex md:w-[36%] bg-[#F9EFE9] p-8 flex-col justify-between border-r border-[#F0DFD5]">
+      <div>
+        <!-- Brand Title -->
+        <h2 class="text-lg font-black uppercase tracking-[0.25em] text-brand-dark mb-8">
+          ZITARRA
+        </h2>
+
+        <!-- Protocol Subtitle -->
+        <p class="text-[0.52rem] font-bold tracking-[0.22em] uppercase text-[#D4501B] mb-2">
+          LOGISTICS PROTOCOL
+        </p>
+
+        <!-- Italicized Description -->
+        <p class="text-xs font-serif italic text-gray-700 leading-relaxed mb-8">
+          White-glove delivery, climate-stabilized for architectural precision.
+        </p>
+      </div>
+
+      <!-- Feature Bullets -->
+      <div
+        class="space-y-3 font-mono text-[0.55rem] font-bold tracking-widest text-gray-700 uppercase pt-4 border-t border-[#EBD4C7]">
+        <div class="flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 text-[#D4501B]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>VERIFIED ROUTING</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 text-[#D4501B]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707" />
+          </svg>
+          <span>CLIMATE STABLE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: FORM PANEL -->
+    <div class="w-full md:w-[64%] p-4 sm:p-8 bg-white relative flex flex-col justify-between">
+
+      <!-- Close Button -->
+      <button type="button" onclick="closeEditAddressModal()"
+        class="absolute top-3 right-3 sm:top-5 sm:right-5 text-gray-400 hover:text-black text-lg leading-none cursor-pointer bg-transparent border-none p-1"
+        title="Close">&times;</button>
+
+      <div>
+        <!-- Modal Title -->
+        <h3 class="text-sm sm:text-lg font-black uppercase tracking-[0.15em] text-brand-dark m-0 mb-0.5">
+          EDIT DESTINATION
+        </h3>
+        <p class="text-[0.48rem] sm:text-[0.52rem] font-bold tracking-[0.2em] uppercase text-gray-400 mb-3 sm:mb-6">
+          UPDATE DELIVERY ADDRESS
+        </p>
+
+        <form id="edit-address-form" action="" method="POST" class="space-y-2.5 sm:space-y-4">
+          {% csrf_token %}
+          <input type="hidden" name="id" id="edit-addr-id">
+
+          <!-- Full Name -->
+          <div>
+            <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">FULL
+              NAME *</label>
+            <input type="text" name="full_name" id="edit-addr-name" required placeholder="E.g. Sterling Archer"
+              class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+            <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+          </div>
+
+          <!-- Address Line 1 & City -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <div>
+              <label
+                class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">ADDRESS
+                LINE 1 *</label>
+              <input type="text" name="address_line_1" id="edit-addr-line1" required
+                placeholder="Primary Street / Flat No."
+                class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+              <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+            </div>
+            <div>
+              <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">CITY
+                *</label>
+              <input type="text" name="city" id="edit-addr-city" required placeholder="E.g. Kochi"
+                class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+              <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+            </div>
+          </div>
+
+          <!-- Address Line 2 -->
+          <div>
+            <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">ADDRESS
+              LINE 2</label>
+            <input type="text" name="address_line_2" id="edit-addr-line2"
+              placeholder="Apartment, Suite, Landmark (Optional)"
+              class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+            <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+          </div>
+
+          <!-- Postal Code & State -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <div>
+              <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">POSTAL
+                CODE *</label>
+              <input type="text" name="pincode" id="edit-addr-pincode" maxlength="6" required placeholder="6-Digit PIN"
+                class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+              <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+            </div>
+            <div>
+              <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">STATE
+                *</label>
+              <input type="text" name="state" id="edit-addr-state" required placeholder="E.g. Kerala"
+                class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+              <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+            </div>
+          </div>
+
+          <!-- Phone Number & Label Chips -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 pt-0.5 sm:pt-1">
+            <div>
+              <label class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">PHONE
+                NUMBER *</label>
+              <input type="text" name="phone_number" id="edit-addr-phone" required placeholder="Mobile Number"
+                class="w-full border-b border-gray-300 py-1.5 sm:py-2 text-xs font-sans font-semibold text-gray-900 placeholder-gray-400 outline-none focus:border-[#A33C08] transition-colors bg-transparent">
+              <p class="field-error text-[0.58rem] font-bold text-red-500 hidden mt-1 m-0"></p>
+            </div>
+            <div>
+              <label
+                class="block text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-600 mb-0.5 sm:mb-1">ADDRESS
+                LABEL *</label>
+              <div class="relative">
+                <select name="label" id="edit-addr-label" required
+                  class="w-full border-b border-gray-300 py-1.5 sm:py-2 pr-8 text-xs font-sans font-semibold text-gray-900 outline-none focus:border-[#A33C08] transition-colors bg-transparent appearance-none cursor-pointer">
+                  <option value="HOME">HOME</option>
+                  <option value="OFFICE">OFFICE</option>
+                </select>
+                <svg class="w-3.5 h-3.5 text-gray-500 absolute right-1 top-2 pointer-events-none" fill="none"
+                  viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Address Checkbox -->
+          <div class="flex items-center gap-2 pt-1 sm:pt-2">
+            <input type="checkbox" name="is_default" id="edit-addr-default" class="accent-[#A33C08]">
+            <label for="edit-addr-default"
+              class="text-[0.56rem] sm:text-[0.62rem] font-sans font-bold uppercase tracking-wider text-gray-700 cursor-pointer">SET AS
+              PRIMARY ADDRESS</label>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-2.5 sm:pt-5 grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 sm:gap-3">
+            <button type="button" onclick="closeEditAddressModal()"
+              class="w-full sm:w-auto border border-gray-300 text-gray-600 hover:text-black px-4 sm:px-5 py-2 sm:py-2.5 text-[0.6rem] sm:text-[0.65rem] font-sans font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer bg-white">
+              CANCEL
+            </button>
+            <button type="submit"
+              class="w-full sm:w-auto bg-[#1A1A1A] text-white hover:bg-[#A33C08] px-4 sm:px-6 py-2 sm:py-2.5 text-[0.6rem] sm:text-[0.65rem] font-sans font-bold uppercase tracking-[0.16em] transition-all cursor-pointer border-none shadow-xs">
+              UPDATE ADDRESS
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- CUSTOM ZITARRA MODAL FOR CHECKOUT NOTIFICATIONS & ALERTS -->
+<div id="zitarra-custom-modal"
+  class="fixed top-0 left-0 w-screen h-screen bg-slate-950/40 backdrop-blur-sm z-[999999] flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4 select-none">
+  <div id="zitarra-modal-box"
+    class="bg-white border border-[#EAE3DC] shadow-2xl rounded-xs w-full max-w-sm transform scale-95 opacity-0 transition-all duration-300 ease-out overflow-hidden font-sans relative p-5 sm:p-7 text-center">
+
+    <!-- Close Button -->
+    <button type="button" onclick="closeZitarraModal()" title="Close Modal"
+      class="absolute top-4 right-4 w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-800 flex items-center justify-center transition-colors border-none cursor-pointer">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <!-- Status Icon Badge -->
+    <div class="flex justify-center mt-1 mb-4">
+      <div id="zitarra-modal-icon-bg"
+        class="w-13 h-13 rounded-full bg-[#FFF3ED] text-[#E8500A] border border-[#F5D5C8] flex items-center justify-center transition-all duration-300">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Category Pill -->
+    <span id="zitarra-modal-title"
+      class="inline-block text-[0.55rem] font-mono font-bold uppercase tracking-[0.2em] text-[#E8500A] mb-1">
+      CHECKOUT NOTIFICATION
+    </span>
+
+    <!-- Heading & Message -->
+    <h3 id="zitarra-modal-heading" class="text-base font-black uppercase tracking-wider text-[#1A1A1A] m-0 mt-0.5">
+      ACTION REQUIRED
+    </h3>
+    <p id="zitarra-modal-message" class="text-xs text-gray-600 leading-relaxed font-sans mt-2.5 mb-6 px-1">
+      Please select a shipping address before completing your order.
+    </p>
+
+    <!-- Action Button -->
+    <button type="button" onclick="closeZitarraModal()"
+      class="w-full bg-[#1A1A1A] text-white text-[0.62rem] font-black uppercase tracking-[0.2em] py-3.5 hover:bg-[#E8500A] transition-colors border-none cursor-pointer shadow-xs">
+      OK, UNDERSTOOD
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  console.log('[CHECKOUT] checkout.js loaded');
+
+  // Custom Zitarra Modal Helper Functions
+  function showZitarraModal(title, heading, message, isSuccess = false) {
+    const modal = document.getElementById('zitarra-custom-modal');
+    const box = document.getElementById('zitarra-modal-box');
+    const titleEl = document.getElementById('zitarra-modal-title');
+    const headingEl = document.getElementById('zitarra-modal-heading');
+    const messageEl = document.getElementById('zitarra-modal-message');
+    const iconBg = document.getElementById('zitarra-modal-icon-bg');
+
+    if (titleEl) titleEl.textContent = title || 'CHECKOUT NOTIFICATION';
+    if (headingEl) headingEl.textContent = heading || 'ACTION REQUIRED';
+    if (messageEl) messageEl.textContent = message || '';
+
+    if (iconBg) {
+      if (isSuccess) {
+        iconBg.className = 'w-13 h-13 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center shrink-0 mx-auto';
+        iconBg.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+      } else {
+        iconBg.className = 'w-13 h-13 rounded-full bg-[#FFF3ED] text-[#E8500A] border border-[#F5D5C8] flex items-center justify-center shrink-0 mx-auto';
+        iconBg.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+      }
+    }
+
+    if (modal && box) {
+      document.body.appendChild(modal);
+      document.body.style.overflow = 'hidden';
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+        box.classList.remove('scale-95', 'opacity-0');
+        box.classList.add('scale-100', 'opacity-100');
+      });
+    }
+  }
+
+  function closeZitarraModal() {
+    const modal = document.getElementById('zitarra-custom-modal');
+    const box = document.getElementById('zitarra-modal-box');
+    if (modal && box) {
+      modal.classList.add('opacity-0');
+      box.classList.remove('scale-100', 'opacity-100');
+      box.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 300);
+    }
+  }
+
+  function selectAddress(id) {
+    console.log('[CHECKOUT] selecting address:', id);
+    document.querySelectorAll('.address-card').forEach(card => {
+      card.classList.remove('active', 'bg-[#FFFBF8]', 'border-[#A33C08]', 'shadow-xs');
+      card.classList.add('bg-white', 'border-gray-200');
+      const badge = card.querySelector('.address-badge');
+      if (badge && !badge.dataset.primary) {
+        badge.className = 'address-badge bg-gray-100 text-gray-600 text-[0.5rem] font-bold tracking-[0.18em] uppercase px-2.5 py-1 transition-colors';
+      }
+    });
+
+    const radio = document.getElementById(`addr-radio-${id}`);
+    if (radio) {
+      radio.checked = true;
+      const card = radio.closest('.address-card');
+      if (card) {
+        card.classList.remove('bg-white', 'border-gray-200');
+        card.classList.add('active', 'bg-[#FFFBF8]', 'border-[#A33C08]', 'shadow-xs');
+        const badge = card.querySelector('.address-badge');
+        if (badge && !badge.dataset.primary) {
+          badge.className = 'address-badge bg-[#A33C08] text-white text-[0.5rem] font-bold tracking-[0.18em] uppercase px-2.5 py-1 transition-colors';
+        }
+      }
+    }
+  }
+
+  function selectPaymentOption(type, element) {
+    if (type === 'WALLET') {
+      const radio = element.querySelector('input[type="radio"]');
+      if (radio && radio.disabled) {
+        return;
+      }
+    }
+    console.log('[CHECKOUT] payment option selected:', type);
+    document.querySelectorAll('.payment-option-card').forEach(card => {
+      card.classList.remove('active', 'border-[#A33C08]', 'bg-[#FFFBF8]', 'shadow-xs');
+      card.classList.add('border-gray-200', 'bg-white');
+    });
+    element.classList.remove('border-gray-200', 'bg-white');
+    element.classList.add('active', 'border-[#A33C08]', 'bg-[#FFFBF8]', 'shadow-xs');
+    const radio = element.querySelector('input[type="radio"]');
+    if (radio) radio.checked = true;
+
+    // COD Coupon Restriction
+    if (type === 'COD') {
+      const appliedContainer = document.getElementById('applied-coupon-container');
+      if (appliedContainer && !appliedContainer.classList.contains('hidden')) {
+        handleCouponRemove();
+        if (typeof showZitarraModal === 'function') {
+          showZitarraModal(
+            'Coupon Removed',
+            'COD Selected',
+            'Coupons are exclusively supported for Razorpay online payments. The coupon has been removed for Cash on Delivery.',
+            false
+          );
+        }
+      }
+    }
+  }
+
+  function updateWalletEligibility(totalPrice) {
+    const walletBalance = parseFloat('{{ wallet_balance|default:"0.00" }}') || 0;
+    const card = document.getElementById('wallet-option-card');
+    const radio = document.getElementById('pay_wallet');
+    const desc = document.getElementById('wallet-desc-text');
+    if (!card || !radio) return;
+
+    if (walletBalance >= totalPrice) {
+      card.classList.remove('opacity-60');
+      radio.disabled = false;
+      if (desc) {
+        desc.textContent = 'Instant 1-click checkout using your Zitarra store balance.';
+      }
+    } else {
+      card.classList.add('opacity-60');
+      radio.disabled = true;
+      if (radio.checked) {
+        radio.checked = false;
+        card.classList.remove('active', 'border-[#A33C08]', 'bg-[#FFFBF8]', 'shadow-xs');
+        card.classList.add('border-gray-200', 'bg-white');
+      }
+      if (desc) {
+        desc.textContent = `Insufficient balance (₹${walletBalance.toFixed(2)}). Select Razorpay or top up your wallet.`;
+      }
+    }
+  }
+
+  function openAddAddressModal() {
+    const modal = document.getElementById('add-address-modal');
+    if (!modal) return;
+    const form = document.getElementById('add-address-form');
+    if (form) {
+      form.reset();
+      form.querySelectorAll('.field-error').forEach(p => {
+        p.textContent = '';
+        p.classList.add('hidden');
+      });
+      form.querySelectorAll('input').forEach(inp => {
+        inp.classList.remove('border-red-500');
+        inp.classList.add('border-gray-300');
+      });
+    }
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+    modal.classList.remove('hidden');
+  }
+
+  function closeAddAddressModal() {
+    const modal = document.getElementById('add-address-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  function setAddressLabel(labelVal, btnElement, hiddenInputId) {
+    const hiddenInput = document.getElementById(hiddenInputId);
+    if (hiddenInput) {
+      hiddenInput.value = labelVal.toUpperCase();
+    }
+    const container = btnElement.parentElement;
+    container.querySelectorAll('.addr-label-btn').forEach(btn => {
+      btn.classList.remove('border-[#E8500A]', 'bg-[#FFF3ED]', 'text-[#E8500A]');
+      btn.classList.add('border-gray-300', 'bg-white', 'text-gray-600');
+    });
+    btnElement.classList.remove('border-gray-300', 'bg-white', 'text-gray-600');
+    btnElement.classList.add('border-[#E8500A]', 'bg-[#FFF3ED]', 'text-[#E8500A]');
+  }
+
+  function openEditAddressModal(id, name, phone, line1, line2, city, state, pincode, label, isDefault) {
+    document.getElementById('edit-addr-id').value = id;
+    document.getElementById('edit-addr-name').value = name;
+    document.getElementById('edit-addr-phone').value = phone;
+    document.getElementById('edit-addr-line1').value = line1;
+    document.getElementById('edit-addr-line2').value = line2;
+    document.getElementById('edit-addr-city').value = city;
+    document.getElementById('edit-addr-state').value = state;
+    document.getElementById('edit-addr-pincode').value = pincode;
+
+    const editForm = document.getElementById('edit-address-form');
+    if (editForm) {
+      editForm.action = `/checkout/edit-address/${id}/`;
+      editForm.querySelectorAll('.field-error').forEach(p => {
+        p.textContent = '';
+        p.classList.add('hidden');
+      });
+      editForm.querySelectorAll('input').forEach(inp => {
+        inp.classList.remove('border-red-500');
+        inp.classList.add('border-gray-300');
+      });
+    }
+
+    // Select matching label dropdown option
+    const targetLabel = (label || 'HOME').toUpperCase();
+    const selectElem = document.getElementById('edit-addr-label');
+    if (selectElem) selectElem.value = targetLabel;
+
+    const defaultInput = document.getElementById('edit-addr-default');
+    if (defaultInput) defaultInput.checked = isDefault;
+
+    const modal = document.getElementById('edit-address-modal');
+    if (modal) {
+      document.body.appendChild(modal);
+      document.body.style.overflow = 'hidden';
+      modal.classList.remove('hidden');
+    }
+  }
+
+  function closeEditAddressModal() {
+    const modal = document.getElementById('edit-address-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  // Form field validation function
+  function validateAddressField(input) {
+    const name = input.name;
+    const rawVal = input.value;
+    const val = rawVal.trim();
+    let errorMsg = '';
+
+    // Check for leading or consecutive spaces
+    if (rawVal.startsWith(' ')) {
+      errorMsg = 'Cannot start with a space.';
+    } else if (/\s{2,}/.test(rawVal)) {
+      errorMsg = 'Cannot contain consecutive spaces.';
+    }
+
+    if (!errorMsg) {
+      if (name === 'full_name') {
+        if (!val || val.length < 3) {
+          errorMsg = 'Full name must be at least 3 characters.';
+        } else if (val.length > 60) {
+          errorMsg = 'Full name cannot exceed 60 characters.';
+        } else if (/[0-9]/.test(val)) {
+          errorMsg = 'Full name cannot contain numbers.';
+        } else if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val)) {
+          errorMsg = 'Full name cannot contain special characters.';
+        } else if (!/^[A-Za-z]+( [A-Za-z]+)*$/.test(val)) {
+          errorMsg = 'Full name can only contain letters and single spaces between words.';
+        }
+      } else if (name === 'address_line_1') {
+        if (!val || val.length < 3) {
+          errorMsg = 'Address line 1 must be at least 3 characters.';
+        } else if (val.length > 255) {
+          errorMsg = 'Address line 1 cannot exceed 255 characters.';
+        } else {
+          const alnum = val.replace(/[^a-zA-Z0-9]/g, '');
+          if (alnum.length < 2) {
+            errorMsg = 'Address Line 1 must contain actual street/building details, not only symbols.';
+          } else if (!/^[A-Za-z0-9\s,\-/#\.:;']+$/.test(val)) {
+            errorMsg = 'Address Line 1 contains invalid special characters.';
+          }
+        }
+      } else if (name === 'address_line_2') {
+        if (val) {
+          if (val.length < 3) {
+            errorMsg = 'Address line 2 must be at least 3 characters.';
+          } else if (val.length > 255) {
+            errorMsg = 'Address line 2 cannot exceed 255 characters.';
+          } else {
+            const alnum = val.replace(/[^a-zA-Z0-9]/g, '');
+            if (alnum.length < 2) {
+              errorMsg = 'Address Line 2 must contain meaningful details, not only symbols.';
+            } else if (!/^[A-Za-z0-9\s,\-/#\.:;']+$/.test(val)) {
+              errorMsg = 'Address Line 2 contains invalid special characters.';
+            }
+          }
+        }
+      } else if (name === 'city') {
+        if (val === 'LOADING...') {
+          errorMsg = 'Fetching city details...';
+        } else if (!val || val.length < 2) {
+          errorMsg = 'City must be at least 2 characters.';
+        } else if (val.length > 60) {
+          errorMsg = 'City cannot exceed 60 characters.';
+        } else if (/[0-9]/.test(val)) {
+          errorMsg = 'City cannot contain numbers.';
+        } else if (!/^[A-Za-z]+([ \-][A-Za-z]+)*$/.test(val)) {
+          errorMsg = 'City must contain letters, hyphens, and single spaces only.';
+        }
+      } else if (name === 'state') {
+        if (val === 'LOADING...') {
+          errorMsg = 'Fetching state details...';
+        } else if (!val || val.length < 2) {
+          errorMsg = 'State must be at least 2 characters.';
+        } else if (val.length > 60) {
+          errorMsg = 'State cannot exceed 60 characters.';
+        } else if (/[0-9]/.test(val)) {
+          errorMsg = 'State cannot contain numbers.';
+        } else if (!/^[A-Za-z]+([ \-][A-Za-z]+)*$/.test(val)) {
+          errorMsg = 'State must contain letters, hyphens, and single spaces only.';
+        }
+      } else if (name === 'pincode') {
+        if (rawVal.includes(' ')) {
+          errorMsg = 'Pincode cannot contain spaces.';
+        } else if (!val || !/^[1-9]\d{5}$/.test(val)) {
+          errorMsg = 'Pincode must be exactly 6 numeric digits (cannot start with 0).';
+        }
+      } else if (name === 'phone_number') {
+        if (rawVal.includes(' ')) {
+          errorMsg = 'Phone number cannot contain spaces.';
+        } else if (!val || !/^[6-9]\d{9}$/.test(val)) {
+          errorMsg = 'Enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.';
+        }
+      }
+    }
+
+    let errorContainer = input.parentElement.querySelector('.field-error');
+    if (errorContainer) {
+      if (errorMsg) {
+        errorContainer.textContent = errorMsg;
+        errorContainer.classList.remove('hidden');
+        input.classList.add('border-red-500');
+        input.classList.remove('border-gray-300');
+        return false;
+      } else {
+        errorContainer.textContent = '';
+        errorContainer.classList.add('hidden');
+        input.classList.remove('border-red-500');
+        input.classList.add('border-gray-300');
+        return true;
+      }
+    }
+    return true;
+  }
+
+  // Attach live input listeners for modals
+  document.querySelectorAll('#add-address-form input, #edit-address-modal form input').forEach(input => {
+    if (input.type !== 'checkbox' && input.type !== 'hidden') {
+      input.addEventListener('input', () => validateAddressField(input));
+      input.addEventListener('blur', () => {
+        if (input.value.endsWith(' ')) {
+          input.value = input.value.trim();
+        }
+        validateAddressField(input);
+      });
+    }
+  });
+
+  // Pincode auto-lookup for city and state
+  function setupPincodeLookup(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    const pinInput = form.querySelector('input[name="pincode"]');
+    const cityInput = form.querySelector('input[name="city"]');
+    const stateInput = form.querySelector('input[name="state"]');
+    if (!pinInput || !cityInput || !stateInput) return;
+
+    pinInput.addEventListener('input', () => {
+      const val = pinInput.value.trim();
+      if (/^\d{6}$/.test(val)) {
+        cityInput.value = 'LOADING...';
+        stateInput.value = 'LOADING...';
+        fetch(`https://api.postalpincode.in/pincode/${val}`)
+          .then(res => res.json())
+          .then(data => {
+            if (pinInput.value.trim() !== val) return;
+            if (data && data[0] && data[0].Status === 'Success' && data[0].PostOffice && data[0].PostOffice.length > 0) {
+              const info = data[0].PostOffice[0];
+              cityInput.value = (info.District || '').replace(/\s+/g, ' ').trim().toUpperCase();
+              stateInput.value = (info.State || '').replace(/\s+/g, ' ').trim().toUpperCase();
+              validateAddressField(cityInput);
+              validateAddressField(stateInput);
+              validateAddressField(pinInput);
+            } else {
+              cityInput.value = '';
+              stateInput.value = '';
+              const errorContainer = pinInput.parentElement.querySelector('.field-error');
+              if (errorContainer) {
+                errorContainer.textContent = 'Invalid or unregistered pincode.';
+                errorContainer.classList.remove('hidden');
+                pinInput.classList.add('border-red-500');
+                pinInput.classList.remove('border-gray-300');
+              }
+            }
+          })
+          .catch(() => {
+            if (cityInput.value === 'LOADING...') cityInput.value = '';
+            if (stateInput.value === 'LOADING...') stateInput.value = '';
+          });
+      }
+    });
+  }
+
+  setupPincodeLookup('add-address-form');
+  setupPincodeLookup('edit-address-form');
+
+  // Handle Add Address form submit validation & AJAX
+  const addForm = document.getElementById('add-address-form');
+  if (addForm) {
+    addForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      let isValid = true;
+      addForm.querySelectorAll('input').forEach(input => {
+        if (input.type !== 'checkbox' && input.type !== 'hidden') {
+          if (!validateAddressField(input)) isValid = false;
+        }
+      });
+
+      if (!isValid) return;
+
+      const formData = new FormData(this);
+      try {
+        const response = await fetch(this.action, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        });
+        const data = await response.json();
+        if (response.ok && data.status === 'success') {
+          window.location.reload();
+        } else {
+          alert(data.message || 'Failed to save address.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Failed to save address. Please try again.');
+      }
+    });
+  }
+
+  // Handle Edit Address form submit validation & AJAX
+  const editForm = document.getElementById('edit-address-form');
+  if (editForm) {
+    editForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      let isValid = true;
+      editForm.querySelectorAll('input').forEach(input => {
+        if (input.type !== 'checkbox' && input.type !== 'hidden') {
+          if (!validateAddressField(input)) isValid = false;
+        }
+      });
+
+      if (!isValid) return;
+
+      const formData = new FormData(this);
+      try {
+        const response = await fetch(this.action, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        });
+        const data = await response.json();
+        if (response.ok && data.status === 'success') {
+          window.location.reload();
+        } else {
+          alert(data.message || 'Failed to update address.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Failed to update address. Please try again.');
+      }
+    });
+  }
+
+  // Auto-dismiss alert messages after 4 seconds
+  setTimeout(function () {
+    document.querySelectorAll('.msg-alert').forEach(function (el) {
+      el.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(-8px)';
+      setTimeout(function () { el.remove(); }, 500);
+    });
+  }, 4000);
+
+  // Custom Zitarra Modal Helper Functions
+  function showZitarraModal(title, heading, message, isSuccess = true) {
+    const modal = document.getElementById('zitarra-custom-modal');
+    const box = document.getElementById('zitarra-modal-box');
+    const titleEl = document.getElementById('zitarra-modal-title');
+    const headingEl = document.getElementById('zitarra-modal-heading');
+    const messageEl = document.getElementById('zitarra-modal-message');
+    const iconBg = document.getElementById('zitarra-modal-icon-bg');
+
+    if (titleEl) titleEl.textContent = title || 'COUPON SYSTEM';
+    if (headingEl) headingEl.textContent = heading || 'NOTIFICATION';
+    if (messageEl) messageEl.textContent = message || '';
+
+    if (iconBg) {
+      if (isSuccess) {
+        iconBg.className = 'w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25 ring-4 ring-emerald-50 transition-all duration-300';
+        iconBg.innerHTML = '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+      } else {
+        iconBg.className = 'w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-lg shadow-amber-500/25 ring-4 ring-amber-50 transition-all duration-300';
+        iconBg.innerHTML = '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+      }
+    }
+
+    if (modal && box) {
+      document.body.appendChild(modal);
+      document.body.style.overflow = 'hidden';
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+        box.classList.remove('scale-95', 'opacity-0');
+        box.classList.add('scale-100', 'opacity-100');
+      });
+    }
+  }
+
+  function closeZitarraModal() {
+    const modal = document.getElementById('zitarra-custom-modal');
+    const box = document.getElementById('zitarra-modal-box');
+    if (modal && box) {
+      modal.classList.add('opacity-0');
+      box.classList.remove('scale-100', 'opacity-100');
+      box.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 300);
+    }
+  }
+
+  // Razorpay Checkout Interceptor Handler
+  let razorpayPaymentInProgress = false;
+  const checkoutForm = document.getElementById('checkout-form');
+  if (checkoutForm) {
+    checkoutForm.addEventListener('submit', function (e) {
+      const selectedAddress = document.querySelector('input[name="selected_address"]:checked')?.value;
+      if (!selectedAddress) {
+        e.preventDefault();
+        showZitarraModal( 
+          'ADDRESS REQUIRED',
+          'Select Shipping Address',
+          'Please select or add a shipping address before completing your order.',
+          false
+        );
+        return;
+      }
+
+      const selectedPayment = document.querySelector('input[name="payment_method"]:checked')?.value;
+      if (!selectedPayment) {
+        e.preventDefault();
+        showZitarraModal(
+          'PAYMENT REQUIRED',
+          'Select Payment Option',
+          'Please select a payment method (Cash on Delivery or Razorpay) to complete your order.',
+          false
+        );
+        return;
+      }
+
+      if (selectedPayment === 'RAZORPAY') {
+        e.preventDefault();
+
+        if (razorpayPaymentInProgress) {
+          console.log('[CHECKOUT] Payment initialization already in progress. Ignoring duplicate click.');
+          return;
+        }
+        razorpayPaymentInProgress = true;
+        console.log('[CHECKOUT] Intercepted checkout submit for Razorpay payment');
+
+        const submitBtn = checkoutForm.querySelector('button[type="submit"]');
+        const origText = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = 'Initiating Payment...';
+        }
+
+        const formData = new FormData(checkoutForm);
+        fetch("{% url 'create_razorpay_order' %}", {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || ''
+          }
+        })
+          .then(response => {
+            if (!response.ok && response.headers.get('content-type')?.includes('text/html')) {
+              throw new Error('Server returned HTML error ' + response.status);
+            }
+            return response.json();
+          })
+          .then(data => {
+            console.log('[RAZORPAY] Create order response:', data);
+            if (data.status === 'success') {
+              const options = {
+                "key": data.razorpay_key,
+                "amount": data.amount,
+                "currency": data.currency,
+                "name": "Zitarra Store",
+                "description": "Order #" + data.order_id,
+                "order_id": data.razorpay_order_id,
+                "handler": function (response) {
+                  console.log('[RAZORPAY] Payment succeeded in modal, verifying server-side...', response);
+                  if (submitBtn) {
+                    submitBtn.innerHTML = 'Verifying Payment...';
+                  }
+                  fetch("{% url 'verify_razorpay_payment' %}", {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/x-www-form-urlencoded',
+                      'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || ''
+                    },
+                    body: new URLSearchParams({
+                      'razorpay_payment_id': response.razorpay_payment_id,
+                      'razorpay_order_id': response.razorpay_order_id,
+                      'razorpay_signature': response.razorpay_signature
+                    })
+                  })
+                    .then(res => res.json())
+                    .then(verifyData => {
+                      console.log('[RAZORPAY] Verification response:', verifyData);
+                      if (verifyData.status === 'success') {
+                        // Verification success: redirect immediately, do NOT reset razorpayPaymentInProgress
+                        window.location.href = verifyData.redirect_url;
+                      } else if (verifyData.redirect_url) {
+                        window.location.href = verifyData.redirect_url;
+                      } else {
+                        showZitarraModal('PAYMENT ERROR', 'Verification Failed', verifyData.message || 'Payment verification failed.', false);
+                        razorpayPaymentInProgress = false;
+                        if (submitBtn) {
+                          submitBtn.disabled = false;
+                          submitBtn.innerHTML = origText;
+                        }
+                      }
+                    })
+                    .catch(err => {
+                      console.error('[RAZORPAY] Verification fetch error:', err);
+                      window.location.href = "{% url 'payment_failed' %}?error=Verification+error.+Please+contact+support.";
+                    });
+                },
+                "prefill": {
+                  "name": data.user_name,
+                  "email": data.user_email,
+                  "contact": data.user_phone
+                },
+                "theme": {
+                  "color": "#A33C08"
+                },
+                "modal": {
+                  "ondismiss": function () {
+                    console.log('[RAZORPAY] Modal dismissed by user');
+                    window.location.href = "{% url 'payment_failed' %}?error=Payment+window+was+closed+before+completion.";
+                  }
+                }
+              };
+              const rzp = new Razorpay(options);
+              rzp.on('payment.failed', function (response) {
+                console.error('[RAZORPAY] Payment failed:', response.error);
+                const errMsg = encodeURIComponent(response.error.description || 'Payment was declined or cancelled.');
+                window.location.href = "{% url 'payment_failed' %}?error=" + errMsg;
+              });
+              rzp.open();
+            } else {
+              showZitarraModal('CHECKOUT NOTIFICATION', 'Action Required', data.message || 'Failed to initiate Razorpay order.', false);
+              razorpayPaymentInProgress = false;
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = origText;
+              }
+            }
+          })
+          .catch(err => {
+            console.error('[RAZORPAY] Order creation fetch error:', err);
+            showZitarraModal('NETWORK ERROR', 'Connection Failed', err.message || 'Network error. Failed to initiate payment.', false);
+            razorpayPaymentInProgress = false;
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = origText;
+            }
+          });
+      }
+    });
+  }
+
+  // COUPON MANAGEMENT AJAX HANDLERS
+  function onCouponSelectChange(selectElem) {
+    const code = selectElem.value;
+    if (code) {
+      const input = document.getElementById('checkout-coupon-input');
+      if (input) input.value = code;
+      handleCouponApply(code);
+    }
+  }
+
+  function handleCouponApply(customCode) {
+    const selectedRadio = document.querySelector('input[name="payment_method"]:checked');
+    const selectedPayment = selectedRadio ? selectedRadio.value : '';
+
+    if (selectedPayment === 'CASH_ON_DELIVERY') {
+      if (typeof showZitarraModal === 'function') {
+        showZitarraModal(
+          'Payment Restricted',
+          'Razorpay Required',
+          'Coupons are only supported when paying via Razorpay. Cash on Delivery (COD) is not eligible for coupon discounts.',
+          false
+        );
+      }
+      return;
+    }
+
+    const input = document.getElementById('checkout-coupon-input');
+    let code = '';
+    if (typeof customCode === 'string' && customCode.trim() !== '') {
+      code = customCode.trim();
+    } else if (input) {
+      code = input.value.trim();
+    }
+    code = code.toUpperCase();
+    const feedback = document.getElementById('coupon-feedback-msg');
+
+    if (!code) {
+      if (typeof showZitarraModal === 'function') {
+        showZitarraModal('Promo Code Required', 'Enter Code', 'Please enter or select a promo code before clicking apply.', false);
+      } else if (feedback) {
+        feedback.className = 'mt-2 text-xs font-bold text-red-600';
+        feedback.textContent = 'Please enter a promo code.';
+        feedback.classList.remove('hidden');
+      }
+      return;
+    }
+
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}';
+    const formData = new FormData();
+    formData.append('coupon_code', code);
+    formData.append('csrfmiddlewaretoken', csrfToken);
+
+    fetch("{% url 'apply_coupon' %}", {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRFToken': csrfToken
+      },
+      body: formData
+    })
+      .then(res => {
+        if (!res.ok) {
+          throw new Error('Server HTTP ' + res.status);
+        }
+        return res.json();
+      })
+      .then(data => {
+        if (data.status === 'success') {
+          if (typeof showZitarraModal === 'function') {
+            showZitarraModal('Success!', 'Coupon Applied', data.message, true);
+          }
+
+          // Update Breakdown UI
+          const elSub = document.getElementById('summary-subtotal');
+          if (elSub) elSub.textContent = '₹' + data.subtotal;
+
+          const elShip = document.getElementById('summary-shipping');
+          if (elShip) elShip.textContent = (data.shipping_cost === '0.00' ? 'Free' : '₹' + data.shipping_cost);
+
+          const elTax = document.getElementById('summary-tax');
+          if (elTax) elTax.textContent = '₹' + data.tax_amount;
+
+          const elTot = document.getElementById('summary-total-price');
+          if (elTot) elTot.textContent = '₹' + data.total_price;
+          if (typeof updateWalletEligibility === 'function') {
+            updateWalletEligibility(parseFloat(data.total_price));
+          }
+
+          const elCode = document.getElementById('summary-coupon-code');
+          if (elCode) elCode.textContent = data.coupon_code;
+
+          const elDisc = document.getElementById('summary-discount');
+          if (elDisc) elDisc.textContent = '-₹' + data.discount_amount;
+
+          const row = document.getElementById('coupon-discount-row');
+          if (row) row.classList.remove('hidden');
+
+          const actName = document.getElementById('active-coupon-name');
+          if (actName) actName.textContent = data.coupon_code;
+
+          const actDisc = document.getElementById('active-coupon-discount');
+          if (actDisc) actDisc.textContent = data.discount_amount;
+
+          const appContainer = document.getElementById('applied-coupon-container');
+          if (appContainer) appContainer.classList.remove('hidden');
+
+          const inContainer = document.getElementById('coupon-input-container');
+          if (inContainer) inContainer.classList.add('hidden');
+
+          const dropWrapper = document.getElementById('available-coupons-dropdown-wrapper');
+          if (dropWrapper) dropWrapper.classList.add('hidden');
+        } else {
+          if (typeof showZitarraModal === 'function') {
+            showZitarraModal(data.status === 'warning' ? 'Coupon Warning' : 'Coupon Error', 'Coupon Alert', data.message, false);
+          }
+          if (feedback) {
+            feedback.className = 'mt-2 text-xs font-bold ' + (data.status === 'warning' ? 'text-amber-600' : 'text-red-600');
+            feedback.textContent = data.message;
+            feedback.classList.remove('hidden');
+          }
+        }
+      })
+      .catch(err => {
+        console.error('[COUPON ERROR]', err);
+        // Fallback: Submit form standard post if fetch fails
+        const tempForm = document.createElement('form');
+        tempForm.method = 'POST';
+        tempForm.action = "{% url 'apply_coupon' %}";
+
+        const inputCsrf = document.createElement('input');
+        inputCsrf.type = 'hidden';
+        inputCsrf.name = 'csrfmiddlewaretoken';
+        inputCsrf.value = csrfToken;
+        tempForm.appendChild(inputCsrf);
+
+        const inputCode = document.createElement('input');
+        inputCode.type = 'hidden';
+        inputCode.name = 'coupon_code';
+        inputCode.value = code;
+        tempForm.appendChild(inputCode);
+
+        document.body.appendChild(tempForm);
+        tempForm.submit();
+      });
+  }
+
+  function handleCouponRemove() {
+    const feedback = document.getElementById('coupon-feedback-msg');
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}';
+    const formData = new FormData();
+    formData.append('csrfmiddlewaretoken', csrfToken);
+
+    fetch("{% url 'remove_coupon' %}", {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRFToken': csrfToken
+      },
+      body: formData
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          if (typeof showZitarraModal === 'function') {
+            showZitarraModal('Removed', 'Coupon Removed', data.message, true);
+          }
+          if (feedback) {
+            feedback.className = 'mt-2 text-xs font-bold text-gray-600';
+            feedback.textContent = data.message;
+            feedback.classList.remove('hidden');
+          }
+
+          // Update Breakdown UI
+          const elSub = document.getElementById('summary-subtotal');
+          if (elSub) elSub.textContent = '₹' + data.subtotal;
+
+          const elShip = document.getElementById('summary-shipping');
+          if (elShip) elShip.textContent = (data.shipping_cost === '0.00' ? 'Free' : '₹' + data.shipping_cost);
+
+          const elTax = document.getElementById('summary-tax');
+          if (elTax) elTax.textContent = '₹' + data.tax_amount;
+
+          const elTot = document.getElementById('summary-total-price');
+          if (elTot) elTot.textContent = '₹' + data.total_price;
+          if (typeof updateWalletEligibility === 'function') {
+            updateWalletEligibility(parseFloat(data.total_price));
+          }
+
+          const row = document.getElementById('coupon-discount-row');
+          if (row) row.classList.add('hidden');
+
+          const appContainer = document.getElementById('applied-coupon-container');
+          if (appContainer) appContainer.classList.add('hidden');
+
+          const inContainer = document.getElementById('coupon-input-container');
+          if (inContainer) inContainer.classList.remove('hidden');
+
+          const dropWrapper = document.getElementById('available-coupons-dropdown-wrapper');
+          if (dropWrapper) dropWrapper.classList.remove('hidden');
+
+          const input = document.getElementById('checkout-coupon-input');
+          if (input) input.value = '';
+          const selectElem = document.getElementById('available-coupons-select');
+          if (selectElem) selectElem.selectedIndex = 0;
+        }
+      })
+      .catch(err => {
+        console.error('[COUPON REMOVE ERROR]', err);
+        window.location.reload();
+      });
+  }
+
+  // Scroll Bubble Spring Animation Trigger & Default Address Auto-Selection
+  document.addEventListener('DOMContentLoaded', function () {
+    const bubbleCards = document.querySelectorAll('.scroll-bubble-card');
+    bubbleCards.forEach(card => card.classList.add('bubble-in'));
+
+    const checkedAddress = document.querySelector('input[name="selected_address"]:checked');
+    if (!checkedAddress) {
+      const firstRadio = document.querySelector('input[name="selected_address"]');
+      if (firstRadio) {
+        const addrId = firstRadio.value;
+        selectAddress(addrId);
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -6,26 +6,25 @@
 {% endblock %}
 
 {% block content %}
-<div class="w-full max-w-full m-0 p-0 flex flex-col box-border min-h-[calc(100vh-60px-140px)] bg-[#f5f5f0]">
-  <div class="grid grid-cols-[240px_1fr] auto-rows-auto items-stretch gap-0 flex-1 w-full">
+<div class="w-full max-w-full m-0 p-0 flex flex-col box-border min-h-[calc(100vh_-_60px_-_140px)] bg-[#f5f5f0]">
+  <div class="flex flex-col md:grid md:grid-cols-[220px_1fr] lg:grid-cols-[240px_1fr] items-stretch gap-0 flex-1 w-full">
 
-    <!-- ── Sidebar ── -->
-    <aside class="bg-white border-r border-[#e8e8e8] flex flex-col self-stretch">
-      <div class="p-6 pb-[18px] border-b border-[#f0f0f0]">
-        <p class="font-bold text-[0.55rem] tracking-[0.18em] uppercase text-brand-orange mb-[3px]">User Profile</p>
-        <p class="font-semibold text-[0.5rem] tracking-[0.12em] uppercase text-[#bbb]">Manage Your Account</p>
+    <!-- ── Sidebar (horizontal tabs on <md, sticky vertical sidebar on md+) ── -->
+    <aside class="bg-white border-b md:border-b-0 md:border-r border-[#e8e8e8] flex flex-col md:sticky md:top-[60px] md:h-[calc(100vh-60px)] self-start z-10 w-full min-w-0">
+      <div class="hidden md:block p-6 pb-[18px] border-b border-[#f0f0f0]">
+        <p class="font-bold text-[0.55rem] tracking-[0.18em] uppercase text-brand-orange">User Account</p>
       </div>
-      <nav class="flex-1 py-2">
+      <nav class="flex md:flex-col md:flex-1 overflow-x-auto md:overflow-visible py-0 md:py-2 whitespace-nowrap">
         <a href="{% url 'profiles:profile' %}"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
           ACCOUNT OVERVIEW
         </a>
-        <a href="/orders/"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+        <a href="{% url 'my_orders' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -33,7 +32,7 @@
           MY ORDERS
         </a>
         <a href="{% url 'addresses' %}"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 bg-brand-orange text-white border-brand-orange hover:bg-[#c94008] active">
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 md:border-b transition-all duration-200 bg-brand-orange text-white border-brand-orange hover:bg-[#c94008] active">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -41,25 +40,24 @@
           </svg>
           ADDRESSES
         </a>
-        <a href="/wallet/"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+        <a href="{% url 'user_wallet' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           WALLET
         </a>
-        <a href="#wishlist"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+        <a href="{% url 'user_referrals' %}"
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
-          WISHLIST
+          REFER &amp; EARN
         </a>
         {% if not request.user.socialaccount_set.exists %}
         <a href="{% url 'profiles:profile_password' %}"
-          class="flex items-center gap-2.5 px-6 py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
+          class="shrink-0 flex items-center gap-2 md:gap-2.5 px-4 md:px-6 py-3.5 md:py-3 text-[0.58rem] font-bold tracking-[0.14em] uppercase no-underline border-b-2 border-transparent md:border-b md:border-[#f5f5f5] transition-all duration-200 text-[#444] hover:text-[#1a1a1a] hover:bg-[#f7f7f5]">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
@@ -70,7 +68,7 @@
       </nav>
 
       <!-- Logout Button Container -->
-      <div class="p-6 border-t border-[#f0f0f0] mt-auto">
+      <div class="hidden md:block p-6 border-t border-[#f0f0f0] mt-auto">
         <a href="{% url 'logout' %}"
           class="flex items-center justify-center gap-2.5 border border-brand-dark text-brand-dark text-[10px] font-bold tracking-[0.25em] uppercase w-full py-3 relative overflow-hidden transition-all duration-300 hover:text-white hover:border-brand-dark hover:-translate-y-[1px] group/logout before:content-[''] before:absolute before:inset-0 before:bg-brand-dark before:scale-x-0 before:origin-left before:transition-transform before:duration-350 hover:before:scale-x-100 before:z-0 no-underline text-center">
           <svg class="w-3.5 h-3.5 shrink-0 stroke-current fill-none relative z-10" viewBox="0 0 24 24" stroke-width="2">
@@ -83,32 +81,102 @@
     </aside>
 
     <!-- ── Main content area ── -->
-    <main class="bg-white flex flex-col min-h-full">
+    <main class="bg-white flex flex-col min-h-full min-w-0 flex-1">
 
       <!-- Section Header -->
-      <div class="flex items-start justify-between px-9 py-7 border-b border-[#ebebeb]">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-9 py-5 sm:py-7 border-b border-[#ebebeb]">
         <div>
           <h1 class="text-[1.1rem] font-black tracking-[0.08em] uppercase text-[#1a1a1a] leading-tight">Stored Locations
           </h1>
           <div class="w-8 h-[2px] bg-brand-orange mt-2 mb-1"></div>
 
         </div>
+        {% if addresses|length >= 3 %}
+        <div class="flex items-center gap-2.5 bg-amber-50 border border-amber-200 px-3.5 sm:px-4 py-2.5 select-none" title="Address limit reached (3/3). Edit any existing address below to make changes.">
+          <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            <span class="text-[0.58rem] font-black tracking-[0.15em] uppercase text-amber-900 block leading-none">ADDRESS LIMIT REACHED ({{ addresses|length }}/3)</span>
+            <span class="text-[0.50rem] font-bold tracking-wider uppercase text-amber-700 block mt-0.5">EDIT AN EXISTING ADDRESS TO UPDATE</span>
+          </div>
+        </div>
+        {% else %}
         <button id="add-address-btn"
-          class="flex items-center gap-2 bg-brand-orange text-white cursor-pointer text-[0.55rem] font-bold tracking-[0.18em] uppercase px-5 py-3 transition-colors duration-200 hover:bg-[#c94008] border-none shadow-[0_4px_14px_rgba(232,80,10,0.25)]">
+          class="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand-orange text-white cursor-pointer text-[0.55rem] font-bold tracking-[0.18em] uppercase px-5 py-3 transition-colors duration-200 hover:bg-[#c94008] border-none shadow-[0_4px_14px_rgba(232,80,10,0.25)]">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          ADD NEW ADDRESS
+          ADD NEW ADDRESS ({{ addresses|length }}/3)
         </button>
+        {% endif %}
       </div>
 
       <!-- Alert Container -->
-      <div id="alert-container" class="px-9 pt-6 hidden"></div>
+      <div id="alert-container" class="px-5 sm:px-9 pt-5 sm:pt-6 hidden"></div>
 
-      <!-- Address Cards Grid — 2 columns, flush border layout -->
+      <!-- Address Cards Grid — 1 col on mobile, 2 cols on sm+, flush border layout -->
       <div class="flex-1">
-        <div id="address-grid" class="grid grid-cols-2 border-t border-[#ebebeb]">
-          <!-- Dynamic Content Rendered by JS -->
+        <div id="address-grid" class="grid grid-cols-1 sm:grid-cols-2 border-t border-[#ebebeb]">
+          {% for item in addresses %}
+          <div class="border-b sm:border-r border-[#ebebeb] p-4 sm:p-8 flex flex-col justify-between min-h-0 sm:min-h-[320px] bg-white">
+            <!-- Top: badge + action buttons -->
+            <div class="flex items-start justify-between mb-3 sm:mb-7">
+              {% if item.is_default %}
+                <span class="bg-[#1a1a1a] text-white px-2.5 sm:px-3 py-0.5 sm:py-1 text-[0.42rem] font-black tracking-[0.15em] uppercase">DEFAULT</span>
+              {% elif item.badge %}
+                <span class="border border-[#bbb] text-[#777] px-2.5 py-0.5 sm:py-1 text-[0.42rem] font-black tracking-[0.15em] uppercase">{{ item.badge }}</span>
+              {% else %}
+                <span></span>
+              {% endif %}
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" 
+                  onclick="openEditModal('{{ item.id }}', '{{ item.full_name|escapejs }}', '{{ item.phone_number|escapejs }}', '{{ item.address_line_1|escapejs }}', '{{ item.address_line_2|default:''|escapejs }}', '{{ item.city|escapejs }}', '{{ item.state|escapejs }}', '{{ item.pincode|escapejs }}', '{{ item.label|escapejs }}', {% if item.is_default %}true{% else %}false{% endif %})"
+                  aria-label="Edit" class="w-7 h-7 sm:w-8 sm:h-8 bg-brand-orange text-white hover:bg-[#c94008] flex items-center justify-center transition-all duration-200 border-none cursor-pointer shadow-[0_2px_8px_rgba(232,80,10,0.2)] hover:-translate-y-[1px] active:translate-y-[0px]">
+                  <svg class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v12a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <button type="button" onclick="openDeleteModal('{{ item.id }}')" aria-label="Delete" class="w-7 h-7 sm:w-8 sm:h-8 border border-[#e8e8e8] hover:border-red-500 hover:text-red-500 text-gray-400 flex items-center justify-center transition-all duration-200 bg-transparent cursor-pointer">
+                  <svg class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Address details -->
+            <div class="flex-1">
+              <p class="text-[0.42rem] font-extrabold tracking-[0.18em] uppercase text-brand-orange mb-0.5 sm:mb-1">Recipient Name</p>
+              <h3 class="text-sm sm:text-[1.05rem] font-black tracking-[0.04em] uppercase text-[#1a1a1a] leading-none mb-2.5 sm:mb-5">{{ item.full_name }}</h3>
+
+              <p class="text-[0.42rem] font-extrabold tracking-[0.18em] uppercase text-[#c0c0c0] mb-0.5 sm:mb-1">Street Address</p>
+              <p class="text-[0.72rem] sm:text-[0.78rem] font-medium text-[#1a1a1a] uppercase mb-2.5 sm:mb-5">{{ item.address_line_1 }}{% if item.address_line_2 %}, {{ item.address_line_2 }}{% endif %}</p>
+
+              <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-5">
+                <div>
+                  <p class="text-[0.42rem] font-extrabold tracking-[0.18em] uppercase text-[#c0c0c0] mb-0.5 sm:mb-1">City and State</p>
+                  <p class="text-[0.72rem] sm:text-[0.78rem] font-bold uppercase text-[#1a1a1a]">{{ item.city }}, {{ item.state }}<br><span class="font-medium text-[#777]">{{ item.pincode }}</span></p>
+                </div>
+                <div>
+                  <p class="text-[0.42rem] font-extrabold tracking-[0.18em] uppercase text-[#c0c0c0] mb-0.5 sm:mb-1">Country</p>
+                  <p class="text-[0.72rem] sm:text-[0.78rem] font-medium uppercase text-[#aaa]">India</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom: type indicator -->
+            <div class="border-t border-[#ebebeb] pt-2.5 sm:pt-4 flex items-center gap-2">
+              {% if item.label == 'OFFICE' %}
+                <svg class="w-3.5 h-3.5 stroke-brand-orange shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v12m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+              {% else %}
+                <svg class="w-3.5 h-3.5 stroke-brand-orange shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              {% endif %}
+              <span class="text-[0.52rem] font-extrabold tracking-[0.15em] uppercase text-[#777]">{{ item.label }}</span>
+            </div>
+          </div>
+          {% empty %}
+          <div class="col-span-full p-8 sm:p-12 text-center text-gray-500 uppercase text-xs font-bold tracking-widest">
+            No stored addresses found. Click "Add New Address" above to create one.
+          </div>
+          {% endfor %}
         </div>
       </div>
 
@@ -116,138 +184,136 @@
   </div>
 </div>
 
-{% include 'user/partials/footer.html' %}
-
 <!-- ── Add/Edit Address Modal ── -->
 <div
-  class="fixed inset-0 bg-black/60 backdrop-blur-[4px] flex items-center justify-center z-[9999] opacity-0 transition-opacity duration-300 pointer-events-none"
+  class="fixed inset-0 bg-black/60 backdrop-blur-[4px] flex items-center justify-center z-[9999] opacity-0 transition-opacity duration-300 pointer-events-none p-3 sm:p-4"
   id="address-modal">
   <div
-    class="bg-white p-9 max-w-[540px] w-[95%] text-left scale-[0.85] opacity-0 transition-all duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)] relative border border-[#e8e8e8] flex flex-col max-h-[90vh] overflow-y-auto"
+    class="bg-white p-4 sm:p-8 max-w-[540px] w-full text-left scale-[0.85] opacity-0 transition-all duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)] relative border border-[#e8e8e8] flex flex-col max-h-[92vh] overflow-y-auto"
     id="address-modal-inner">
     <!-- Close Button -->
     <button type="button" onclick="closeAddressModal();"
-      class="absolute top-4 right-4 text-gray-400 hover:text-brand-dark transition-colors duration-200 cursor-pointer bg-none border-none p-1 outline-none"
+      class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 text-gray-400 hover:text-brand-dark transition-colors duration-200 cursor-pointer bg-none border-none p-1 outline-none"
       aria-label="Close modal">
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
       </svg>
     </button>
 
-    <h2 class="text-xl font-extrabold uppercase tracking-[0.05em] text-brand-dark mb-6" id="modal-title">ADD NEW ADDRESS
+    <h2 class="text-base sm:text-xl font-extrabold uppercase tracking-[0.05em] text-brand-dark mb-3.5 sm:mb-6" id="modal-title">ADD NEW ADDRESS
     </h2>
 
-    <form id="address-form" class="flex flex-col gap-6" novalidate>
+    <form id="address-form" method="POST" action="{% url 'profiles:address_save' %}" class="flex flex-col gap-2.5 sm:gap-5" novalidate>
       {% csrf_token %}
-      <input type="hidden" id="address-id" />
-      <input type="hidden" id="address-label" value="HOME" />
-      <input type="hidden" id="address-badge" value="" />
+      <input type="hidden" id="address-id" name="id" />
+      <input type="hidden" id="address-label" name="label" value="HOME" />
+      <input type="hidden" id="address-badge" name="badge" value="" />
 
       <!-- Full Name -->
       <div class="w-full">
-        <p class="text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5">Full Name</p>
-        <div class="relative border-b border-[#e8e8e8] pb-1.5 focus-within:border-brand-orange transition-colors"
+        <p class="text-[0.46rem] sm:text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1">Full Name</p>
+        <div class="relative border-b border-[#e8e8e8] pb-1 sm:pb-1.5 focus-within:border-brand-orange transition-colors"
           id="fullname-wrap">
-          <input type="text" id="address-fullname"
-            class="w-full bg-transparent border-none outline-none text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
+          <input type="text" id="address-fullname" name="full_name"
+            class="w-full bg-transparent border-none outline-none text-[0.8rem] sm:text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
             placeholder="ENTER NAME" required />
         </div>
         <span
-          class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-1 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
+          class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-0.5 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
           id="fullname-error"></span>
       </div>
 
-      <!-- Phone Number -->
-      <div class="w-full">
-        <p class="text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5">Phone Number</p>
-        <div class="relative border-b border-[#e8e8e8] pb-1.5 focus-within:border-brand-orange transition-colors"
-          id="phone-wrap">
-          <input type="text" id="address-phone"
-            class="w-full bg-transparent border-none outline-none text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300"
-            placeholder="9754682549" required />
+      <!-- Phone Number & Pincode Grid -->
+      <div class="grid grid-cols-2 gap-3 sm:gap-5">
+        <div class="w-full">
+          <p class="text-[0.46rem] sm:text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1">Phone Number</p>
+          <div class="relative border-b border-[#e8e8e8] pb-1 sm:pb-1.5 focus-within:border-brand-orange transition-colors"
+            id="phone-wrap">
+            <input type="text" id="address-phone" name="phone_number"
+              class="w-full bg-transparent border-none outline-none text-[0.8rem] sm:text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300"
+              placeholder="9754682549" required />
+          </div>
+          <span
+            class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-0.5 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
+            id="phone-error"></span>
         </div>
-        <span
-          class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-1 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
-          id="phone-error"></span>
+        <div class="w-full">
+          <p class="text-[0.46rem] sm:text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1">Pincode</p>
+          <div class="relative border-b border-[#e8e8e8] pb-1 sm:pb-1.5 focus-within:border-brand-orange transition-colors"
+            id="pincode-wrap">
+            <input type="text" id="address-pincode" name="pincode"
+              class="w-full bg-transparent border-none outline-none text-[0.8rem] sm:text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
+              placeholder="POSTAL CODE" required />
+          </div>
+          <span
+            class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-0.5 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
+            id="pincode-error"></span>
+        </div>
       </div>
 
       <!-- Address Line 1 -->
       <div class="w-full">
-        <p class="text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5">Address Line 1</p>
-        <div class="relative border-b border-[#e8e8e8] pb-1.5 focus-within:border-brand-orange transition-colors"
+        <p class="text-[0.46rem] sm:text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1">Address Line 1</p>
+        <div class="relative border-b border-[#e8e8e8] pb-1 sm:pb-1.5 focus-within:border-brand-orange transition-colors"
           id="line1-wrap">
-          <input type="text" id="address-line1"
-            class="w-full bg-transparent border-none outline-none text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
+          <input type="text" id="address-line1" name="address_line_1"
+            class="w-full bg-transparent border-none outline-none text-[0.8rem] sm:text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
             placeholder="STREET / BUILDING" required />
         </div>
         <span
-          class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-1 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
+          class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-0.5 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
           id="line1-error"></span>
       </div>
 
       <!-- Address Line 2 -->
       <div class="w-full">
-        <p class="text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5">Address Line 2</p>
-        <div class="relative border-b border-[#e8e8e8] pb-1.5 focus-within:border-brand-orange transition-colors"
+        <p class="text-[0.46rem] sm:text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1">Address Line 2</p>
+        <div class="relative border-b border-[#e8e8e8] pb-1 sm:pb-1.5 focus-within:border-brand-orange transition-colors"
           id="line2-wrap">
-          <input type="text" id="address-line2"
-            class="w-full bg-transparent border-none outline-none text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
+          <input type="text" id="address-line2" name="address_line_2"
+            class="w-full bg-transparent border-none outline-none text-[0.8rem] sm:text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
             placeholder="APARTMENT / SUITE / UNIT" />
         </div>
         <span
-          class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-1 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
+          class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-0.5 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
           id="line2-error"></span>
       </div>
 
       <!-- City & State Grid -->
-      <div class="grid grid-cols-2 gap-6">
+      <div class="grid grid-cols-2 gap-3 sm:gap-5">
         <div>
-          <p class="text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5">City</p>
-          <div class="relative border-b border-[#e8e8e8] pb-1.5 focus-within:border-brand-orange transition-colors"
+          <p class="text-[0.46rem] sm:text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1">City</p>
+          <div class="relative border-b border-[#e8e8e8] pb-1 sm:pb-1.5 focus-within:border-brand-orange transition-colors"
             id="city-wrap">
-            <input type="text" id="address-city"
-              class="w-full bg-transparent border-none outline-none text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
+            <input type="text" id="address-city" name="city"
+              class="w-full bg-transparent border-none outline-none text-[0.8rem] sm:text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
               placeholder="LOCATION" required />
           </div>
           <span
-            class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-1 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
+            class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-0.5 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
             id="city-error"></span>
         </div>
         <div>
-          <p class="text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5">State</p>
-          <div class="relative border-b border-[#e8e8e8] pb-1.5 focus-within:border-brand-orange transition-colors"
+          <p class="text-[0.46rem] sm:text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1">State</p>
+          <div class="relative border-b border-[#e8e8e8] pb-1 sm:pb-1.5 focus-within:border-brand-orange transition-colors"
             id="state-wrap">
-            <input type="text" id="address-state"
-              class="w-full bg-transparent border-none outline-none text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
+            <input type="text" id="address-state" name="state"
+              class="w-full bg-transparent border-none outline-none text-[0.8rem] sm:text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
               placeholder="HARIYANA" required />
           </div>
           <span
-            class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-1 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
+            class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-0.5 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
             id="state-error"></span>
         </div>
       </div>
 
-      <!-- Pincode -->
-      <div class="w-full">
-        <p class="text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5">Pincode</p>
-        <div class="relative border-b border-[#e8e8e8] pb-1.5 focus-within:border-brand-orange transition-colors"
-          id="pincode-wrap">
-          <input type="text" id="address-pincode"
-            class="w-full bg-transparent border-none outline-none text-[0.85rem] font-semibold text-[#1a1a1a] placeholder:text-gray-300 uppercase"
-            placeholder="POSTAL CODE" required />
-        </div>
-        <span
-          class="text-[0.52rem] font-extrabold tracking-widest text-[#ef4444] uppercase mt-1 block opacity-0 -translate-y-1 transition-all duration-200 pointer-events-none"
-          id="pincode-error"></span>
-      </div>
-
       <!-- Address Label Buttons -->
       <div>
-        <p class="text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-2.5">Address Type</p>
-        <div class="grid grid-cols-2 gap-4">
+        <p class="text-[0.46rem] sm:text-[0.48rem] font-bold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1.5 sm:mb-2.5">Address Type</p>
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
           <button type="button" onclick="setLabel('HOME')" id="btn-label-home"
-            class="flex flex-col items-center gap-1.5 py-3 border border-brand-orange bg-brand-orange/5 text-brand-orange transition-all duration-200 cursor-pointer type-btn">
-            <svg class="w-5 h-5 stroke-current fill-none -rotate-45" viewBox="0 0 24 24" stroke-width="2"
+            class="flex flex-row sm:flex-col items-center justify-center gap-2 sm:gap-1.5 py-2 sm:py-3 border border-brand-orange bg-brand-orange/5 text-brand-orange transition-all duration-200 cursor-pointer type-btn">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 stroke-current fill-none -rotate-45" viewBox="0 0 24 24" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 4v7a3 3 0 0 0 6 0V4" />
               <path d="M12 14v6" />
@@ -255,8 +321,8 @@
             <span class="text-[0.55rem] font-bold tracking-[0.12em] uppercase">Home</span>
           </button>
           <button type="button" onclick="setLabel('OFFICE')" id="btn-label-office"
-            class="flex flex-col items-center gap-1.5 py-3 border border-[#e8e8e8] text-gray-500 hover:text-brand-orange hover:border-brand-orange transition-all duration-200 cursor-pointer type-btn">
-            <svg class="w-5 h-5 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"
+            class="flex flex-row sm:flex-col items-center justify-center gap-2 sm:gap-1.5 py-2 sm:py-3 border border-[#e8e8e8] text-gray-500 hover:text-brand-orange hover:border-brand-orange transition-all duration-200 cursor-pointer type-btn">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"
               stroke-linejoin="round">
               <path
                 d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v12m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
@@ -267,16 +333,16 @@
       </div>
 
       <!-- Default Checkbox -->
-      <div class="flex items-center gap-2">
-        <input type="checkbox" id="address-default" class="w-4 h-4 accent-brand-orange cursor-pointer" />
+      <div class="flex items-center gap-2 py-0.5">
+        <input type="checkbox" id="address-default" name="is_default" class="w-4 h-4 accent-brand-orange cursor-pointer" />
         <label for="address-default"
-          class="text-[0.58rem] font-bold tracking-[0.14em] uppercase text-[#1a1a1a] select-none cursor-pointer">Set as
+          class="text-[0.56rem] sm:text-[0.58rem] font-bold tracking-[0.14em] uppercase text-[#1a1a1a] select-none cursor-pointer">Set as
           default address record</label>
       </div>
 
       <!-- Actions -->
       <button type="submit"
-        class="bg-brand-orange text-white py-3.5 text-[0.7rem] font-bold tracking-[0.15em] uppercase border-none cursor-pointer w-full transition-colors duration-200 hover:bg-[#c94008] flex items-center justify-center gap-2"
+        class="bg-brand-orange text-white py-3 sm:py-3.5 text-[0.68rem] sm:text-[0.7rem] font-bold tracking-[0.15em] uppercase border-none cursor-pointer w-full transition-colors duration-200 hover:bg-[#c94008] flex items-center justify-center gap-2"
         id="submit-btn">
         <span>SAVE ADDRESS RECORD</span>
         <span class="font-sans">→</span>
@@ -287,10 +353,10 @@
 
 <!-- ── Delete Address Confirmation Modal ── -->
 <div
-  class="fixed inset-0 bg-black/60 backdrop-blur-[4px] flex items-center justify-center z-[9999] opacity-0 transition-opacity duration-300 pointer-events-none"
+  class="fixed inset-0 bg-black/60 backdrop-blur-[4px] flex items-center justify-center z-[9999] opacity-0 transition-opacity duration-300 pointer-events-none p-4"
   id="delete-confirm-modal">
   <div
-    class="bg-white p-9 max-w-[420px] w-[95%] text-left scale-[0.85] opacity-0 transition-all duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)] relative border border-[#e8e8e8] flex flex-col"
+    class="bg-white p-6 sm:p-9 max-w-[420px] w-full text-left scale-[0.85] opacity-0 transition-all duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)] relative border border-[#e8e8e8] flex flex-col"
     id="delete-confirm-modal-inner">
     <!-- Close Button -->
     <button type="button" onclick="closeDeleteModal();"
@@ -317,22 +383,25 @@
     </p>
 
     <!-- Actions -->
-    <div class="grid grid-cols-2 gap-4">
-      <button type="button" onclick="closeDeleteModal();"
-        class="border border-[#e8e8e8] text-gray-500 hover:text-brand-dark hover:border-brand-dark py-3 text-[0.62rem] font-bold tracking-[0.15em] uppercase bg-transparent cursor-pointer transition-colors duration-200 text-center">
-        Cancel
-      </button>
-      <button type="button" id="confirm-delete-btn"
-        class="bg-red-600 hover:bg-red-700 text-white py-3 text-[0.62rem] font-bold tracking-[0.15em] uppercase border-none cursor-pointer transition-colors duration-200 text-center">
-        Delete Record
-      </button>
-    </div>
+    <form id="delete-address-form" method="POST" action="">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <button type="button" onclick="closeDeleteModal();"
+          class="border border-[#e8e8e8] text-gray-500 hover:text-brand-dark hover:border-brand-dark py-3 text-[0.62rem] font-bold tracking-[0.15em] uppercase bg-transparent cursor-pointer transition-colors duration-200 text-center">
+          Cancel
+        </button>
+        <button type="submit" id="confirm-delete-btn"
+          class="bg-red-600 hover:bg-red-700 text-white py-3 text-[0.62rem] font-bold tracking-[0.15em] uppercase border-none cursor-pointer transition-colors duration-200 text-center">
+          Delete Record
+        </button>
+      </div>
+    </form>
   </div>
 </div>
 
 <!-- ── Toast ── -->
 <div
-  class="fixed bottom-8 right-8 bg-[#1a1a1a] text-white px-5 py-3 text-[0.65rem] font-bold tracking-[0.12em] uppercase flex items-center gap-2.5 z-[99999] translate-y-4 opacity-0 transition-all duration-300 pointer-events-none [&.show]:opacity-100 [&.show]:translate-y-0"
+  class="fixed bottom-4 right-4 left-4 sm:left-auto sm:bottom-8 sm:right-8 bg-[#1a1a1a] text-white px-5 py-3 text-[0.65rem] font-bold tracking-[0.12em] uppercase flex items-center gap-2.5 z-[99999] translate-y-4 opacity-0 transition-all duration-300 pointer-events-none [&.show]:opacity-100 [&.show]:translate-y-0"
   id="toast">
   <svg class="w-3.5 h-3.5 stroke-brand-orange" fill="none" viewBox="0 0 24 24">
     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
@@ -341,20 +410,10 @@
 </div>
 
 <script>
-  // Load initial addresses from context
-  let userAddresses = [];
-  try {
-    userAddresses = JSON.parse('{{ addresses_json|escapejs }}');
-  } catch (e) {
-    console.error("Failed to parse initial user addresses:", e);
-  }
-
   const modal = document.getElementById('address-modal');
   const modalInner = document.getElementById('address-modal-inner');
   const modalTitle = document.getElementById('modal-title');
   const form = document.getElementById('address-form');
-  const toast = document.getElementById('toast');
-  const toastText = document.getElementById('toast-text');
 
   const nameInput = document.getElementById('address-fullname');
   const phoneInput = document.getElementById('address-phone');
@@ -382,10 +441,76 @@
 
   const deleteModal = document.getElementById('delete-confirm-modal');
   const deleteModalInner = document.getElementById('delete-confirm-modal-inner');
-  let addressIdToDelete = null;
+
+  function setLabel(label) {
+    document.getElementById('address-label').value = label;
+    ['home', 'office'].forEach(l => {
+      const btn = document.getElementById(`btn-label-${l}`);
+      if (btn) {
+        if (l === label.toLowerCase()) {
+          btn.className = 'flex flex-row sm:flex-col items-center justify-center gap-2 sm:gap-1.5 py-2 sm:py-3 border border-brand-orange bg-brand-orange/5 text-brand-orange transition-all duration-200 cursor-pointer type-btn';
+        } else {
+          btn.className = 'flex flex-row sm:flex-col items-center justify-center gap-2 sm:gap-1.5 py-2 sm:py-3 border border-[#e8e8e8] text-gray-500 hover:text-brand-orange hover:border-brand-orange transition-all duration-200 cursor-pointer type-btn';
+        }
+      }
+    });
+  }
+
+  function openAddressModal(title = 'ADD NEW ADDRESS') {
+    modalTitle.textContent = title.toUpperCase();
+    modal.classList.add('opacity-100', 'pointer-events-auto');
+    modalInner.classList.add('scale-100', 'opacity-100');
+    modalInner.classList.remove('scale-[0.85]', 'opacity-0');
+  }
+
+  function closeAddressModal() {
+    modal.classList.remove('opacity-100', 'pointer-events-auto');
+    modalInner.classList.remove('scale-100', 'opacity-100');
+    modalInner.classList.add('scale-[0.85]', 'opacity-0');
+    clearAllErrors();
+  }
+
+  function resetForm() {
+    document.getElementById('address-id').value = '';
+    nameInput.value = '';
+    phoneInput.value = '';
+    line1Input.value = '';
+    line2Input.value = '';
+    cityInput.value = '';
+    stateInput.value = '';
+    pincodeInput.value = '';
+    if (document.getElementById('address-default')) {
+      document.getElementById('address-default').checked = false;
+    }
+    setLabel('HOME');
+    [nameInput, phoneInput, line1Input, line2Input, cityInput, stateInput, pincodeInput].forEach(inp => {
+      delete inp.dataset.dirty;
+    });
+    clearAllErrors();
+  }
+
+  function openEditModal(id, fullname, phone, line1, line2, city, state, pincode, label, isDefault) {
+    resetForm();
+    document.getElementById('address-id').value = id;
+    nameInput.value = fullname;
+    phoneInput.value = phone;
+    line1Input.value = line1;
+    line2Input.value = line2;
+    cityInput.value = city;
+    stateInput.value = state;
+    pincodeInput.value = pincode;
+    setLabel(label || 'HOME');
+    if (document.getElementById('address-default')) {
+      document.getElementById('address-default').checked = isDefault;
+    }
+    openAddressModal('EDIT ADDRESS RECORD');
+  }
 
   function openDeleteModal(id) {
-    addressIdToDelete = id;
+    const deleteForm = document.getElementById('delete-address-form');
+    if (deleteForm) {
+      deleteForm.action = `/profile/addresses/delete/${id}/`;
+    }
     deleteModal.classList.add('opacity-100', 'pointer-events-auto');
     deleteModalInner.classList.add('scale-100', 'opacity-100');
     deleteModalInner.classList.remove('scale-[0.85]', 'opacity-0');
@@ -395,172 +520,36 @@
     deleteModal.classList.remove('opacity-100', 'pointer-events-auto');
     deleteModalInner.classList.remove('scale-100', 'opacity-100');
     deleteModalInner.classList.add('scale-[0.85]', 'opacity-0');
-    addressIdToDelete = null;
   }
 
-  document.getElementById('confirm-delete-btn').addEventListener('click', () => {
-    if (!addressIdToDelete) return;
-
-    const confirmBtn = document.getElementById('confirm-delete-btn');
-    confirmBtn.disabled = true;
-    const originalText = confirmBtn.innerHTML;
-    confirmBtn.innerHTML = '<span>DELETING...</span>';
-
-    fetch(`/profile/addresses/api/delete/${addressIdToDelete}/`, {
-      method: 'POST',
-      headers: {
-        'X-CSRFToken': '{{ csrf_token }}'
-      }
-    })
-      .then(res => res.json())
-      .then(data => {
-        confirmBtn.disabled = false;
-        confirmBtn.innerHTML = originalText;
-        closeDeleteModal();
-        if (data.status === 'success') {
-          showToast(data.message || 'Address deleted successfully.');
-          reloadAddresses();
-        } else {
-          showGlobalError(data.message || 'Failed to delete address.');
-        }
-      })
-      .catch(err => {
-        confirmBtn.disabled = false;
-        confirmBtn.innerHTML = originalText;
-        closeDeleteModal();
-        console.error(err);
-        showGlobalError('Connection error. Please try again.');
-      });
-  });
-
-
-
-  const SVGs = {
-    HOME: `<svg class="w-4 h-4 stroke-current fill-none -rotate-45" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v7a3 3 0 0 0 6 0V4" /><path d="M12 14v6" /></svg>`,
-    OFFICE: `<svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v12m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`,
-    OTHER: `<svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v7a3 3 0 0 0 6 0V4" /><path d="M12 14v6" /></svg>`
-  };
-
-  // Render cards
-  function renderGrid() {
-    const grid = document.getElementById('address-grid');
-    grid.innerHTML = '';
-
-    userAddresses.forEach(item => {
-      const isDefault = item.is_default;
-      const displayBadge = item.badge || '';
-      const badgeHTML = isDefault
-        ? `<span class="bg-[#1a1a1a] text-white px-3 py-1 text-[0.42rem] font-black tracking-[0.15em] uppercase">DEFAULT</span>`
-        : (displayBadge
-          ? `<span class="border border-[#bbb] text-[#777] px-2.5 py-1 text-[0.42rem] font-black tracking-[0.15em] uppercase">${displayBadge}</span>`
-          : `<span></span>`);
-
-      const typeIcon = item.label === 'OFFICE'
-        ? `<svg class="w-3.5 h-3.5 stroke-brand-orange shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v12m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`
-        : `<svg class="w-3.5 h-3.5 stroke-brand-orange shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`;
-
-      grid.insertAdjacentHTML('beforeend', `
-        <div class="border-b border-r border-[#ebebeb] p-8 flex flex-col justify-between min-h-[320px] bg-white">
-          <!-- Top: badge + action buttons -->
-          <div class="flex items-start justify-between mb-7">
-            ${badgeHTML}
-            <div class="flex items-center gap-1.5">
-              <button onclick="editAddress('${item.id}');" aria-label="Edit" class="w-8 h-8 bg-brand-orange text-white hover:bg-[#c94008] flex items-center justify-center transition-all duration-200 border-none cursor-pointer shadow-[0_2px_8px_rgba(232,80,10,0.2)] hover:-translate-y-[1px] active:translate-y-[0px]">
-                <svg class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v12a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-              </button>
-              <button onclick="deleteAddress('${item.id}');" aria-label="Delete" class="w-8 h-8 border border-[#e8e8e8] hover:border-red-500 hover:text-red-500 text-gray-400 flex items-center justify-center transition-all duration-200 bg-transparent cursor-pointer">
-                <svg class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Address details -->
-          <div class="flex-1">
-            <p class="text-[0.42rem] font-extrabold tracking-[0.18em] uppercase text-brand-orange mb-1">Recipient Name</p>
-            <h3 class="text-[1.05rem] font-black tracking-[0.04em] uppercase text-[#1a1a1a] leading-none mb-5">${item.full_name}</h3>
-
-            <p class="text-[0.42rem] font-extrabold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1">Street Address</p>
-            <p class="text-[0.78rem] font-medium text-[#1a1a1a] uppercase mb-5">${item.address_line_1}${item.address_line_2 ? ', ' + item.address_line_2 : ''}</p>
-
-            <div class="grid grid-cols-2 gap-4 mb-5">
-              <div>
-                <p class="text-[0.42rem] font-extrabold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1">City and State</p>
-                <p class="text-[0.78rem] font-bold uppercase text-[#1a1a1a]">${item.city}, ${item.state}<br><span class="font-medium text-[#777]">${item.pincode}</span></p>
-              </div>
-              <div>
-                <p class="text-[0.42rem] font-extrabold tracking-[0.18em] uppercase text-[#c0c0c0] mb-1">Country</p>
-                <p class="text-[0.78rem] font-medium uppercase text-[#aaa]">India</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bottom: type indicator -->
-          <div class="border-t border-[#ebebeb] pt-4 flex items-center gap-2">
-            ${typeIcon}
-            <span class="text-[0.52rem] font-extrabold tracking-[0.15em] uppercase text-[#777]">${item.label}</span>
-          </div>
-        </div>
-      `);
-    });
-
-    // Add "Initialize New Record" empty slot if even number of addresses (to fill 2nd column)
-    grid.insertAdjacentHTML('beforeend', `
-      <div class="border-b border-[#ebebeb] flex flex-col items-center justify-center min-h-[320px] bg-white transition-colors duration-200">
-        <div class="w-16 h-16 border border-[#e0e0e0] flex items-center justify-center mb-4 cursor-pointer hover:border-brand-orange hover:bg-[#fafaf9] transition-all duration-200 group/icon" onclick="document.getElementById('add-address-btn').click()">
-          <svg class="w-6 h-6 stroke-[#ccc] group-hover/icon:stroke-brand-orange transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
-          </svg>
-        </div>
-        <p class="text-[0.55rem] font-black tracking-[0.18em] uppercase text-[#1a1a1a] mb-1">Initialize New Address</p>
-      </div>
-    `);
-  }
-
-
-
-  // Reload addresses from API
-  function reloadAddresses() {
-    fetch('{% url "profiles:addresses_api_list" %}')
-      .then(res => res.json())
-      .then(data => {
-        userAddresses = data;
-        renderGrid();
-      })
-      .catch(err => console.error("API reload failed:", err));
-  }
-
-  // Label configuration in modal
-  function setLabel(label) {
-    document.getElementById('address-label').value = label;
-
-    // Toggle active styles on buttons
-    ['home', 'office'].forEach(l => {
-      const btn = document.getElementById(`btn-label-${l}`);
-      if (btn) {
-        if (l === label.toLowerCase()) {
-          btn.className = 'flex flex-col items-center gap-1.5 py-3 border border-brand-orange bg-brand-orange/5 text-brand-orange transition-all duration-200 cursor-pointer type-btn';
-        } else {
-          btn.className = 'flex flex-col items-center gap-1.5 py-3 border border-[#e8e8e8] text-gray-500 hover:text-brand-orange hover:border-brand-orange transition-all duration-200 cursor-pointer type-btn';
-        }
-      }
-    });
-  }
-
-  // Field validation helper styling
   function showErr(wrap, errEl, msg) {
-    wrap.classList.add('border-red-500');
     wrap.classList.remove('focus-within:border-brand-orange');
+    wrap.classList.add('border-red-500');
     errEl.textContent = msg;
     errEl.classList.remove('opacity-0', '-translate-y-1', 'pointer-events-none');
     errEl.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+    wrap.classList.remove('animate-shake');
+    void wrap.offsetWidth; // trigger reflow
+    wrap.classList.add('animate-shake');
+
+    if (wrap.dataset.errTimeout) {
+      clearTimeout(parseInt(wrap.dataset.errTimeout));
+    }
+    const tid = setTimeout(() => {
+      clearErr(wrap, errEl);
+    }, 3000);
+    wrap.dataset.errTimeout = tid;
   }
 
   function clearErr(wrap, errEl) {
-    wrap.classList.remove('border-red-500');
+    wrap.classList.remove('border-red-500', 'animate-shake');
     wrap.classList.add('focus-within:border-brand-orange');
     errEl.classList.add('opacity-0', '-translate-y-1', 'pointer-events-none');
     errEl.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+    if (wrap.dataset.errTimeout) {
+      clearTimeout(parseInt(wrap.dataset.errTimeout));
+      delete wrap.dataset.errTimeout;
+    }
   }
 
   function clearAllErrors() {
@@ -579,6 +568,10 @@
       showErr(nameWrap, nameErr, 'Recipient name cannot start with a space.');
       return false;
     }
+    if (/\s{2,}/.test(rawVal)) {
+      showErr(nameWrap, nameErr, 'Recipient name cannot contain consecutive spaces.');
+      return false;
+    }
     const val = rawVal.trim();
     if (!val) {
       showErr(nameWrap, nameErr, 'Full Name is required.');
@@ -586,6 +579,10 @@
     }
     if (val.length < 3) {
       showErr(nameWrap, nameErr, 'Recipient name must be at least 3 characters.');
+      return false;
+    }
+    if (val.length > 60) {
+      showErr(nameWrap, nameErr, 'Recipient name cannot exceed 60 characters.');
       return false;
     }
     if (/[0-9]/.test(val)) {
@@ -598,11 +595,7 @@
     }
     const nameRe = /^[a-zA-Z]+( [a-zA-Z]+)*$/;
     if (!nameRe.test(val)) {
-      if (/\s{2,}/.test(rawVal)) {
-        showErr(nameWrap, nameErr, 'Recipient name cannot contain consecutive spaces.');
-      } else {
-        showErr(nameWrap, nameErr, 'Please enter a valid recipient name.');
-      }
+      showErr(nameWrap, nameErr, 'Please enter a valid recipient name (letters and single spaces only).');
       return false;
     }
     clearErr(nameWrap, nameErr);
@@ -611,8 +604,8 @@
 
   function validatePhone() {
     const rawVal = phoneInput.value;
-    if (rawVal.startsWith(' ')) {
-      showErr(phoneWrap, phoneErr, 'Phone number cannot start with a space.');
+    if (rawVal.includes(' ')) {
+      showErr(phoneWrap, phoneErr, 'Phone number cannot contain spaces.');
       return false;
     }
     const val = rawVal.trim();
@@ -620,12 +613,8 @@
       showErr(phoneWrap, phoneErr, 'Phone Number is required.');
       return false;
     }
-    if (!/^\d+$/.test(val)) {
-      showErr(phoneWrap, phoneErr, 'Phone number must contain only digits.');
-      return false;
-    }
-    if (val.length !== 10) {
-      showErr(phoneWrap, phoneErr, 'Phone number must be exactly 10 digits.');
+    if (!/^[6-9]\d{9}$/.test(val)) {
+      showErr(phoneWrap, phoneErr, 'Enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.');
       return false;
     }
     clearErr(phoneWrap, phoneErr);
@@ -638,12 +627,67 @@
       showErr(line1Wrap, line1Err, 'Address Line 1 cannot start with a space.');
       return false;
     }
+    if (/\s{2,}/.test(rawVal)) {
+      showErr(line1Wrap, line1Err, 'Address Line 1 cannot contain consecutive spaces.');
+      return false;
+    }
     const val = rawVal.trim();
     if (!val) {
       showErr(line1Wrap, line1Err, 'Address Line 1 is required.');
       return false;
     }
+    if (val.length < 3) {
+      showErr(line1Wrap, line1Err, 'Address Line 1 must be at least 3 characters.');
+      return false;
+    }
+    if (val.length > 255) {
+      showErr(line1Wrap, line1Err, 'Address Line 1 cannot exceed 255 characters.');
+      return false;
+    }
+    const alnum = val.replace(/[^a-zA-Z0-9]/g, '');
+    if (alnum.length < 2) {
+      showErr(line1Wrap, line1Err, 'Address Line 1 must contain actual street/building details, not only symbols.');
+      return false;
+    }
+    if (!/^[A-Za-z0-9\s,\-/#\.:;']+$/.test(val)) {
+      showErr(line1Wrap, line1Err, 'Address Line 1 contains invalid special characters.');
+      return false;
+    }
     clearErr(line1Wrap, line1Err);
+    return true;
+  }
+
+  function validateLine2() {
+    const rawVal = line2Input.value;
+    if (rawVal.startsWith(' ')) {
+      showErr(line2Wrap, line2Err, 'Address Line 2 cannot start with a space.');
+      return false;
+    }
+    if (/\s{2,}/.test(rawVal)) {
+      showErr(line2Wrap, line2Err, 'Address Line 2 cannot contain consecutive spaces.');
+      return false;
+    }
+    const val = rawVal.trim();
+    if (val) {
+      if (val.length < 3) {
+        showErr(line2Wrap, line2Err, 'Address Line 2 must be at least 3 characters.');
+        return false;
+      }
+      if (val.length > 255) {
+        showErr(line2Wrap, line2Err, 'Address Line 2 cannot exceed 255 characters.');
+        return false;
+      }
+      const alnum = val.replace(/[^a-zA-Z0-9]/g, '');
+      if (alnum.length < 2) {
+        showErr(line2Wrap, line2Err, 'Address Line 2 must contain meaningful details, not only symbols.');
+        return false;
+      }
+      if (!/^[A-Za-z0-9\s,\-/#\.:;']+$/.test(val)) {
+        showErr(line2Wrap, line2Err, 'Address Line 2 contains invalid special characters.');
+        return false;
+      }
+    }
+    clearErr(line2Wrap, line2Err);
     return true;
   }
 
@@ -653,13 +697,33 @@
       showErr(cityWrap, cityErr, 'City cannot start with a space.');
       return false;
     }
+    if (/\s{2,}/.test(rawVal)) {
+      showErr(cityWrap, cityErr, 'City cannot contain consecutive spaces.');
+      return false;
+    }
     const val = rawVal.trim();
     if (!val) {
       showErr(cityWrap, cityErr, 'City is required.');
       return false;
     }
-    if (!/^[a-zA-Z\s.-]+$/.test(val)) {
-      showErr(cityWrap, cityErr, 'City must contain only letters.');
+    if (val === 'LOADING...') {
+      showErr(cityWrap, cityErr, 'Fetching city details...');
+      return false;
+    }
+    if (val.length < 2) {
+      showErr(cityWrap, cityErr, 'City must be at least 2 characters.');
+      return false;
+    }
+    if (val.length > 60) {
+      showErr(cityWrap, cityErr, 'City cannot exceed 60 characters.');
+      return false;
+    }
+    if (/[0-9]/.test(val)) {
+      showErr(cityWrap, cityErr, 'City cannot contain numbers.');
+      return false;
+    }
+    if (!/^[a-zA-Z]+([ \-][a-zA-Z]+)*$/.test(val)) {
+      showErr(cityWrap, cityErr, 'City can only contain letters, hyphens, and single spaces.');
       return false;
     }
     clearErr(cityWrap, cityErr);
@@ -672,13 +736,33 @@
       showErr(stateWrap, stateErr, 'State cannot start with a space.');
       return false;
     }
+    if (/\s{2,}/.test(rawVal)) {
+      showErr(stateWrap, stateErr, 'State cannot contain consecutive spaces.');
+      return false;
+    }
     const val = rawVal.trim();
     if (!val) {
       showErr(stateWrap, stateErr, 'State is required.');
       return false;
     }
-    if (!/^[a-zA-Z\s.-]+$/.test(val)) {
-      showErr(stateWrap, stateErr, 'State must contain only letters.');
+    if (val === 'LOADING...') {
+      showErr(stateWrap, stateErr, 'Fetching state details...');
+      return false;
+    }
+    if (val.length < 2) {
+      showErr(stateWrap, stateErr, 'State must be at least 2 characters.');
+      return false;
+    }
+    if (val.length > 60) {
+      showErr(stateWrap, stateErr, 'State cannot exceed 60 characters.');
+      return false;
+    }
+    if (/[0-9]/.test(val)) {
+      showErr(stateWrap, stateErr, 'State cannot contain numbers.');
+      return false;
+    }
+    if (!/^[a-zA-Z]+([ \-][a-zA-Z]+)*$/.test(val)) {
+      showErr(stateWrap, stateErr, 'State can only contain letters, hyphens, and single spaces.');
       return false;
     }
     clearErr(stateWrap, stateErr);
@@ -687,8 +771,8 @@
 
   function validatePincode() {
     const rawVal = pincodeInput.value;
-    if (rawVal.startsWith(' ')) {
-      showErr(pincodeWrap, pincodeErr, 'Pincode cannot start with a space.');
+    if (rawVal.includes(' ')) {
+      showErr(pincodeWrap, pincodeErr, 'Pincode cannot contain spaces.');
       return false;
     }
     const val = rawVal.trim();
@@ -696,12 +780,8 @@
       showErr(pincodeWrap, pincodeErr, 'Pincode is required.');
       return false;
     }
-    if (!/^\d+$/.test(val)) {
-      showErr(pincodeWrap, pincodeErr, 'Pincode must contain only digits.');
-      return false;
-    }
-    if (val.length !== 6) {
-      showErr(pincodeWrap, pincodeErr, 'Pincode must be exactly 6 digits.');
+    if (!/^[1-9]\d{5}$/.test(val)) {
+      showErr(pincodeWrap, pincodeErr, 'Pincode must be exactly 6 digits (cannot start with 0).');
       return false;
     }
     clearErr(pincodeWrap, pincodeErr);
@@ -716,32 +796,23 @@
   nameInput.addEventListener('input', () => handleInput(nameInput, nameWrap, nameErr));
   phoneInput.addEventListener('input', () => handleInput(phoneInput, phoneWrap, phoneErr));
   line1Input.addEventListener('input', () => handleInput(line1Input, line1Wrap, line1Err));
+  line2Input.addEventListener('input', () => handleInput(line2Input, line2Wrap, line2Err));
   cityInput.addEventListener('input', () => handleInput(cityInput, cityWrap, cityErr));
   stateInput.addEventListener('input', () => handleInput(stateInput, stateWrap, stateErr));
   pincodeInput.addEventListener('input', () => {
     handleInput(pincodeInput, pincodeWrap, pincodeErr);
-
     const val = pincodeInput.value.trim();
     if (/^\d{6}$/.test(val)) {
       cityInput.value = 'LOADING...';
       stateInput.value = 'LOADING...';
-
       fetch(`https://api.postalpincode.in/pincode/${val}`)
         .then(res => res.json())
         .then(data => {
           if (pincodeInput.value.trim() !== val) return;
-
           if (data && data[0] && data[0].Status === 'Success' && data[0].PostOffice && data[0].PostOffice.length > 0) {
             const info = data[0].PostOffice[0];
-            const city = info.District.toUpperCase();
-            const state = info.State.toUpperCase();
-
-            cityInput.value = city;
-            stateInput.value = state;
-
-            cityInput.dataset.dirty = 'true';
-            stateInput.dataset.dirty = 'true';
-
+            cityInput.value = (info.District || '').replace(/\s+/g, ' ').trim().toUpperCase();
+            stateInput.value = (info.State || '').replace(/\s+/g, ' ').trim().toUpperCase();
             clearErr(cityWrap, cityErr);
             clearErr(stateWrap, stateErr);
           } else {
@@ -750,208 +821,91 @@
             showErr(pincodeWrap, pincodeErr, 'Invalid or unregistered pincode.');
           }
         })
-        .catch(err => {
-          console.error('Pincode lookup error:', err);
-          if (pincodeInput.value.trim() === val) {
-            cityInput.value = '';
-            stateInput.value = '';
-          }
+        .catch(() => {
+          cityInput.value = '';
+          stateInput.value = '';
         });
     }
   });
 
-  nameInput.addEventListener('blur', () => { if (nameInput.dataset.dirty === 'true') validateName(); });
-  phoneInput.addEventListener('blur', () => { if (phoneInput.dataset.dirty === 'true') validatePhone(); });
-  line1Input.addEventListener('blur', () => { if (line1Input.dataset.dirty === 'true') validateLine1(); });
-  cityInput.addEventListener('blur', () => { if (cityInput.dataset.dirty === 'true') validateCity(); });
-  stateInput.addEventListener('blur', () => { if (stateInput.dataset.dirty === 'true') validateState(); });
-  pincodeInput.addEventListener('blur', () => { if (pincodeInput.dataset.dirty === 'true') validatePincode(); });
-
-  // Open/Close modal functions
-  function openAddressModal(title) {
-    modalTitle.textContent = title.toUpperCase();
-    modal.classList.add('opacity-100', 'pointer-events-auto');
-    modalInner.classList.add('scale-100', 'opacity-100');
-    modalInner.classList.remove('scale-[0.85]', 'opacity-0');
-  }
-
-  function closeAddressModal() {
-    modal.classList.remove('opacity-100', 'pointer-events-auto');
-    modalInner.classList.remove('scale-100', 'opacity-100');
-    modalInner.classList.add('scale-[0.85]', 'opacity-0');
-    clearAllErrors();
-  }
-
-  function resetForm() {
-    document.getElementById('address-id').value = '';
-    document.getElementById('address-fullname').value = '';
-    document.getElementById('address-phone').value = '';
-    document.getElementById('address-line1').value = '';
-    document.getElementById('address-line2').value = '';
-    document.getElementById('address-city').value = '';
-    document.getElementById('address-state').value = '';
-    document.getElementById('address-pincode').value = '';
-    document.getElementById('address-default').checked = false;
-    setLabel('HOME');
-    [nameInput, phoneInput, line1Input, line2Input, cityInput, stateInput, pincodeInput].forEach(inp => {
-      delete inp.dataset.dirty;
-    });
-    clearAllErrors();
-  }
-
-  // Populate form for editing
-  function editAddress(id) {
-    resetForm();
-    const addr = userAddresses.find(a => a.id === id);
-    if (!addr) return;
-
-    document.getElementById('address-id').value = addr.id;
-    document.getElementById('address-fullname').value = addr.full_name;
-    document.getElementById('address-phone').value = addr.phone_number;
-    document.getElementById('address-line1').value = addr.address_line_1;
-    document.getElementById('address-line2').value = addr.address_line_2 || '';
-    document.getElementById('address-city').value = addr.city;
-    document.getElementById('address-state').value = addr.state;
-    document.getElementById('address-pincode').value = addr.pincode;
-    document.getElementById('address-default').checked = addr.is_default;
-
-    if (addr.label === 'HOME' || addr.label === 'OFFICE') {
-      setLabel(addr.label);
-    } else {
-      setLabel('HOME');
-    }
-
-    openAddressModal('Edit Address');
-  }
-
-  // Toast notification alert helper
-  function showToast(msg) {
-    toastText.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => {
-      toast.classList.remove('show');
-    }, 3000);
-  }
-
-  function showGlobalError(msg) {
-    const alertBox = document.getElementById('alert-container');
-    alertBox.className = 'px-9 pt-6 block';
-    alertBox.innerHTML = `
-      <div class="mb-4 p-4 bg-white border-l-4 border-red-500 text-brand-dark text-[0.72rem] font-bold tracking-widest uppercase shadow-sm flex items-center gap-3 msg-alert">
-        <svg class="w-5 h-5 text-red-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-        </svg>
-        <span>${msg}</span>
-      </div>
-    `;
-    setTimeout(() => {
-      alertBox.classList.add('hidden');
-    }, 4000);
-  }
-
-  // Delete address action
-  function deleteAddress(id) {
-    openDeleteModal(id);
-  }
-
-  // Submit modal form (save)
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-
-    const id = document.getElementById('address-id').value;
-    const name = document.getElementById('address-fullname').value.trim();
-    const phone = document.getElementById('address-phone').value.trim();
-    const line1 = document.getElementById('address-line1').value.trim();
-    const line2 = document.getElementById('address-line2').value.trim();
-    const city = document.getElementById('address-city').value.trim();
-    const state = document.getElementById('address-state').value.trim();
-    const pincode = document.getElementById('address-pincode').value.trim();
-    const isDefault = document.getElementById('address-default').checked;
-
-    let label = document.getElementById('address-label').value || 'HOME';
-
-    clearAllErrors();
-
-    let clientValid = true;
-    if (!name) { showErr(nameWrap, nameErr, 'Full Name is required.'); clientValid = false; }
-    if (!phone) { showErr(phoneWrap, phoneErr, 'Phone Number is required.'); clientValid = false; }
-    if (!line1) { showErr(line1Wrap, line1Err, 'Address Line 1 is required.'); clientValid = false; }
-    if (!city) { showErr(cityWrap, cityErr, 'City is required.'); clientValid = false; }
-    if (!state) { showErr(stateWrap, stateErr, 'State is required.'); clientValid = false; }
-    if (!pincode) { showErr(pincodeWrap, pincodeErr, 'Pincode is required.'); clientValid = false; }
-
-    if (!clientValid) return;
-
-    const submitBtn = document.getElementById('submit-btn');
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span>SAVING...</span>';
-
-    const params = new URLSearchParams();
-    if (id) params.append('id', id);
-    params.append('full_name', name);
-    params.append('phone_number', phone);
-    params.append('address_line_1', line1);
-    if (line2) params.append('address_line_2', line2);
-    params.append('city', city);
-    params.append('state', state);
-    params.append('pincode', pincode);
-    params.append('label', label);
-    params.append('is_default', isDefault ? 'true' : 'false');
-    params.append('badge', isDefault ? 'DEFAULT' : '');
-
-    fetch('{% url "profiles:address_save" %}', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'X-CSRFToken': '{{ csrf_token }}'
-      },
-      body: params.toString()
-    })
-      .then(res => res.json())
-      .then(data => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>SAVE ADDRESS RECORD</span> <span class="font-sans">→</span>';
-
-        if (data.status === 'success') {
-          closeAddressModal();
-          showToast(data.message || 'Address saved successfully.');
-          reloadAddresses();
-        } else {
-          const msg = data.message || '';
-          if (msg.toLowerCase().includes('name') || msg.toLowerCase().includes('recipient')) {
-            showErr(nameWrap, nameErr, msg);
-          } else if (msg.toLowerCase().includes('phone') || msg.toLowerCase().includes('mobile')) {
-            showErr(phoneWrap, phoneErr, msg);
-          } else if (msg.toLowerCase().includes('pincode') || msg.toLowerCase().includes('postal')) {
-            showErr(pincodeWrap, pincodeErr, msg);
-          } else if (msg.toLowerCase().includes('city')) {
-            showErr(cityWrap, cityErr, msg);
-          } else if (msg.toLowerCase().includes('state')) {
-            showErr(stateWrap, stateErr, msg);
-          } else if (msg.toLowerCase().includes('address line 1')) {
-            showErr(line1Wrap, line1Err, msg);
-          } else {
-            showGlobalError(msg);
-          }
-        }
-      })
-      .catch(err => {
-        console.error(err);
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>SAVE ADDRESS RECORD</span> <span class="font-sans">→</span>';
-        showGlobalError('Connection error. Please try again.');
-      });
+  nameInput.addEventListener('blur', () => {
+    if (nameInput.value.endsWith(' ')) nameInput.value = nameInput.value.trim();
+    if (nameInput.dataset.dirty === 'true') validateName();
+  });
+  phoneInput.addEventListener('blur', () => {
+    phoneInput.value = phoneInput.value.trim();
+    if (phoneInput.dataset.dirty === 'true') validatePhone();
+  });
+  line1Input.addEventListener('blur', () => {
+    if (line1Input.value.endsWith(' ')) line1Input.value = line1Input.value.trim();
+    if (line1Input.dataset.dirty === 'true') validateLine1();
+  });
+  line2Input.addEventListener('blur', () => {
+    if (line2Input.value.endsWith(' ')) line2Input.value = line2Input.value.trim();
+    if (line2Input.dataset.dirty === 'true') validateLine2();
+  });
+  cityInput.addEventListener('blur', () => {
+    if (cityInput.value.endsWith(' ')) cityInput.value = cityInput.value.trim();
+    if (cityInput.dataset.dirty === 'true') validateCity();
+  });
+  stateInput.addEventListener('blur', () => {
+    if (stateInput.value.endsWith(' ')) stateInput.value = stateInput.value.trim();
+    if (stateInput.dataset.dirty === 'true') validateState();
+  });
+  pincodeInput.addEventListener('blur', () => {
+    pincodeInput.value = pincodeInput.value.trim();
+    if (pincodeInput.dataset.dirty === 'true') validatePincode();
   });
 
-  // Render initial items on load
-  document.addEventListener('DOMContentLoaded', () => {
-    renderGrid();
+  form.addEventListener('submit', function (e) {
+    let valid = true;
+    if (!validateName()) valid = false;
+    if (!validatePhone()) valid = false;
+    if (!validateLine1()) valid = false;
+    if (!validateLine2()) valid = false;
+    if (!validateCity()) valid = false;
+    if (!validateState()) valid = false;
+    if (!validatePincode()) valid = false;
+    if (!valid) {
+      e.preventDefault();
+    }
+  });
 
-    // Add New Address button — wired here to ensure DOM is ready
-    document.getElementById('add-address-btn').addEventListener('click', () => {
-      resetForm();
-      openAddressModal('Add New Address');
+  // Auto-hide alert messages & center active mobile account tab
+  document.addEventListener('DOMContentLoaded', () => {
+    const activeNavTab = document.querySelector('aside nav a.active');
+    if (activeNavTab) {
+      activeNavTab.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+    }
+  });
+
+  function autoHideAlerts() {
+    const alerts = document.querySelectorAll('.msg-alert');
+    alerts.forEach(alert => {
+      setTimeout(() => {
+        alert.style.transition = 'opacity 0.5s ease, transform 0.5s ease, max-height 0.5s ease, margin 0.5s ease, padding 0.5s ease';
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-10px)';
+        setTimeout(() => {
+          alert.style.maxHeight = '0';
+          alert.style.padding = '0';
+          alert.style.margin = '0';
+          alert.style.border = 'none';
+          setTimeout(() => alert.remove(), 500);
+        }, 300);
+      }, 3000);
     });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const addBtn = document.getElementById('add-address-btn');
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        resetForm();
+        openAddressModal('ADD NEW ADDRESS');
+      });
+    }
+    autoHideAlerts();
   });
 </script>
 {% endblock %}
