@@ -48,11 +48,13 @@ def landing_view(request):
 @user_member_required
 def home_view(request):
     show_modal = request.session.pop('show_google_login_modal', False)
+    show_signup_modal = request.session.pop('show_signup_modal', False)
     login_type = request.session.pop('google_login_type', 'welcome')
     new_products = get_new_products()
     hero_banners, promo_strips = get_active_banners()
     return render(request, "user/panel/home.html", {
         "show_google_login_modal": show_modal,
+        "show_signup_modal": show_signup_modal,
         "google_login_type": login_type,
         "new_products": new_products,
         "hero_banners": hero_banners,

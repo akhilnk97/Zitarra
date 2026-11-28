@@ -5,13 +5,13 @@
 
 {% block content %}
 
-<div class="bg-white min-h-screen pb-16 text-brand-dark font-sans">
+<div class="bg-white min-h-screen pb-8 sm:pb-16 text-brand-dark font-sans">
 
   <!-- TOP CONTAINER & BREADCRUMBS -->
-  <div class="max-w-6xl mx-auto px-6 pt-10 pb-6 text-left">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-3.5 sm:pt-10 pb-3.5 sm:pb-6 text-left">
 
     <!-- Breadcrumb links -->
-    <div class="flex items-center gap-2 text-[0.55rem] font-bold tracking-widest text-gray-400 uppercase mb-4">
+    <div class="flex flex-wrap items-center gap-1 sm:gap-2 text-[0.48rem] sm:text-[0.55rem] font-bold tracking-widest text-gray-400 uppercase mb-2 sm:mb-4">
       <a href="{% url 'home' %}" class="hover:text-[#E8500A] transition-colors no-underline">HOME</a>
       <span>/</span>
       <a href="{% url 'profiles:profile' %}" class="hover:text-[#E8500A] transition-colors no-underline">MY ACCOUNT</a>
@@ -24,13 +24,13 @@
 
 
     <!-- Header & Action Buttons -->
-    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-gray-200">
+    <div class="flex flex-wrap items-center lg:items-end justify-between gap-2.5 sm:gap-4 pb-3 sm:pb-6 border-b border-gray-200">
       <div>
         <h1
-          class="text-2xl md:text-3xl font-black uppercase tracking-tight text-brand-dark m-0 flex flex-wrap items-center gap-3">
+          class="text-lg sm:text-2xl md:text-3xl font-black uppercase tracking-tight text-brand-dark m-0 flex flex-wrap items-center gap-2 sm:gap-3">
           ORDER #{{ order.order_id }}
           {% if selected_item %}
-          <span class="text-[0.58rem] font-black uppercase tracking-widest text-white px-3 py-1 
+          <span class="text-[0.52rem] sm:text-[0.58rem] font-black uppercase tracking-widest text-white px-2.5 sm:px-3 py-0.5 sm:py-1 
             {% if selected_item.item_status == 'DELIVERED' %}bg-green-600
             {% elif selected_item.item_status == 'CANCELLED' %}bg-red-600
             {% elif selected_item.item_status == 'RETURNED' %}bg-purple-600
@@ -38,7 +38,7 @@
             {{ selected_item.get_item_status_display|upper }}
           </span>
           {% else %}
-          <span class="text-[0.58rem] font-black uppercase tracking-widest text-white px-3 py-1 
+          <span class="text-[0.52rem] sm:text-[0.58rem] font-black uppercase tracking-widest text-white px-2.5 sm:px-3 py-0.5 sm:py-1 
             {% if order.order_status == 'DELIVERED' %}bg-green-600
             {% elif order.order_status == 'CANCELLED' %}bg-red-600
             {% elif order.order_status == 'RETURNED' %}bg-purple-600
@@ -50,24 +50,24 @@
       </div>
 
       <!-- Action Buttons Row -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <!-- Print Tax Invoice Link -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <!-- Print / Download Tax Invoice Modal Trigger -->
         {% if order.can_generate_invoice %}
-        <a href="{% url 'order_invoice' order.order_id %}" target="_blank"
-          class="px-4 py-2.5 bg-white border border-brand-dark text-brand-dark text-[0.6rem] font-black uppercase tracking-[0.18em] hover:bg-brand-dark hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm no-underline">
-          <svg class="w-4 h-4 text-[#E8500A]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <button type="button" onclick="openInvoiceDownloadModal()"
+          class="px-2.5 sm:px-4 py-1.5 sm:py-2.5 bg-white border border-brand-dark text-brand-dark text-[0.52rem] sm:text-[0.6rem] font-black uppercase tracking-[0.16em] hover:bg-brand-dark hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E8500A]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
           <span>INVOICE</span>
-        </a>
+        </button>
         {% endif %}
       </div>
     </div>
 
     <!-- METRICS SUMMARY BAR (LEFT, CENTER, RIGHT ALIGNED) -->
     <div
-      class="grid grid-cols-1 md:grid-cols-3 items-center py-3.5 text-[0.58rem] font-bold tracking-widest uppercase border-b border-gray-200 gap-y-3">
+      class="grid grid-cols-1 md:grid-cols-3 items-center py-2.5 sm:py-3.5 text-[0.52rem] sm:text-[0.58rem] font-bold tracking-widest uppercase border-b border-gray-200 gap-y-1.5 sm:gap-y-3">
       <!-- Left Field: Order Date -->
       <div class="flex items-center gap-1.5 justify-start">
         <span class="text-gray-400">ORDER DATE:</span>
@@ -108,9 +108,9 @@
   {% with active_status=selected_item.item_status|default:order.order_status %}
   {% if active_status != 'CANCELLED' %}
   <!-- CONNECTED LOGISTICS PROGRESS TRACKER -->
-  <div class="max-w-6xl mx-auto px-6 mb-10 text-left">
-    <div class="bg-[#FAFAFA] border border-gray-200 p-6 md:p-8">
-      <p class="text-[0.52rem] font-bold tracking-[0.22em] uppercase text-gray-400 mb-8">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 mb-4 sm:mb-10 text-left">
+    <div class="bg-[#FAFAFA] border border-gray-200 p-3 sm:p-6 md:p-8">
+      <p class="text-[0.5rem] sm:text-[0.52rem] font-bold tracking-[0.22em] uppercase text-gray-400 mb-3 sm:mb-8">
         {% if active_status in 'RETURN_REQUESTED,RETURN_APPROVED,RETURNED,REFUNDED' %}
         RETURN &amp; DISPATCH TIMELINE
         {% else %}
@@ -119,10 +119,11 @@
       </p>
 
       <!-- Connected Progress Stepper Bar -->
-      <div class="relative">
+      <div class="relative overflow-x-auto pb-1">
 
         {% if active_status in 'RETURN_REQUESTED,RETURN_APPROVED,RETURN_PICKUP,RETURNED,REFUNDED' %}
         <!-- 7-STEP RETURN & REFUND TIMELINE GRAPH -->
+        <div class="relative min-w-[560px] sm:min-w-0">
         <div class="absolute top-[18px] left-[7%] right-[7%] h-[3px] bg-gray-200 z-0">
           <div class="h-full bg-[#E8500A] transition-all duration-500"
             style="width: {% if active_status in 'RETURNED,REFUNDED' %}100%{% elif active_status == 'RETURN_PICKUP' %}83%{% elif active_status == 'RETURN_APPROVED' %}66%{% elif active_status == 'RETURN_REQUESTED' %}50%{% else %}33%{% endif %};">
@@ -222,36 +223,38 @@
           </div>
 
         </div>
+        </div>
         {% else %}
         <!-- STANDARD 4-STEP DISPATCH TIMELINE GRAPH -->
-        <div class="absolute top-[18px] left-[12%] right-[12%] h-[3px] bg-gray-200 z-0">
+        <div class="relative min-w-[300px]">
+        <div class="absolute top-[14px] sm:top-[18px] left-[12%] right-[12%] h-[3px] bg-gray-200 z-0">
           <div class="h-full bg-[#E8500A] transition-all duration-500"
             style="width: {% if active_status == 'DELIVERED' %}100%{% elif active_status == 'SHIPPED' %}66%{% elif active_status == 'PROCESSING' %}33%{% else %}0%{% endif %};">
           </div>
         </div>
 
-        <div class="grid grid-cols-4 gap-2 relative z-10 text-center">
+        <div class="grid grid-cols-4 gap-1 sm:gap-2 relative z-10 text-center">
 
           <!-- Step 1: Placed -->
           <div class="flex flex-col items-center">
             <div
-              class="w-9 h-9 rounded-full bg-[#E8500A] text-white flex items-center justify-center text-xs font-black shadow-md border-4 border-white mb-2.5">
+              class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#E8500A] text-white flex items-center justify-center text-[10px] sm:text-xs font-black shadow-md border-2 sm:border-4 border-white mb-1.5 sm:mb-2.5">
               ✓
             </div>
-            <p class="text-[0.65rem] font-black uppercase tracking-wider text-brand-dark mb-0.5">ORDER PLACED</p>
-            <p class="text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 m-0">{{ order.created_at|date:"M d, h:i A" }}</p>
+            <p class="text-[0.48rem] sm:text-[0.65rem] font-black uppercase tracking-wider text-brand-dark mb-0.5">ORDER PLACED</p>
+            <p class="text-[0.42rem] sm:text-[0.55rem] font-bold uppercase tracking-wider sm:tracking-widest text-gray-500 m-0">{{ order.created_at|date:"M d, h:i A" }}</p>
           </div>
 
           <!-- Step 2: Processing -->
           <div class="flex flex-col items-center">
             <div
-              class="w-9 h-9 rounded-full {% if active_status in 'PROCESSING,SHIPPED,DELIVERED' %}bg-[#E8500A] text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-xs font-black shadow-md border-4 border-white mb-2.5">
+              class="w-7 h-7 sm:w-9 sm:h-9 rounded-full {% if active_status in 'PROCESSING,SHIPPED,DELIVERED' %}bg-[#E8500A] text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-[10px] sm:text-xs font-black shadow-md border-2 sm:border-4 border-white mb-1.5 sm:mb-2.5">
               {% if active_status in 'PROCESSING,SHIPPED,DELIVERED' %}✓{% else %}•{% endif %}
             </div>
             <p
-              class="text-[0.65rem] font-black uppercase tracking-wider {% if active_status in 'PROCESSING,SHIPPED,DELIVERED' %}text-brand-dark{% else %}text-gray-400{% endif %} mb-0.5">
+              class="text-[0.48rem] sm:text-[0.65rem] font-black uppercase tracking-wider {% if active_status in 'PROCESSING,SHIPPED,DELIVERED' %}text-brand-dark{% else %}text-gray-400{% endif %} mb-0.5">
               PROCESSING</p>
-            <p class="text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 m-0">
+            <p class="text-[0.42rem] sm:text-[0.55rem] font-bold uppercase tracking-wider sm:tracking-widest text-gray-500 m-0">
               {% if active_status in 'PROCESSING,SHIPPED,DELIVERED' %}{{ order.created_at|date:"M d" }} &bull; PACKED{% else %}PENDING{% endif %}
             </p>
           </div>
@@ -259,13 +262,13 @@
           <!-- Step 3: Shipped -->
           <div class="flex flex-col items-center">
             <div
-              class="w-9 h-9 rounded-full {% if active_status in 'SHIPPED,DELIVERED' %}bg-[#E8500A] text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-xs font-black shadow-md border-4 border-white mb-2.5">
+              class="w-7 h-7 sm:w-9 sm:h-9 rounded-full {% if active_status in 'SHIPPED,DELIVERED' %}bg-[#E8500A] text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-[10px] sm:text-xs font-black shadow-md border-2 sm:border-4 border-white mb-1.5 sm:mb-2.5">
               {% if active_status in 'SHIPPED,DELIVERED' %}✓{% else %}•{% endif %}
             </div>
             <p
-              class="text-[0.65rem] font-black uppercase tracking-wider {% if active_status in 'SHIPPED,DELIVERED' %}text-brand-dark{% else %}text-gray-400{% endif %} mb-0.5">
+              class="text-[0.48rem] sm:text-[0.65rem] font-black uppercase tracking-wider {% if active_status in 'SHIPPED,DELIVERED' %}text-brand-dark{% else %}text-gray-400{% endif %} mb-0.5">
               DISPATCHED</p>
-            <p class="text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 m-0">
+            <p class="text-[0.42rem] sm:text-[0.55rem] font-bold uppercase tracking-wider sm:tracking-widest text-gray-500 m-0">
               {% if active_status in 'SHIPPED,DELIVERED' %}{{ order.created_at|date:"M d" }} &bull; IN TRANSIT{% else %}UPCOMING{% endif %}
             </p>
           </div>
@@ -273,17 +276,18 @@
           <!-- Step 4: Delivered -->
           <div class="flex flex-col items-center">
             <div
-              class="w-9 h-9 rounded-full {% if active_status == 'DELIVERED' %}bg-green-600 text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-xs font-black shadow-md border-4 border-white mb-2.5">
+              class="w-7 h-7 sm:w-9 sm:h-9 rounded-full {% if active_status == 'DELIVERED' %}bg-green-600 text-white{% else %}bg-gray-200 text-gray-400{% endif %} flex items-center justify-center text-[10px] sm:text-xs font-black shadow-md border-2 sm:border-4 border-white mb-1.5 sm:mb-2.5">
               {% if active_status == 'DELIVERED' %}✓{% else %}•{% endif %}
             </div>
             <p
-              class="text-[0.65rem] font-black uppercase tracking-wider {% if active_status == 'DELIVERED' %}text-green-600{% else %}text-gray-400{% endif %} mb-0.5">
+              class="text-[0.48rem] sm:text-[0.65rem] font-black uppercase tracking-wider {% if active_status == 'DELIVERED' %}text-green-600{% else %}text-gray-400{% endif %} mb-0.5">
               DELIVERED</p>
-            <p class="text-[0.55rem] font-bold uppercase tracking-widest text-gray-500 m-0">
+            <p class="text-[0.42rem] sm:text-[0.55rem] font-bold uppercase tracking-wider sm:tracking-widest text-gray-500 m-0">
               {% if active_status == 'DELIVERED' %}{{ order.expected_delivery_date|default:order.updated_at|date:"M d, Y" }}{% else %}EST. {{ order.default_delivery_date|date:"M d, Y" }}{% endif %}
             </p>
           </div>
 
+        </div>
         </div>
         {% endif %}
 
@@ -294,14 +298,14 @@
   {% endwith %}
 
   <!-- MIDDLE SECTION: 2-COLUMN SPLIT GRID -->
-  <div class="max-w-6xl mx-auto px-6 mb-12">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 mb-5 sm:mb-12">
     <div
       class="border border-gray-200 grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 text-left">
 
       <!-- LEFT COLUMN: PURCHASED ITEMS SHOWCASE (LG: 7 COLS) -->
-      <div class="lg:col-span-7 p-6 md:p-8 flex flex-col justify-between">
+      <div class="lg:col-span-7 p-3.5 sm:p-6 md:p-8 flex flex-col justify-between">
         <div>
-          <p class="text-[0.52rem] font-bold tracking-[0.22em] uppercase text-gray-400 mb-6">
+          <p class="text-[0.5rem] sm:text-[0.52rem] font-bold tracking-[0.22em] uppercase text-gray-400 mb-3 sm:mb-6">
             {% if selected_item %}
             PURCHASED ITEM (01)
             {% else %}
@@ -311,12 +315,13 @@
 
           <div class="divide-y divide-gray-200">
             {% for item in order_items %}
-            <div class="py-6 first:pt-0 last:pb-0 flex flex-col sm:flex-row items-start sm:items-center gap-6">
+            <div class="py-3 sm:py-6 first:pt-0 last:pb-0 flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-6">
+              <div class="flex items-start sm:items-center gap-3 sm:gap-6 flex-1 min-w-0 w-full">
 
               <!-- Square Image Container -->
               {% if item.product %}
               <a href="{% url 'product_detail' item.product.id %}"
-                class="w-28 h-28 bg-[#0B0B0B] border border-gray-300 p-2 shrink-0 flex items-center justify-center relative overflow-hidden group/img block">
+                class="w-16 h-16 sm:w-28 sm:h-28 bg-[#0B0B0B] border border-gray-300 p-1 sm:p-2 shrink-0 flex items-center justify-center relative overflow-hidden group/img block">
                 {% if item.variant and item.variant.images.first %}
                 <img src="{{ item.variant.images.first.image.url }}" alt="{{ item.product_name }}"
                   class="max-h-full max-w-full object-contain group-hover/img:scale-105 transition-transform">
@@ -331,7 +336,7 @@
               </a>
               {% else %}
               <div
-                class="w-28 h-28 bg-[#0B0B0B] border border-gray-300 p-2 shrink-0 flex items-center justify-center relative overflow-hidden">
+                class="w-16 h-16 sm:w-28 sm:h-28 bg-[#0B0B0B] border border-gray-300 p-1 sm:p-2 shrink-0 flex items-center justify-center relative overflow-hidden">
                 <div
                   class="w-full h-full bg-gray-900 flex items-center justify-center text-gray-500 font-bold uppercase text-[0.5rem]">
                   NO IMAGE</div>
@@ -340,36 +345,36 @@
 
               <!-- Product Details -->
               <div class="flex-1 min-w-0">
-                <p class="text-[0.52rem] font-bold uppercase tracking-widest text-[#E8500A] mb-1">
+                <p class="text-[0.48rem] sm:text-[0.52rem] font-bold uppercase tracking-widest text-[#E8500A] mb-0.5 sm:mb-1">
                   {{ item.product.brand|default:"ZITARRA ARCHIVE" }}
                 </p>
                 {% if item.product %}
-                <h3 class="text-base font-black uppercase tracking-[0.06em] text-brand-dark mb-2 leading-tight">
+                <h3 class="text-xs sm:text-base font-black uppercase tracking-[0.04em] sm:tracking-[0.06em] text-brand-dark mb-1 sm:mb-2 leading-tight">
                   <a href="{% url 'product_detail' item.product.id %}"
                     class="text-brand-dark hover:text-[#E8500A] transition-colors no-underline">
                     {{ item.product_name }}
                   </a>
                 </h3>
                 {% else %}
-                <h3 class="text-base font-black uppercase tracking-[0.06em] text-brand-dark mb-2 leading-tight">
+                <h3 class="text-xs sm:text-base font-black uppercase tracking-[0.04em] sm:tracking-[0.06em] text-brand-dark mb-1 sm:mb-2 leading-tight">
                   {{ item.product_name }}
                 </h3>
                 {% endif %}
 
                 {% if item.variant_name %}
-                <p class="text-[0.58rem] font-bold uppercase tracking-wider text-gray-600 mb-2">
+                <p class="text-[0.52rem] sm:text-[0.58rem] font-bold uppercase tracking-wider text-gray-600 mb-1 sm:mb-2">
                   FINISH: <span class="text-brand-dark font-black">{{ item.variant_name }}</span>
                 </p>
                 {% endif %}
 
-                <div class="text-xs text-gray-500 mb-3">
+                <div class="text-[0.68rem] sm:text-xs text-gray-500 mb-1.5 sm:mb-3">
                   <span>QTY: <strong class="text-brand-dark font-black">0{{ item.quantity }}</strong></span>
-                  <span class="mx-2 text-gray-300">&bull;</span>
+                  <span class="mx-1.5 sm:mx-2 text-gray-300">&bull;</span>
                   <span>₹{{ item.price|floatformat:2 }}</span>
                 </div>
 
                 <!-- Item Action Row: Cancel Item / Return Product / Item Status -->
-                <div class="flex flex-wrap items-center gap-3 mt-2">
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-1 sm:mt-2">
                   {% if item.item_status == 'CANCELLED' %}
                   <span
                     class="inline-flex items-center text-[0.58rem] font-black uppercase tracking-widest text-red-600">
@@ -424,10 +429,11 @@
                 </div>
                 {% endif %}
               </div>
+              </div>
 
               <!-- Subtotal & Review Action -->
-              <div class="text-right shrink-0 sm:self-center flex flex-col items-end gap-2.5">
-                <div class="text-base font-black text-brand-dark">
+              <div class="w-full sm:w-auto flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 pt-2 sm:pt-0 border-t border-gray-100 sm:border-t-0 shrink-0 sm:self-center">
+                <div class="text-sm sm:text-base font-black text-brand-dark">
                   ₹{{ item.item_subtotal|floatformat:2 }}
                 </div>
                 {% if item.item_status == 'DELIVERED' and item.product %}
@@ -452,23 +458,23 @@
       </div>
 
       <!-- RIGHT COLUMN: DESTINATION & INVOICE SUMMARY (LG: 5 COLS) -->
-      <div class="lg:col-span-5 p-6 md:p-8 flex flex-col justify-between space-y-8 bg-gray-50/50">
+      <div class="lg:col-span-5 p-3.5 sm:p-6 md:p-8 flex flex-col justify-between space-y-4 sm:space-y-8 bg-gray-50/50">
 
         <!-- SHIPPING DESTINATION -->
         <div>
-          <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
-            <p class="text-[0.52rem] font-bold tracking-[0.22em] uppercase text-gray-400 m-0">
+          <div class="flex items-center justify-between border-b border-gray-200 pb-2 sm:pb-3 mb-2.5 sm:mb-4">
+            <p class="text-[0.5rem] sm:text-[0.52rem] font-bold tracking-[0.22em] uppercase text-gray-400 m-0">
               SHIPPING DESTINATION
             </p>
             {% if order.shipping_label %}
-            <span class="text-[0.52rem] font-bold uppercase tracking-widest bg-brand-dark text-white px-2.5 py-0.5">
+            <span class="text-[0.48rem] sm:text-[0.52rem] font-bold uppercase tracking-widest bg-brand-dark text-white px-2 sm:px-2.5 py-0.5">
               {{ order.shipping_label }}
             </span>
             {% endif %}
           </div>
 
-          <div class="space-y-1 text-xs text-gray-700 leading-relaxed font-sans">
-            <p class="font-black uppercase text-brand-dark text-sm m-0 mb-1">{{ order.shipping_full_name }}</p>
+          <div class="space-y-0.5 sm:space-y-1 text-[0.7rem] sm:text-xs text-gray-700 leading-relaxed font-sans">
+            <p class="font-black uppercase text-brand-dark text-xs sm:text-sm m-0 mb-0.5 sm:mb-1">{{ order.shipping_full_name }}</p>
             <p class="uppercase m-0">{{ order.shipping_address_line_1 }}</p>
             {% if order.shipping_address_line_2 %}
             <p class="uppercase m-0">{{ order.shipping_address_line_2 }}</p>
@@ -476,7 +482,7 @@
             <p class="uppercase font-bold text-brand-dark m-0">{{ order.shipping_city }}, {{ order.shipping_state }} —
               {{ order.shipping_pincode }}</p>
             <div
-              class="pt-3 border-t border-gray-200 mt-3 text-[0.58rem] font-bold uppercase tracking-wider text-gray-500">
+              class="pt-2 sm:pt-3 border-t border-gray-200 mt-2 sm:mt-3 text-[0.54rem] sm:text-[0.58rem] font-bold uppercase tracking-wider text-gray-500">
               <span class="text-gray-400">CONTACT MOBILE:</span> {{ order.shipping_phone }}
             </div>
           </div>
@@ -485,11 +491,11 @@
         <!-- INVOICE SUMMARY -->
         <div>
           <p
-            class="text-[0.52rem] font-bold tracking-[0.22em] uppercase text-gray-400 mb-4 border-b border-gray-200 pb-3">
+            class="text-[0.5rem] sm:text-[0.52rem] font-bold tracking-[0.22em] uppercase text-gray-400 mb-2.5 sm:mb-4 border-b border-gray-200 pb-2 sm:pb-3">
             INVOICE BREAKDOWN
           </p>
 
-          <div class="space-y-2.5 text-xs text-gray-600">
+          <div class="space-y-1.5 sm:space-y-2.5 text-[0.7rem] sm:text-xs text-gray-600">
             <div class="flex justify-between">
               <span class="uppercase text-gray-400">SUBTOTAL</span>
               <span class="font-black text-brand-dark">₹{{ display_subtotal|floatformat:2 }}</span>
@@ -515,9 +521,9 @@
             {% endif %}
 
             <div
-              class="border-t border-brand-dark pt-4 mt-4 flex items-baseline justify-between text-base font-black uppercase text-brand-dark">
+              class="border-t border-brand-dark pt-3 sm:pt-4 mt-3 sm:mt-4 flex items-baseline justify-between text-xs sm:text-base font-black uppercase text-brand-dark">
               <span>TOTAL PAID</span>
-              <span class="text-2xl font-black text-[#E8500A]">₹{{ display_total|floatformat:2 }}</span>
+              <span class="text-lg sm:text-2xl font-black text-[#E8500A]">₹{{ display_total|floatformat:2 }}</span>
             </div>
           </div>
         </div>
@@ -528,14 +534,69 @@
   </div>
 
   <!-- BOTTOM ACTION FOOTER -->
-  <div class="max-w-4xl mx-auto px-6 flex justify-center">
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 flex justify-center">
     <a href="{% url 'shop' %}"
-      class="w-full sm:w-80 bg-[#E8500A] text-white text-[0.65rem] font-black tracking-[0.2em] uppercase py-4 hover:bg-[#c94008] transition-colors text-center no-underline shadow-sm">
+      class="w-full sm:w-80 bg-[#E8500A] text-white text-[0.6rem] sm:text-[0.65rem] font-black tracking-[0.2em] uppercase py-3 sm:py-4 hover:bg-[#c94008] transition-colors text-center no-underline shadow-sm">
       CONTINUE SHOPPING
     </a>
   </div>
 
 </div>
+
+{% if order.can_generate_invoice %}
+<!-- DOWNLOAD TAX INVOICE MODAL -->
+<div id="invoice-download-modal" onclick="if (event.target === this) closeInvoiceDownloadModal()"
+  class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center hidden p-4">
+  <div
+    class="bg-white max-w-md w-full p-5 sm:p-7 shadow-2xl relative text-left border border-gray-200 my-auto rounded-xs max-h-[90vh] overflow-y-auto">
+    <button type="button" onclick="closeInvoiceDownloadModal()"
+      class="absolute top-3.5 right-4 text-gray-400 hover:text-black text-xl font-bold bg-transparent border-none cursor-pointer">&times;</button>
+
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-10 h-10 rounded-full bg-[#FFF3ED] border border-[#FADCD0] flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-[#E8500A]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-sm font-black uppercase tracking-wider text-brand-dark m-0">TAX INVOICE</h3>
+        <p class="text-[0.58rem] font-bold uppercase tracking-widest text-[#E8500A] m-0 mt-0.5">ORDER #{{ order.order_id }}</p>
+      </div>
+    </div>
+
+    <div class="bg-[#FAF8F5] border border-gray-200 p-3.5 mb-5 text-[0.65rem] font-mono space-y-1.5">
+      <div class="flex justify-between gap-2">
+        <span class="text-gray-400 uppercase">DOCUMENT</span>
+        <span class="font-bold text-brand-dark truncate">Invoice_{{ order.order_id }}.pdf</span>
+      </div>
+      <div class="flex justify-between gap-2">
+        <span class="text-gray-400 uppercase">ORDER DATE</span>
+        <span class="font-bold text-brand-dark">{{ order.created_at|date:"M d, Y"|upper }}</span>
+      </div>
+      <div class="flex justify-between gap-2">
+        <span class="text-gray-400 uppercase">TOTAL AMOUNT</span>
+        <span class="font-black text-[#E8500A]">₹{{ display_total|floatformat:2 }}</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5">
+      <button type="button" onclick="closeInvoiceDownloadModal()"
+        class="w-full py-2.5 border border-gray-300 bg-white text-gray-600 hover:text-brand-dark text-[0.6rem] font-bold uppercase tracking-widest cursor-pointer">
+        CANCEL
+      </button>
+      <a href="{% url 'order_invoice' order.order_id %}?format=pdf"
+        download="Invoice_{{ order.order_id }}.pdf"
+        onclick="setTimeout(closeInvoiceDownloadModal, 400)"
+        class="w-full py-2.5 bg-[#E8500A] hover:bg-[#c94008] text-white text-[0.6rem] font-black uppercase tracking-widest text-center no-underline flex items-center justify-center gap-1.5 shadow-xs">
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>DOWNLOAD PDF</span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endif %}
 
 <!-- CANCEL ENTIRE ORDER MODAL -->
 <div id="cancel-order-modal"
@@ -584,7 +645,7 @@
           class="w-full bg-gray-50 border border-gray-300 p-2.5 text-xs font-sans text-brand-dark placeholder-gray-400 outline-none focus:border-[#E8500A] transition-colors resize-none"></textarea>
       </div>
 
-      <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-4 border-t border-gray-100">
         <button type="button" onclick="closeCancelOrderModal()"
           class="px-5 py-2.5 bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-none">
           KEEP ORDER
@@ -667,7 +728,7 @@
           class="w-full bg-gray-50 border border-gray-300 p-2.5 text-xs font-sans text-brand-dark placeholder-gray-400 outline-none focus:border-[#E8500A] transition-colors resize-none"></textarea>
       </div>
 
-      <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-4 border-t border-gray-100">
         <button type="button" onclick="closeReturnOrderModal()"
           class="px-5 py-2.5 bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-none">
           KEEP ORDER
@@ -761,7 +822,7 @@
           class="w-full bg-gray-50 border border-gray-300 p-2.5 text-xs font-sans text-brand-dark placeholder-gray-400 outline-none focus:border-[#E8500A] transition-colors resize-none"></textarea>
       </div>
 
-      <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-4 border-t border-gray-100">
         <button type="button" onclick="closeCancelProductModal()"
           class="px-5 py-2.5 bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-none">
           KEEP PRODUCT
@@ -781,18 +842,18 @@
   <div
     class="bg-white max-w-lg w-full rounded-xl shadow-2xl border border-gray-200 overflow-hidden transform transition-all my-auto">
     <!-- Modal Header -->
-    <div class="bg-brand-dark text-white px-6 py-4 flex justify-between items-center">
+    <div class="bg-brand-dark text-white px-4 sm:px-6 py-4 flex justify-between items-center">
       <div>
         <h3 class="text-sm font-black uppercase tracking-[0.14em] text-white m-0">Write a Product Review</h3>
         <p id="order-review-product-name"
-          class="text-[0.65rem] text-gray-300 uppercase tracking-wider truncate max-w-xs m-0 mt-0.5"></p>
+          class="text-[0.65rem] text-gray-300 uppercase tracking-wider truncate max-w-[200px] sm:max-w-xs m-0 mt-0.5"></p>
       </div>
       <button type="button" onclick="closeOrderReviewModal()"
         class="text-gray-400 hover:text-white transition-colors text-2xl font-bold leading-none cursor-pointer border-none bg-transparent">&times;</button>
     </div>
 
     <!-- Review Form -->
-    <form id="order-review-form" action="" method="POST" enctype="multipart/form-data" class="p-6 space-y-4 m-0">
+    <form id="order-review-form" action="" method="POST" enctype="multipart/form-data" class="p-4 sm:p-6 space-y-4 m-0">
       {% csrf_token %}
 
       <!-- Interactive Star Rating Input -->
@@ -897,7 +958,7 @@
       </div>
 
       <!-- Submit Controls -->
-      <div class="pt-4 flex items-center justify-end gap-3 border-t border-gray-200">
+      <div class="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 border-t border-gray-200">
         <button type="button" onclick="closeOrderReviewModal()"
           class="px-5 py-2.5 border border-gray-300 text-gray-700 text-xs font-bold uppercase tracking-wider hover:bg-gray-100 transition-colors rounded cursor-pointer bg-white">Cancel</button>
         <button type="submit"
@@ -1177,6 +1238,21 @@
     }
   }
 
+  function openInvoiceDownloadModal() {
+    const modal = document.getElementById('invoice-download-modal');
+    if (modal) {
+      document.body.appendChild(modal);
+      modal.classList.remove('hidden');
+    }
+  }
+
+  function closeInvoiceDownloadModal() {
+    const modal = document.getElementById('invoice-download-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
 
     const returnSuccessModal = document.getElementById('return-success-modal');
@@ -1186,7 +1262,5 @@
     }
   });
 </script>
-
-{% include 'user/partials/footer.html' %}
 
 {% endblock %}

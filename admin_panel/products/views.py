@@ -1,10 +1,8 @@
 import base64
-import math
 import json
 from django.shortcuts import render, redirect, get_object_or_404
-from django.core.files.base import ContentFile
 from django.contrib import messages
-from django.db import transaction, models
+from django.db import transaction
 from django.db.models import Q
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from common.decorators import admin_required

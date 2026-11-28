@@ -1,12 +1,9 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from common.decorators import user_member_required
-from django.http import JsonResponse
 import re
 from user_panel.authentication.models import User, OTPVerification
 from common.services import (
-    create_otp,
-    send_mail_safe,
     send_password_change_otp,
     send_profile_edit_otp,
     validate_password_strength,

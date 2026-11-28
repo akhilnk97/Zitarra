@@ -40,7 +40,6 @@ Designed with **Django**, **PostgreSQL**, and vanilla JavaScript with tailored T
    - [Return Inspection & Automated Wallet Refunds](#return-inspection--automated-wallet-refunds)
    - [Dynamic Frontend & Sliding Toast Feedback](#dynamic-frontend--sliding-toast-feedback)
 9. [Troubleshooting & Common Pitfalls](#troubleshooting--common-pitfalls)
-10. [License & Contributing](#license--contributing)
 
 ---
 
@@ -71,8 +70,9 @@ Designed with **Django**, **PostgreSQL**, and vanilla JavaScript with tailored T
 ### Storefront & Customer Features
 
 1. **Authentication & Security**:
-   - Secure email & password registration with email verification OTP (time-limited expiration).
-   - Google Social OAuth 2.0 single sign-on via `django-allauth`.
+   - Secure email & password registration with email verification OTP (time-limited expiration) and post-verification **"Welcome to Zitarra"** onboarding modal.
+   - Strict client- and server-side mobile number validation (10-digit numbers starting with `6`–`9`, rejecting repeated identical digits such as `8888888888`).
+   - Google Social OAuth 2.0 single sign-on via `django-allauth` with welcome modal support.
    - Forgot/reset password with OTP verification.
    - Account status protection (blocked/inactive users immediately barred from authenticated workflows).
 2. **Catalog & Interactive PDP (Product Detail Page)**:
@@ -85,7 +85,7 @@ Designed with **Django**, **PostgreSQL**, and vanilla JavaScript with tailored T
    - Asynchronous Wishlist add/remove without full-page reloads, featuring instant icon toggles and badge counter synchronization.
    - One-click migration of wishlist items directly into the cart.
 4. **Checkout & Multi-Channel Payments**:
-   - Multi-address book (Add, edit, delete, set default delivery address with field validations).
+   - Multi-address book (up to 3 saved delivery addresses per user: add, edit, delete, set default with field validations).
    - **Cash on Delivery (COD)** with configurable order amount thresholds (e.g., restricted for high-value orders).
    - **Razorpay Payment Gateway**: Seamless popup modal supporting UPI, Credit/Debit Cards, Net Banking, and Wallets with cryptographic HMAC signature verification.
    - **Zitarra Digital Wallet**: Instant one-click debit checkout from user's internal stored balance.
@@ -141,6 +141,7 @@ Designed with **Django**, **PostgreSQL**, and vanilla JavaScript with tailored T
 | **Environment Management** | `python-dotenv` | Twelve-Factor application environment variable isolation |
 | **Frontend & Styling** | HTML5, Vanilla CSS3, Tailwind CSS | Responsive, mobile-first storefront & admin interface |
 | **UI Components** | SweetAlert2, Dynamic Toast, Canvas Confetti | User alerts, micro-animations, celebration effects |
+| **WSGI Server** | Gunicorn | Production-ready Python WSGI HTTP server |
 
 ---
 
@@ -242,6 +243,10 @@ Open `.env` in your editor and configure the variables according to your local s
 DEBUG=True
 SECRET_KEY=django-insecure-your-super-secret-random-key-here-for-local-development
 
+# Optional: add your tunnel hostname and full origin when using a dev tunnel.
+# ALLOWED_HOSTS=localhost,127.0.0.1,your-tunnel-host
+# CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000,https://your-tunnel-host
+
 # PostgreSQL Database Configuration
 DB_NAME=zitarra_db
 DB_USER=postgres
@@ -268,6 +273,8 @@ GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
 |---|---|---|---|
 | `DEBUG` | **Yes** | Enables Django debug mode for development | `True` |
 | `SECRET_KEY` | **Yes** | Cryptographic signing key for sessions/tokens | Long randomized string |
+| `ALLOWED_HOSTS` | Optional | Comma-separated hostnames accepted by Django (include your tunnel hostname) | `localhost,127.0.0.1,your-tunnel-host` |
+| `CSRF_TRUSTED_ORIGINS` | Optional | Comma-separated full origins trusted for CSRF checks (include the tunnel's scheme and hostname) | `https://your-tunnel-host` |
 | `DB_NAME` | **Yes** | PostgreSQL database name | `zitarra_db` |
 | `DB_USER` | **Yes** | PostgreSQL username | `postgres` |
 | `DB_PASSWORD` | **Yes** | PostgreSQL password for user | e.g. `postgres` or `admin` |
@@ -277,6 +284,10 @@ GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
 | `RAZORPAY_KEY_SECRET` | Optional | Key Secret from Razorpay Dashboard | `xxxxxxxxxxxxxx` |
 | `EMAIL_HOST_USER` | Optional | Gmail address used to dispatch OTP verification emails | `store@gmail.com` |
 | `EMAIL_HOST_PASSWORD` | Optional | 16-character Google App Password (not your Gmail login password) | `xxxx xxxx xxxx xxxx` |
+| `EMAIL_HOST` | Optional | SMTP server hostname (production settings) | `smtp.gmail.com` |
+| `EMAIL_PORT` | Optional | SMTP server port (production settings) | `587` |
+| `EMAIL_USE_TLS` | Optional | Enable TLS for SMTP connections | `True` |
+| `DEFAULT_FROM_EMAIL` | Optional | Default sender address for outgoing emails | `EMAIL_HOST_USER` |
 | `GOOGLE_CLIENT_ID` | Optional | Google Cloud Console OAuth 2.0 Client ID | `xxxx.apps.googleusercontent.com` |
 | `GOOGLE_CLIENT_SECRET` | Optional | Google Cloud Console OAuth 2.0 Client Secret | `GOCSPX-xxxxxx` |
 
@@ -357,6 +368,12 @@ http://127.0.0.1:8000/
 
 You are now running the Zitarra platform!
 
+**Production Server (Gunicorn):**
+`config/wsgi.py` defaults `DJANGO_SETTINGS_MODULE` to `config.settings.production`. In production, run:
+```bash
+gunicorn config.wsgi:application --bind 0.0.0.0:8000
+```
+
 ---
 
 ## Application Routing & Default Endpoints
@@ -367,8 +384,8 @@ You are now running the Zitarra platform!
 | **Catalog / Shop** | `http://127.0.0.1:8000/shop/` | Search, filters, sort, product grid | Public |
 | **Product Detail** | `http://127.0.0.1:8000/shop/product/<slug>/` | Color variant selector, gallery, reviews, stock | Public |
 | **User Sign-in** | `http://127.0.0.1:8000/login/` | Email & password customer sign in | Public / Anonymous |
-| **User Registration**| `http://127.0.0.1:8000/register/` | Account registration with OTP email trigger | Public / Anonymous |
-| **User OTP Verify** | `http://127.0.0.1:8000/verify-otp/` | OTP input modal with countdown timer | Registered User |
+| **User Registration**| `http://127.0.0.1:8000/signup/` | Account registration with OTP email trigger | Public / Anonymous |
+| **User OTP Verify** | `http://127.0.0.1:8000/otp-verify/` | OTP input with countdown timer & welcome modal | Registered User |
 | **Shopping Cart** | `http://127.0.0.1:8000/cart/` | Variant-level quantity, pricing, checkout trigger | Authenticated User |
 | **Wishlist** | `http://127.0.0.1:8000/wishlist/` | Saved favorites, one-click add to cart | Authenticated User |
 | **Checkout** | `http://127.0.0.1:8000/checkout/` | Address selector, coupons, payment options | Authenticated User |
@@ -487,7 +504,7 @@ Zitarra/
 #### 1. Configuration Package (`config/`)
 - **`config/settings/base.py`**: Declares all installed apps (split into `admin_panel` and `user_panel`), middleware stack, custom template context processors (`cart_item_count`, `wishlist_item_count`), session parameters (1-week retention), authentication backends, file upload limits (25MB to prevent memory truncation on high-res variant images), and Razorpay keys.
 - **`config/settings/local.py`**: Extends `base.py` for local development. Sets `DEBUG = True`, binds the PostgreSQL database engine via environment variables, enables SMTP email credentials, and configures `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
-- **`config/settings/production.py`**: Production overrides including security headers, SSL redirection, and optimized static asset handling.
+- **`config/settings/production.py`**: Production overrides including reverse-proxy HTTPS headers (`SECURE_PROXY_SSL_HEADER`, `USE_X_FORWARDED_HOST`), SSL redirection, `CSRF_TRUSTED_ORIGINS` derivation, and SMTP email configuration.
 - **`config/urls.py`**: Central URL routing combining storefront namespaces, admin panel routes, Django allauth endpoints, media file serving in debug mode, and a catch-all route mapping to `custom_404_view`.
 
 #### 2. User Panel Apps (`user_panel/`)
@@ -607,11 +624,4 @@ When an order is placed:
 
 ---
 
-## License & Contributing
-
-- **License**: Developed for proprietary demonstration and production use.
-- **Contributions**: Pull requests are welcome! For major changes, please open an issue first to discuss intended enhancements.
-
----
-
-*Engineered with precision for musicians by the Zitarra Development Team.*
+*Crafted for tone, built for stage — Zitarra.*

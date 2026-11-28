@@ -3,16 +3,16 @@
 {% block title %}Login — Zitarra{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-brand-dark flex flex-col">
+<div class="min-h-[calc(100vh-60px)] bg-brand-dark flex flex-col">
 
   
 
-  <main class="flex flex-1 min-h-[calc(100vh-66px)]">
+  <main class="flex flex-col md:flex-row flex-1">
 
     <!-- Left — Form -->
-    <div class="w-1/2 bg-brand-cream flex items-center justify-center px-12 py-16 xl:px-20">
+    <div class="w-full md:w-1/2 bg-brand-cream flex items-center justify-center px-6 sm:px-10 lg:px-12 py-12 sm:py-16 xl:px-20">
       <div class="w-full max-w-md">
-        <h1 class="text-4xl font-black uppercase tracking-widest text-brand-dark mb-1">Login</h1>
+        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-widest text-brand-dark mb-1">Login</h1>
         <div class="w-10 h-[3px] bg-brand-orange mb-6"></div>
 
         <form id="login-form" method="POST" novalidate>
@@ -32,8 +32,8 @@
           </div>
 
           <!-- Password -->
-          <div class="mb-10">
-            <div class="flex justify-between items-center mb-3">
+          <div class="mb-8 sm:mb-10">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
               <label class="block text-[10px] font-bold tracking-widest uppercase text-gray-500">Password</label>
               <a href="/forgot-password/" class="text-[10px] tracking-widest uppercase text-gray-400 hover:text-brand-orange transition-colors duration-200">Forgot Password?</a>
             </div>
@@ -65,7 +65,7 @@
 
         <div class="text-center">
           <p class="text-xs text-gray-500 mb-4">New to Zitarra?</p>
-          <a href="/signup/" class="inline-block border border-brand-dark text-brand-dark text-[10px] font-bold tracking-[0.25em] uppercase px-10 py-3 relative overflow-hidden transition-all duration-300 hover:text-white hover:border-brand-dark hover:-translate-y-[1px] group/create before:content-[''] before:absolute before:inset-0 before:bg-brand-dark before:scale-x-0 before:origin-left before:transition-transform before:duration-350 hover:before:scale-x-100 before:z-0">
+          <a href="/signup/" class="inline-block border border-brand-dark text-brand-dark text-[10px] font-bold tracking-[0.25em] uppercase px-8 sm:px-10 py-3 relative overflow-hidden transition-all duration-300 hover:text-white hover:border-brand-dark hover:-translate-y-[1px] group/create before:content-[''] before:absolute before:inset-0 before:bg-brand-dark before:scale-x-0 before:origin-left before:transition-transform before:duration-350 hover:before:scale-x-100 before:z-0">
             <span class="relative z-10">Create an Account</span>
           </a>
         </div>
@@ -73,7 +73,7 @@
     </div>
 
     <!-- Right — Hero -->
-    <div class="w-1/2 relative overflow-hidden">
+    <div class="hidden md:block md:w-1/2 relative overflow-hidden">
       <div class="absolute inset-0 bg-gradient-to-br from-black/30 via-transparent to-black/50 z-10"></div>
       <img src="https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=1400&q=85" alt="Grand Piano" class="w-full h-full object-cover object-center" />
     </div>

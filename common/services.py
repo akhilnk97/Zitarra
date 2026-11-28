@@ -43,7 +43,7 @@ def validate_full_name(name):
 
 def validate_phone_number(phone):
     """
-    Validates a 10-digit mobile number starting with 6-9.
+    Validates a 10-digit mobile number starting with 6-9 and not all identical digits.
     """
     if not phone or len(phone.strip()) == 0:
         return "Phone number is required."
@@ -51,6 +51,8 @@ def validate_phone_number(phone):
         return "Phone number cannot contain spaces."
     if not re.match(r"^[6-9]\d{9}$", phone):
         return "Phone number must be a valid 10-digit number starting with 6, 7, 8, or 9."
+    if len(set(phone)) == 1:
+        return "Phone number cannot have all identical digits."
     return None
 
 

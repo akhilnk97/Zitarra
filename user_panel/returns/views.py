@@ -7,13 +7,16 @@ from common.decorators import user_member_required
 from common.services import send_order_status_email
 from user_panel.orders.models import Order, OrderItem
 from user_panel.returns.models import ReturnRequestImage
-from django.utils import timezone
 
 
 @user_member_required
 def return_order_view(request, order_id):
     if request.method == 'POST':
         order = get_object_or_404(Order, order_id=order_id, user=request.user)
+        applied_coupen = request.session.get('applied_coupen')
+        if applied_coupen:
+            messages.error(request,"you have applied coupend so this order cant return")
+            return redirect('order_detail')
 
         if order.order_status == 'DELIVERED':
             reason_select = request.POST.get('return_reason_select', '').strip()
@@ -71,6 +74,11 @@ def return_order_item_view(request, order_id, item_id):
     next_url = request.META.get('HTTP_REFERER') or reverse('order_detail', kwargs={'order_id': order_id})
 
     if request.method == 'POST':
+        applied_coupen = request.session.get('applied_coupen')
+        if applied_coupen:
+            messages.error(request,"you have applied coupend so this order cant return")
+            return redirect('order_detail')
+        
         if order_item.admin_note and 'reject' in order_item.admin_note.lower() or order_item.cancel_reason and 'return rejected' in order_item.cancel_reason.lower():
             messages.error(request, f"A return request for '{order_item.product_name}' has already been rejected.")
             return redirect(next_url)

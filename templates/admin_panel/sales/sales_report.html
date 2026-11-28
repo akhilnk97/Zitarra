@@ -433,15 +433,6 @@
 <!-- JS Chart Controls -->
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    // Sidebar Toggle for Mobile
-    const sidebarBtn = document.getElementById('sidebar-toggle');
-    const sidebarEl = document.getElementById('admin-sidebar');
-    if (sidebarBtn && sidebarEl) {
-      sidebarBtn.addEventListener('click', () => {
-        sidebarEl.classList.toggle('-translate-x-full');
-      });
-    }
-
     // Chart.js Dual-Axis Trend Visuals (Revenue Bar + Order Count Line)
     const labels = {{ trend_labels_json|safe }};
     const grossData = {{ trend_gross_json|safe }};

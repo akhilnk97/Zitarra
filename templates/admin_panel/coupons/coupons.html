@@ -35,7 +35,6 @@
     <!-- Sidebar Navigation -->
     <!-- Shared Admin Sidebar Navigation -->
     {% include 'admin_panel/includes/sidebar.html' with active_page='coupons' %}
-    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/40 z-40 hidden md:hidden"></div>
 
     <!-- Main Content Canvas -->
     <main class="flex-1 overflow-hidden p-4 md:p-6 flex flex-col gap-4 text-left bg-[#FDFBF9]">
@@ -621,21 +620,6 @@
 
 <!-- JAVASCRIPT CONTROLLERS -->
 <script>
-  // Sidebar toggle matching orders.html
-  const sidebarToggle = document.getElementById('sidebar-toggle');
-  const sidebar = document.getElementById('admin-sidebar');
-  const backdrop = document.getElementById('sidebar-backdrop');
-  if (sidebarToggle && sidebar && backdrop) {
-    sidebarToggle.addEventListener('click', () => {
-      sidebar.classList.toggle('-translate-x-full');
-      backdrop.classList.toggle('hidden');
-    });
-    backdrop.addEventListener('click', () => {
-      sidebar.classList.add('-translate-x-full');
-      backdrop.classList.add('hidden');
-    });
-  }
-
   // Toggle Filter Panel
   function toggleFilterPanel() {
     const panel = document.getElementById('filter-panel');

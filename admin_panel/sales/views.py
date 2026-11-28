@@ -3,15 +3,14 @@ import json
 import logging
 from decimal import Decimal
 from datetime import datetime, timedelta, time
-from django.shortcuts import render, redirect
-from django.http import HttpResponse, JsonResponse
-from django.contrib import messages
-from django.db.models import Sum, Count, Q, Avg
+from django.shortcuts import render
+from django.http import HttpResponse
+from django.db.models import Sum, Count, Avg
 from django.db.models.functions import TruncDate, TruncHour, TruncMonth
 from django.core.paginator import Paginator
 from django.utils import timezone
 from common.decorators import admin_required
-from user_panel.orders.models import Order, OrderItem
+from user_panel.orders.models import Order
 
 logger = logging.getLogger(__name__)
 

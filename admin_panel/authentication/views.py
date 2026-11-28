@@ -4,7 +4,6 @@ from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.cache import cache_control
 from django.utils import timezone
 
-from common.decorators import admin_required
 from user_panel.authentication.models import User, OTPVerification
 from common.services import create_otp, send_mail_safe, validate_password_strength
 

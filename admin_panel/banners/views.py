@@ -6,7 +6,7 @@ from common.decorators import admin_required
 from .models import Banner, ShopShowcase
 from admin_panel.products.models import Product
 from django.utils.dateparse import parse_datetime
-from datetime import time, datetime
+from datetime import time
 
 
 @admin_required

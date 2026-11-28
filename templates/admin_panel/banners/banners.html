@@ -783,14 +783,5 @@
 
   document.addEventListener('DOMContentLoaded', enforceMinDateTimes);
   enforceMinDateTimes();
-
-  // Sidebar toggle JS
-  const sidebarToggleBtn = document.getElementById('sidebar-toggle');
-  const adminSidebar = document.getElementById('admin-sidebar');
-  if (sidebarToggleBtn && adminSidebar) {
-    sidebarToggleBtn.addEventListener('click', () => {
-      adminSidebar.classList.toggle('-translate-x-full');
-    });
-  }
 </script>
 {% endblock %}

@@ -1,12 +1,9 @@
 import re
-import time
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
-from django.urls import reverse
 from django.views.decorators.cache import cache_control
 from django.utils import timezone
 from user_panel.profiles.models import Referral
@@ -170,6 +167,7 @@ def otp_verification_view(request):
         request.session.pop("otp_last_sent", None)
 
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        request.session['show_signup_modal'] = True
         messages.success(request, f"Welcome to Zitarra, {user.fullname or 'there'}! Your account has been verified.")
         return redirect("home")
 

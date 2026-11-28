@@ -23,7 +23,7 @@ from common.services import (
 )
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.db.models import Q
-from .models import Order, OrderItem, ReturnRequestImage, Coupon
+from .models import Order, OrderItem, Coupon
 
 from django.urls import reverse
 from django.conf import settings

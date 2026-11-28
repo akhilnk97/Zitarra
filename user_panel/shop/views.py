@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.db.models import Q, Min, Max
+from django.db.models import Q, Max
 import math
 import json
 from django.views.decorators.cache import cache_control

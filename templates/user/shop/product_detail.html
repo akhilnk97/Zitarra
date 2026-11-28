@@ -6,11 +6,11 @@
 {% block content %}
 
 <div class="bg-white min-h-screen">
-    <div class="w-full px-4 md:px-12 py-8">
+    <div class="w-full px-4 sm:px-6 md:px-10 lg:px-12 py-4 sm:py-6 md:py-8">
 
         <!-- Breadcrumbs -->
         <nav
-            class="flex items-center gap-2 mb-6 text-[0.62rem] font-bold uppercase tracking-wider text-gray-400 select-none">
+            class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-4 sm:mb-6 text-[0.58rem] sm:text-[0.62rem] font-bold uppercase tracking-wider text-gray-400 select-none">
             <a href="/home/" class="hover:text-brand-orange transition-colors">Home</a>
             <span>/</span>
             <a href="/shop/" class="hover:text-brand-orange transition-colors">Shop</a>
@@ -20,21 +20,28 @@
             <span class="text-brand-dark normal-case font-extrabold">{{ product.name }}</span>
         </nav>
 
+        <!-- MOBILE PRODUCT HEADER (shown above image on < lg) -->
+        <div class="lg:hidden mb-3">
+            <p class="text-[0.6rem] sm:text-[0.68rem] font-bold tracking-[0.2em] uppercase text-[#A04100] mb-1">{{ product.category.name }}</p>
+            <h1 class="text-xl sm:text-2xl font-normal uppercase leading-[1.08] text-brand-dark tracking-tight m-0">{{ product.name }}</h1>
+        </div>
+
         <!-- PRODUCT SECTION: left image, right info, side by side full width -->
-        <div class="flex flex-col md:flex-row mb-8 pb-0 border-b border-gray-300">
+        <div class="flex flex-col lg:flex-row mb-6 sm:mb-8 pb-0 border-b border-gray-300">
 
             <!-- LEFT: IMAGES — takes up 50% width -->
-            <div class="w-full md:w-1/2 md:pr-12 md:border-r border-gray-300">
+            <div class="w-full lg:w-1/2 lg:pr-10 xl:pr-12 lg:border-r border-gray-300">
                 <div id="main-image-container"
-                    class="bg-[#f7f7f5] border border-gray-200 mb-4 flex items-center justify-center h-[400px] overflow-hidden relative">
+                    class="bg-[#f7f7f5] border border-gray-200 mb-3 sm:mb-4 flex items-center justify-center h-[260px] sm:h-[340px] md:h-[400px] overflow-hidden relative select-none"
+                    style="touch-action: pan-y;">
                     <!-- Dynamically loads first_available variant/product image or falls back to unsplash image if none exist -->
                     <img id="main-image"
                         src="{% if first_available and first_available.images.all %}{{ first_available.images.first.image.url }}{% elif variants and variants.0.images.all %}{{ variants.0.images.first.image.url }}{% elif product.images.all %}{{ product.images.first.image.url }}{% else %}https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=800&q=85{% endif %}"
                         alt="{{ product.name }}"
-                        class="max-h-[360px] max-w-[90%] w-auto h-auto object-contain cursor-zoom-in transition-opacity duration-200" />
+                        class="max-h-[220px] sm:max-h-[300px] md:max-h-[360px] max-w-[90%] w-auto h-auto object-contain cursor-zoom-in transition-opacity duration-200" />
                 </div>
                 <!-- Thumbnails list -->
-                <div class="flex justify-center gap-3" id="thumbnails-container">
+                <div class="flex justify-center gap-2 sm:gap-3" id="thumbnails-container">
                     {% if first_available and first_available.images.all %}
                     {% for img_obj in first_available.images.all %}
                     <div class="thumbnail {% if forloop.first %}active border-brand-orange{% else %}border-gray-300{% endif %} hover:border-gray-600 bg-[#f7f7f5] border-2 w-[22%] aspect-square flex items-center justify-center p-2 cursor-pointer transition-all duration-200"
@@ -59,58 +66,58 @@
                     {% endif %}
                 </div>
 
-                <!-- Craftsmanship & Quality Assurance Card -->
-                <div class="mt-6 mb-8 p-4 bg-[#FAF8F5] border border-gray-200 flex flex-col gap-3 select-none">
-                    <div class="flex items-center gap-2.5 border-b border-gray-200 pb-2.5">
+                <!-- Craftsmanship & Quality Assurance Card (Desktop) -->
+                <div class="hidden lg:flex mt-6 mb-8 p-4 bg-[#FAF8F5] border border-gray-200 flex-col gap-3 select-none">
+                    <div class="flex items-center gap-2.5 border-b border-gray-200 pb-2">
                         <div class="w-7 h-7 rounded-full bg-[#E8500A]/10 text-[#E8500A] flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                             </svg>
                         </div>
                         <div>
-                            <h4 class="text-[0.64rem] font-extrabold uppercase tracking-[0.12em] text-brand-dark">Craftsmanship & Sound Guarantee</h4>
-                            <p class="text-[0.52rem] font-bold text-gray-400 uppercase tracking-wide">100% Certified Acoustic Calibration</p>
+                            <h4 class="text-[0.6rem] sm:text-[0.64rem] font-extrabold uppercase tracking-[0.12em] text-brand-dark">Craftsmanship &amp; Sound Guarantee</h4>
+                            <p class="text-[0.48rem] sm:text-[0.52rem] font-bold text-gray-400 uppercase tracking-wide">100% Certified Acoustic Calibration</p>
                         </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2 pt-0.5 text-center">
-                        <div class="p-2 bg-white border border-gray-200 flex flex-col items-center justify-center">
-                            <span class="text-[0.58rem] font-black text-brand-dark uppercase tracking-wider">Luthier Setup</span>
-                            <span class="text-[0.5rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Fine-Tuned</span>
+                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-0.5 text-center">
+                        <div class="p-1.5 sm:p-2 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] sm:text-[0.58rem] font-black text-brand-dark uppercase tracking-wider">Luthier Setup</span>
+                            <span class="text-[0.44rem] sm:text-[0.5rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Fine-Tuned</span>
                         </div>
-                        <div class="p-2 bg-white border border-gray-200 flex flex-col items-center justify-center">
-                            <span class="text-[0.58rem] font-black text-brand-dark uppercase tracking-wider">Tone Tested</span>
-                            <span class="text-[0.5rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Harmonic Peak</span>
+                        <div class="p-1.5 sm:p-2 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] sm:text-[0.58rem] font-black text-brand-dark uppercase tracking-wider">Tone Tested</span>
+                            <span class="text-[0.44rem] sm:text-[0.5rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Harmonic Peak</span>
                         </div>
-                        <div class="p-2 bg-white border border-gray-200 flex flex-col items-center justify-center">
-                            <span class="text-[0.58rem] font-black text-brand-dark uppercase tracking-wider">Flight Crate</span>
-                            <span class="text-[0.5rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Safe Transit</span>
+                        <div class="p-1.5 sm:p-2 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] sm:text-[0.58rem] font-black text-brand-dark uppercase tracking-wider">Flight Crate</span>
+                            <span class="text-[0.44rem] sm:text-[0.5rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Safe Transit</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- RIGHT: PRODUCT INFO — takes up remaining 50% -->
-            <div class="w-full md:w-1/2 md:pl-12 flex flex-col gap-6 mt-6 md:mt-0">
-                <div>
-                    <p class="text-[0.72rem] font-bold tracking-[0.2em] uppercase text-[#A04100] mb-2">{{ product.category.name }}</p>
-                    <h1 class="text-[2.6rem] font-normal uppercase leading-[1.05] text-brand-dark tracking-tight">{{ product.name }}</h1>
+            <div class="w-full lg:w-1/2 lg:pl-10 xl:pl-12 flex flex-col gap-4 sm:gap-6 mt-4 lg:mt-0">
+                <div class="hidden lg:block">
+                    <p class="text-[0.65rem] sm:text-[0.72rem] font-bold tracking-[0.2em] uppercase text-[#A04100] mb-1.5 sm:mb-2">{{ product.category.name }}</p>
+                    <h1 class="text-2xl sm:text-3xl lg:text-[2.2rem] xl:text-[2.6rem] font-normal uppercase leading-[1.08] text-brand-dark tracking-tight">{{ product.name }}</h1>
                 </div>
 
                 <!-- Price row with active offer discount checking -->
-                <div class="flex items-center gap-4 pb-5 border-b border-gray-300">
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-4 pb-4 sm:pb-5 border-b border-gray-300">
                     {% if has_discount %}
-                    <p class="text-[2rem] font-bold text-brand-dark" id="price-display">₹{{ discounted_price|floatformat:2 }}</p>
-                    <p class="text-[1.05rem] text-gray-400 line-through" id="original-price-display">₹{{ product_price|default:product.price|floatformat:2 }}</p>
+                    <p class="text-2xl sm:text-[2rem] font-bold text-brand-dark" id="price-display">₹{{ discounted_price|floatformat:2 }}</p>
+                    <p class="text-sm sm:text-[1.05rem] text-gray-400 line-through" id="original-price-display">₹{{ product_price|default:product.price|floatformat:2 }}</p>
                     <span id="discount-badge"
-                        class="bg-[#A33C08] text-white text-[0.58rem] font-bold tracking-[0.15em] uppercase px-3 py-[4px]">SAVE
+                        class="bg-[#A33C08] text-white text-[0.54rem] sm:text-[0.58rem] font-bold tracking-[0.15em] uppercase px-2.5 sm:px-3 py-[4px]">SAVE
                         {{ discount_pct }}%</span>
                     {% else %}
-                    <p class="text-[2rem] font-bold text-brand-dark" id="price-display">₹{{ product_price|default:product.price|floatformat:2 }}</p>
+                    <p class="text-2xl sm:text-[2rem] font-bold text-brand-dark" id="price-display">₹{{ product_price|default:product.price|floatformat:2 }}</p>
                     {% endif %}
                 </div>
 
                 <!-- Balanced details layout split into Left (checkout flow) and Right (coupons & highlights) -->
-                <div class="flex items-start justify-between gap-8 mt-4">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-start justify-between gap-6 xl:gap-8 mt-2 sm:mt-4">
                     <!-- Left: Buying actions -->
                     <div class="flex-grow flex flex-col gap-6">
                         <!-- Star Rating & Review Link UI -->
@@ -143,32 +150,36 @@
 
                         <!-- Stock Status -->
                         <div id="stock-status-container">
-                            <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 mb-2.5">
-                                Availability</p>
                             {% with initial_item=first_available|default:product %}
+                            <div class="flex items-center justify-between gap-3 lg:flex-col lg:items-start lg:gap-2.5">
+                                <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 m-0">
+                                    Availability</p>
+                                {% if initial_item.stock_info.is_out %}
+                                <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-red-50 border border-red-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                    <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
+                                        <span class="text-white font-black text-[9px] leading-none">!</span>
+                                    </div>
+                                    <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">{{ initial_item.stock_info.label }}</span>
+                                </div>
+                                {% elif initial_item.stock_info.status == 'low_stock' %}
+                                <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-red-50 border border-red-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                    <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
+                                        <span class="text-white font-black text-[9px] leading-none">!</span>
+                                    </div>
+                                    <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">{{ initial_item.stock_info.label }}</span>
+                                </div>
+                                {% else %}
+                                <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-green-50 border border-green-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                    <div class="w-4 h-4 rounded-full bg-green-600 flex items-center justify-center shrink-0">
+                                        <span class="text-white font-black text-[9px] leading-none">✓</span>
+                                    </div>
+                                    <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-green-700 whitespace-nowrap">{{ initial_item.stock_info.label }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
                             {% if initial_item.stock_info.is_out %}
-                            <div class="inline-flex items-center gap-2.5 bg-red-50 border border-red-300 px-4 py-2.5">
-                                <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
-                                    <span class="text-white font-black text-[9px] leading-none">!</span>
-                                </div>
-                                <span class="text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">{{ initial_item.stock_info.label }}</span>
-                            </div>
-                            <p class="text-[0.58rem] font-semibold uppercase text-red-700 mt-2.5 tracking-wider select-none leading-relaxed max-w-[240px]">
+                            <p class="text-[0.58rem] font-semibold uppercase text-red-700 mt-2 lg:mt-2.5 tracking-wider select-none leading-relaxed lg:max-w-[240px]">
                                 Temporarily sold out. Add to wishlist for alerts.</p>
-                            {% elif initial_item.stock_info.status == 'low_stock' %}
-                            <div class="inline-flex items-center gap-2.5 bg-red-50 border border-red-300 px-4 py-2.5">
-                                <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
-                                    <span class="text-white font-black text-[9px] leading-none">!</span>
-                                </div>
-                                <span class="text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">{{ initial_item.stock_info.label }}</span>
-                            </div>
-                            {% else %}
-                            <div class="inline-flex items-center gap-2.5 bg-green-50 border border-green-300 px-4 py-2.5">
-                                <div class="w-4 h-4 rounded-full bg-green-600 flex items-center justify-center shrink-0">
-                                    <span class="text-white font-black text-[9px] leading-none">✓</span>
-                                </div>
-                                <span class="text-[0.68rem] font-bold uppercase tracking-[0.1em] text-green-700 whitespace-nowrap">{{ initial_item.stock_info.label }}</span>
-                            </div>
                             {% endif %}
                             {% endwith %}
                         </div>
@@ -263,7 +274,7 @@
                     </div>
 
                     <!-- Right: Info & Coupons & Highlights -->
-                    <div class="w-[320px] shrink-0 flex flex-col gap-5">
+                    <div class="w-full sm:w-[270px] xl:w-[320px] shrink-0 flex flex-col gap-4 sm:gap-5">
                         <!-- Interactive Coupon Box with Expandable Drawer -->
                         {% if active_coupons %}
                         <div id="pdp-coupon-container" class="border border-dashed border-[#E8500A] bg-[#FFFBF9] p-3.5 select-none relative transition-all">
@@ -344,12 +355,12 @@
                         {% endif %}
 
                         <!-- Product Highlights -->
-                        <div class="border border-gray-200 bg-[#FAF8F5] p-5 select-none">
+                        <div class="border border-gray-200 bg-[#FAF8F5] p-4 sm:p-5 select-none">
                             <p
                                 class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 mb-2.5 border-b border-gray-200 pb-2">
                                 Product Highlights</p>
                             <ul
-                                class="list-disc pl-4 space-y-2 text-[0.58rem] font-semibold uppercase tracking-wider text-gray-600 h-[285px] max-h-[285px] overflow-y-auto pr-2 highlights-scrollbar">
+                                class="list-disc pl-4 space-y-2 text-[0.58rem] font-semibold uppercase tracking-wider text-gray-600 h-auto sm:h-[285px] max-h-[220px] sm:max-h-[285px] overflow-y-auto pr-2 highlights-scrollbar">
                                 {% for highlight in highlights_list %}
                                 <li>{{ highlight }}</li>
                                 {% endfor %}
@@ -359,23 +370,51 @@
                 </div>
 
                 <!-- Unified Full-Width Divider Line and Badges -->
-                <div class="flex items-center justify-between pt-5 pb-5 border-t border-gray-200 mt-auto select-none">
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 pb-5 border-t border-gray-200 mt-auto select-none">
                     <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2"
+                        <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
                             <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <p class="text-[0.6rem] font-bold uppercase tracking-[0.08em] text-gray-500">One Year Warranty
+                        <p class="text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-[0.08em] text-gray-500">One Year Warranty
                         </p>
                     </div>
-                    <div class="w-[320px] flex items-center gap-2 shrink-0">
-                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2"
+                    <div class="sm:w-[270px] xl:w-[320px] flex items-center gap-2 shrink-0">
+                        <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
                             <path
                                 d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                         </svg>
-                        <p class="text-[0.6rem] font-bold uppercase tracking-[0.08em] text-gray-500">Free Express
+                        <p class="text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-[0.08em] text-gray-500">Free Express
                             Shipping</p>
+                    </div>
+                </div>
+                <!-- Craftsmanship & Quality Assurance Card (Mobile, below buying actions) -->
+                <div class="flex lg:hidden mb-5 p-3 bg-[#FAF8F5] border border-gray-200 flex-col gap-2.5 select-none">
+                    <div class="flex items-center gap-2.5 border-b border-gray-200 pb-2">
+                        <div class="w-7 h-7 rounded-full bg-[#E8500A]/10 text-[#E8500A] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-[0.6rem] font-extrabold uppercase tracking-[0.12em] text-brand-dark">Craftsmanship &amp; Sound Guarantee</h4>
+                            <p class="text-[0.48rem] font-bold text-gray-400 uppercase tracking-wide">100% Certified Acoustic Calibration</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-center">
+                        <div class="p-1.5 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] font-black text-brand-dark uppercase tracking-wider">Luthier Setup</span>
+                            <span class="text-[0.44rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Fine-Tuned</span>
+                        </div>
+                        <div class="p-1.5 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] font-black text-brand-dark uppercase tracking-wider">Tone Tested</span>
+                            <span class="text-[0.44rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Harmonic Peak</span>
+                        </div>
+                        <div class="p-1.5 bg-white border border-gray-200 flex flex-col items-center justify-center">
+                            <span class="text-[0.5rem] font-black text-brand-dark uppercase tracking-wider">Flight Crate</span>
+                            <span class="text-[0.44rem] font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Safe Transit</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -383,10 +422,10 @@
         <!-- END PRODUCT SECTION -->
 
         <!-- SPECS / SHIPPING / RETURN — 3 column layout -->
-        <div id="specs" class="grid grid-cols-3 divide-x divide-gray-300 border border-gray-300 mb-8 bg-[#FDF8F5] scroll-mt-24">
+        <div id="specs" class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-300 border border-gray-300 mb-6 sm:mb-8 bg-[#FDF8F5] scroll-mt-24">
 
             <!-- Manufacturer Specs -->
-            <div class="p-6 cursor-pointer hover:bg-black/5 transition-colors group/spec" onclick="openSpecsModal()">
+            <div class="p-4 sm:p-6 cursor-pointer hover:bg-black/5 transition-colors group/spec" onclick="openSpecsModal()">
                 <div class="flex justify-between items-start mb-4">
                     <h3 class="text-[0.72rem] font-black tracking-[0.16em] uppercase text-brand-dark">Manufacturer Specs
                     </h3>
@@ -414,7 +453,7 @@
             </div>
 
             <!-- Shipping -->
-            <div class="p-6 cursor-pointer hover:bg-black/5 transition-colors group/ship" onclick="openShippingModal()">
+            <div class="p-4 sm:p-6 cursor-pointer hover:bg-black/5 transition-colors group/ship" onclick="openShippingModal()">
                 <div class="flex justify-between items-start mb-4">
                     <h3 class="text-[0.72rem] font-black tracking-[0.16em] uppercase text-brand-dark">Shipping</h3>
                     <span class="text-gray-400 group-hover/ship:text-brand-orange text-xs transition-colors">Know More
@@ -433,7 +472,7 @@
             </div>
 
             <!-- Return Policy -->
-            <div class="p-6 cursor-pointer hover:bg-black/5 transition-colors group/ret" onclick="openReturnModal()">
+            <div class="p-4 sm:p-6 cursor-pointer hover:bg-black/5 transition-colors group/ret" onclick="openReturnModal()">
                 <div class="flex justify-between items-start mb-4">
                     <h3 class="text-[0.72rem] font-black tracking-[0.16em] uppercase text-brand-dark">Return Policy</h3>
                     <span class="text-gray-400 group-hover/ret:text-brand-orange text-xs transition-colors">Know More
@@ -455,20 +494,20 @@
         <!-- END SPECS SECTION -->
 
         <!-- REVIEWS SECTION (Dynamic & Interactive) -->
-        <div id="reviews-section" class="mb-12 pb-10 border-b border-gray-300 scroll-mt-8">
+        <div id="reviews-section" class="mb-8 sm:mb-12 pb-8 sm:pb-10 border-b border-gray-300 scroll-mt-8">
             
             <!-- Section Header & Rating Stats Summary -->
-            <div class="bg-gradient-to-br from-[#FAF5EF] to-[#FDF8F5] border border-gray-200 p-6 md:p-8 mb-8 rounded-lg shadow-xs">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="bg-gradient-to-br from-[#FAF5EF] to-[#FDF8F5] border border-gray-200 p-4 sm:p-6 md:p-8 mb-6 sm:mb-8 rounded-lg shadow-xs">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-center">
                     
                     <!-- Overall Rating Score Box -->
-                    <div class="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left border-b lg:border-b-0 lg:border-r border-gray-200 pb-6 lg:pb-0 lg:pr-8">
+                    <div class="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left border-b lg:border-b-0 lg:border-r border-gray-200 pb-5 lg:pb-0 lg:pr-8">
                         <div class="flex items-center gap-2 mb-2">
                             <h2 class="text-xs font-black tracking-[0.16em] uppercase text-brand-dark">Customer Reviews & Ratings</h2>
                         </div>
                         {% if total_reviews > 0 and avg_rating %}
                         <div class="flex items-baseline gap-3 my-2">
-                            <span class="text-5xl font-black text-brand-dark tracking-tight">{{ avg_rating|floatformat:1 }}</span>
+                            <span class="text-4xl sm:text-5xl font-black text-brand-dark tracking-tight">{{ avg_rating|floatformat:1 }}</span>
                             <span class="text-sm font-bold text-gray-500 uppercase tracking-widest">out of 5.0</span>
                         </div>
                         <div class="flex items-center gap-1 text-[#E8500A] text-lg mb-2">
@@ -506,7 +545,7 @@
                     </div>
 
                     <!-- Verified Quality & Recommendation Stat Card -->
-                    <div class="lg:col-span-3 border-l border-gray-200/80 pl-6 flex flex-col justify-center items-center text-center gap-2">
+                    <div class="lg:col-span-3 border-t lg:border-t-0 lg:border-l border-gray-200/80 pt-5 lg:pt-0 lg:pl-6 flex flex-col justify-center items-center text-center gap-2">
                         <div class="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mb-0.5 shadow-xs">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
@@ -538,9 +577,9 @@
             </div>
 
             <!-- Horizontal Scrolling Cards Container -->
-            <div id="reviews-container" class="overflow-x-auto scroll-smooth flex gap-4 pb-4 snap-x">
+            <div id="reviews-container" class="overflow-x-auto scroll-smooth flex gap-3 sm:gap-4 pb-4 snap-x">
                 {% for rev in reviews %}
-                <div class="min-w-[290px] max-w-[290px] bg-[#FDF8F5] border border-gray-200 p-5 shrink-0 flex flex-col justify-between shadow-xs hover:shadow-md transition-shadow snap-start">
+                <div class="min-w-[260px] max-w-[260px] sm:min-w-[290px] sm:max-w-[290px] bg-[#FDF8F5] border border-gray-200 p-4 sm:p-5 shrink-0 flex flex-col justify-between shadow-xs hover:shadow-md transition-shadow snap-start">
                     <div>
                         <!-- Rating Stars -->
                         <div class="flex items-center justify-between mb-2">
@@ -636,26 +675,26 @@
 
 
         <!-- RELATED PRODUCTS -->
-        <div class="pb-8">
-            <h3 class="text-[0.62rem] font-black tracking-[0.16em] uppercase text-brand-dark mb-4">Related Instruments
+        <div class="pb-6 sm:pb-8">
+            <h3 class="text-[0.62rem] font-black tracking-[0.16em] uppercase text-brand-dark mb-3 sm:mb-4">Related Instruments
             </h3>
-            <div class="grid grid-cols-4 gap-0 border border-gray-200">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-0 border-t border-l border-gray-200">
                 {% for item in related_products %}
                 <a href="{% url 'product_detail' item.id %}"
-                    class="border-r last:border-r-0 border-gray-200 group hover:shadow-md transition-shadow duration-200 cursor-pointer no-underline block text-brand-dark">
-                    <div class="bg-[#1a1a1a] aspect-square flex items-center justify-center p-6">
+                    class="border-r border-b border-gray-200 group hover:shadow-md transition-shadow duration-200 cursor-pointer no-underline block text-brand-dark">
+                    <div class="bg-[#1a1a1a] aspect-square flex items-center justify-center p-4 sm:p-6">
                         <img src="{% if item.images.all %}{{ item.images.first.image.url }}{% else %}https://images.unsplash.com/photo-1525201548942-d8732f6617a0?w=400&q=80{% endif %}"
                             alt="{{ item.name }}"
                             class="max-h-full max-w-full object-contain grayscale group-hover:grayscale-0 transition-all duration-400" />
                     </div>
-                    <div class="p-4">
-                        <p class="text-[0.44rem] font-bold tracking-[0.2em] uppercase text-gray-400 mb-1">{{ item.category.name }}</p>
-                        <p class="text-[0.65rem] font-bold uppercase tracking-[0.04em] text-brand-dark leading-snug mb-2">{{ item.name }}</p>
-                        <p class="text-[0.75rem] font-black text-[#E8500A]">₹{{ item.price|floatformat:2 }}</p>
+                    <div class="p-3 sm:p-4">
+                        <p class="text-[0.44rem] font-bold tracking-[0.2em] uppercase text-gray-400 mb-1 truncate">{{ item.category.name }}</p>
+                        <p class="text-[0.6rem] sm:text-[0.65rem] font-bold uppercase tracking-[0.04em] text-brand-dark leading-snug mb-1.5 sm:mb-2 line-clamp-2">{{ item.name }}</p>
+                        <p class="text-[0.7rem] sm:text-[0.75rem] font-black text-[#E8500A]">₹{{ item.price|floatformat:2 }}</p>
                     </div>
                 </a>
                 {% empty %}
-                <div class="col-span-4 p-8 text-center text-gray-400 uppercase tracking-widest text-[0.6rem]">No related instruments available</div>
+                <div class="col-span-2 lg:col-span-4 border-r border-b border-gray-200 p-8 text-center text-gray-400 uppercase tracking-widest text-[0.6rem]">No related instruments available</div>
                 {% endfor %}
             </div>
         </div>
@@ -739,7 +778,7 @@
     class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] hidden transition-opacity duration-300 opacity-0 flex items-center justify-center p-4">
     <!-- Modal Content Container -->
     <div id="info-modal-content"
-        class="bg-white border border-gray-200 max-w-lg w-full p-8 shadow-2xl relative transition-transform duration-300 scale-95 flex flex-col gap-5 rounded-sm">
+        class="bg-white border border-gray-200 max-w-lg w-full p-5 sm:p-8 shadow-2xl relative transition-transform duration-300 scale-95 flex flex-col gap-4 sm:gap-5 rounded-sm">
         <!-- Close Button -->
         <button type="button" onclick="closeInfoModal()"
             class="absolute top-4 right-4 text-gray-400 hover:text-brand-dark transition-colors cursor-pointer text-2xl leading-none" title="Close">&times;</button>
@@ -831,9 +870,8 @@
 
     function changeImage(thumb, src) {
         document.getElementById('main-image').src = src;
-        const container = document.getElementById('main-image-container');
-        if (container && container.style.backgroundImage && container.style.backgroundImage !== 'none') {
-            container.style.backgroundImage = `url('${src}')`;
+        if (typeof resetImageZoom === 'function') {
+            resetImageZoom();
         }
         document.querySelectorAll('.thumbnail').forEach(function (t) {
             t.classList.remove('active', 'border-brand-orange');
@@ -941,9 +979,8 @@
                     }
                     mainImg.style.opacity = '1';
                     // Reset zoom background image
-                    const container = document.getElementById('main-image-container');
-                    if (container) {
-                        container.style.backgroundImage = 'none';
+                    if (typeof resetImageZoom === 'function') {
+                        resetImageZoom();
                     }
                 }, 150);
             }
@@ -1001,33 +1038,39 @@
             if (stockContainer) {
                 if (stockStatus === 'out_of_stock') {
                     stockContainer.innerHTML = `
-                        <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 mb-2.5">Availability</p>
-                        <div class="inline-flex items-center gap-2.5 bg-red-50 border border-red-300 px-4 py-2.5">
-                            <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
-                                <span class="text-white font-black text-[9px] leading-none">!</span>
+                        <div class="flex items-center justify-between gap-3 lg:flex-col lg:items-start lg:gap-2.5">
+                            <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 m-0">Availability</p>
+                            <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-red-50 border border-red-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
+                                    <span class="text-white font-black text-[9px] leading-none">!</span>
+                                </div>
+                                <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">${stockLabel}</span>
                             </div>
-                            <span class="text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">${stockLabel}</span>
                         </div>
-                        <p class="text-[0.58rem] font-semibold uppercase text-red-700 mt-2.5 tracking-wider select-none leading-relaxed max-w-[240px]">Temporarily sold out. Add to wishlist for alerts.</p>
+                        <p class="text-[0.58rem] font-semibold uppercase text-red-700 mt-2 lg:mt-2.5 tracking-wider select-none leading-relaxed lg:max-w-[240px]">Temporarily sold out. Add to wishlist for alerts.</p>
                     `;
                 } else if (stockStatus === 'low_stock') {
                     stockContainer.innerHTML = `
-                        <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 mb-2.5">Availability</p>
-                        <div class="inline-flex items-center gap-2.5 bg-red-50 border border-red-300 px-4 py-2.5">
-                            <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
-                                <span class="text-white font-black text-[9px] leading-none">!</span>
+                        <div class="flex items-center justify-between gap-3 lg:flex-col lg:items-start lg:gap-2.5">
+                            <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 m-0">Availability</p>
+                            <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-red-50 border border-red-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                <div class="w-4 h-4 rounded-full bg-red-600 flex items-center justify-center shrink-0">
+                                    <span class="text-white font-black text-[9px] leading-none">!</span>
+                                </div>
+                                <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">${stockLabel}</span>
                             </div>
-                            <span class="text-[0.68rem] font-bold uppercase tracking-[0.1em] text-red-700 whitespace-nowrap">${stockLabel}</span>
                         </div>
                     `;
                 } else {
                     stockContainer.innerHTML = `
-                        <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 mb-2.5">Availability</p>
-                        <div class="inline-flex items-center gap-2.5 bg-green-50 border border-green-300 px-4 py-2.5">
-                            <div class="w-4 h-4 rounded-full bg-green-600 flex items-center justify-center shrink-0">
-                                <span class="text-white font-black text-[9px] leading-none">✓</span>
+                        <div class="flex items-center justify-between gap-3 lg:flex-col lg:items-start lg:gap-2.5">
+                            <p class="text-[0.65rem] font-bold tracking-[0.15em] uppercase text-gray-500 m-0">Availability</p>
+                            <div class="inline-flex items-center gap-2 lg:gap-2.5 bg-green-50 border border-green-300 px-3 py-1.5 lg:px-4 lg:py-2.5">
+                                <div class="w-4 h-4 rounded-full bg-green-600 flex items-center justify-center shrink-0">
+                                    <span class="text-white font-black text-[9px] leading-none">✓</span>
+                                </div>
+                                <span class="text-[0.65rem] lg:text-[0.68rem] font-bold uppercase tracking-[0.1em] text-green-700 whitespace-nowrap">${stockLabel}</span>
                             </div>
-                            <span class="text-[0.68rem] font-bold uppercase tracking-[0.1em] text-green-700 whitespace-nowrap">${stockLabel}</span>
                         </div>
                     `;
                 }
@@ -1208,7 +1251,7 @@
                     if (submitBtn && wishlistText) {
                         if (data.in_wishlist) {
                             submitBtn.className = 'w-full border border-red-600 text-red-600 hover:bg-red-600 hover:text-white text-[0.72rem] font-bold tracking-[0.15em] uppercase py-[13px] leading-none transition-colors bg-white cursor-pointer flex items-center justify-center gap-2.5';
-                            wishlistText.textContent = 'In Wishlist (Remove)';
+                            wishlistText.textContent = 'In Wishlist';
                             if (svgIcon) {
                                 svgIcon.setAttribute('class', 'w-4 h-4 fill-current shrink-0');
                             }
@@ -1337,12 +1380,38 @@
         }
     });
 
-    // Image Hover-Zoom Magnifier Logic (Ultra-compatible CSS Background Zoom)
+    // Image Hover-Zoom (Desktop) + Tap-to-Zoom & Touch-Pan (Mobile)
     const zoomContainer = document.getElementById('main-image-container');
     const zoomImg = document.getElementById('main-image');
+    let isTouchZoomed = false;
+    let touchMoved = false;
+
+    function resetImageZoom() {
+        isTouchZoomed = false;
+        if (zoomContainer) {
+            zoomContainer.style.backgroundImage = 'none';
+            zoomContainer.style.touchAction = 'pan-y';
+        }
+        if (zoomImg) {
+            zoomImg.style.opacity = '1';
+        }
+    }
+
+    function applyZoomPosition(clientX, clientY, rectSource) {
+        if (!zoomContainer || !rectSource) return;
+        const rect = rectSource.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+        zoomContainer.style.backgroundPosition = `${x}% ${y}%`;
+    }
 
     if (zoomContainer && zoomImg) {
+        const isDesktopPointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        // Desktop hover zoom
         zoomImg.addEventListener('mouseenter', () => {
+            if (!isDesktopPointer()) return;
             zoomContainer.style.backgroundImage = `url('${zoomImg.src}')`;
             zoomContainer.style.backgroundSize = '220%';
             zoomContainer.style.backgroundRepeat = 'no-repeat';
@@ -1350,15 +1419,47 @@
         });
 
         zoomImg.addEventListener('mousemove', (e) => {
-            const rect = zoomImg.getBoundingClientRect();
-            const x = ((e.clientX - rect.left) / rect.width) * 100;
-            const y = ((e.clientY - rect.top) / rect.height) * 100;
-            zoomContainer.style.backgroundPosition = `${x}% ${y}%`;
+            if (!isDesktopPointer()) return;
+            applyZoomPosition(e.clientX, e.clientY, zoomImg);
         });
 
         zoomImg.addEventListener('mouseleave', () => {
-            zoomContainer.style.backgroundImage = 'none';
-            zoomImg.style.opacity = '1';
+            if (!isDesktopPointer()) return;
+            resetImageZoom();
+        });
+
+        // Mobile tap-to-toggle zoom + single-finger touch pan
+        zoomContainer.addEventListener('touchstart', (e) => {
+            touchMoved = false;
+            if (isTouchZoomed && e.touches.length === 1) {
+                applyZoomPosition(e.touches[0].clientX, e.touches[0].clientY, zoomContainer);
+            }
+        }, { passive: true });
+
+        zoomContainer.addEventListener('touchmove', (e) => {
+            touchMoved = true;
+            if (isTouchZoomed && e.touches.length === 1) {
+                e.preventDefault();
+                applyZoomPosition(e.touches[0].clientX, e.touches[0].clientY, zoomContainer);
+            }
+        }, { passive: false });
+
+        zoomContainer.addEventListener('touchend', (e) => {
+            if (touchMoved) return;
+            e.preventDefault();
+            if (!isTouchZoomed) {
+                isTouchZoomed = true;
+                zoomContainer.style.backgroundImage = `url('${zoomImg.src}')`;
+                zoomContainer.style.backgroundSize = '220%';
+                zoomContainer.style.backgroundRepeat = 'no-repeat';
+                zoomContainer.style.touchAction = 'none';
+                zoomImg.style.opacity = '0';
+                if (e.changedTouches && e.changedTouches.length > 0) {
+                    applyZoomPosition(e.changedTouches[0].clientX, e.changedTouches[0].clientY, zoomContainer);
+                }
+            } else {
+                resetImageZoom();
+            }
         });
     }
 
@@ -1588,25 +1689,25 @@
 </script>
 
 <!-- ALL REVIEWS MODAL -->
-<div id="allReviewsModal" class="fixed inset-0 z-[99999] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 md:p-6 overflow-y-auto">
-    <div class="bg-white max-w-4xl w-full max-h-[85vh] rounded-xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col my-auto relative">
+<div id="allReviewsModal" class="fixed inset-0 z-[99999] hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
+    <div class="bg-white max-w-4xl w-full max-h-[88vh] rounded-xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col my-auto relative">
         <!-- Modal Header -->
-        <div class="bg-brand-dark text-white px-6 py-4 flex justify-between items-center shrink-0">
-            <div>
-                <h3 class="text-sm font-black uppercase tracking-[0.14em] text-white m-0">Customer Reviews & Uploaded Media</h3>
-                <p class="text-[0.65rem] text-gray-300 uppercase tracking-wider truncate max-w-md m-0 mt-0.5">{{ product.name }} — {{ total_reviews }} Verified Reviews</p>
+        <div class="bg-brand-dark text-white px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center gap-3 shrink-0">
+            <div class="min-w-0">
+                <h3 class="text-xs sm:text-sm font-black uppercase tracking-[0.14em] text-white m-0">Customer Reviews & Uploaded Media</h3>
+                <p class="text-[0.58rem] sm:text-[0.65rem] text-gray-300 uppercase tracking-wider truncate max-w-md m-0 mt-0.5">{{ product.name }} — {{ total_reviews }} Verified Reviews</p>
             </div>
-            <button type="button" onclick="closeAllReviewsModal()" class="text-gray-400 hover:text-white transition-colors text-2xl font-bold leading-none cursor-pointer bg-transparent border-none">&times;</button>
+            <button type="button" onclick="closeAllReviewsModal()" class="text-gray-400 hover:text-white transition-colors text-2xl font-bold leading-none cursor-pointer bg-transparent border-none shrink-0">&times;</button>
         </div>
 
         <!-- Customer Media Gallery Ribbon (Amazon / Flipkart Style) -->
-        <div class="bg-[#FAF5EF] border-b border-gray-200 px-6 py-3 shrink-0">
+        <div class="bg-[#FAF5EF] border-b border-gray-200 px-4 sm:px-6 py-2.5 sm:py-3 shrink-0">
             <div class="flex items-center justify-between mb-2">
-                <h4 class="text-[0.68rem] font-black uppercase tracking-[0.14em] text-brand-dark flex items-center gap-1.5 m-0">
-                    <svg class="w-4 h-4 text-[#E8500A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <h4 class="text-[0.62rem] sm:text-[0.68rem] font-black uppercase tracking-[0.14em] text-brand-dark flex items-center gap-1.5 m-0">
+                    <svg class="w-4 h-4 text-[#E8500A] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     Customer Photos & Videos
                 </h4>
-                <span class="text-[0.58rem] font-bold text-gray-500 uppercase tracking-wider">Click any media to open split review view</span>
+                <span class="hidden sm:inline text-[0.58rem] font-bold text-gray-500 uppercase tracking-wider">Click any media to open split review view</span>
             </div>
             <div class="flex items-center gap-3 overflow-x-auto pb-1">
                 {% for rev in reviews %}
@@ -1631,29 +1732,29 @@
         </div>
 
         <!-- Modal Sub-header: Quick Filter Tabs -->
-        <div class="bg-gray-50 border-b border-gray-200 px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
-            <div class="flex items-center gap-2 overflow-x-auto">
-                <button type="button" onclick="filterModalReviews('all')" class="review-filter-btn px-3 py-1.5 rounded-full text-[0.68rem] font-bold uppercase tracking-wider bg-brand-dark text-white shadow-xs cursor-pointer border-none" data-filter="all">
+        <div class="bg-gray-50 border-b border-gray-200 px-4 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto w-full sm:w-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <button type="button" onclick="filterModalReviews('all')" class="review-filter-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[0.6rem] sm:text-[0.68rem] font-bold uppercase tracking-wider bg-brand-dark text-white shadow-xs cursor-pointer border-none" data-filter="all">
                     All Reviews ({{ total_reviews }})
                 </button>
-                <button type="button" onclick="filterModalReviews('media')" class="review-filter-btn px-3 py-1.5 rounded-full text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="media">
+                <button type="button" onclick="filterModalReviews('media')" class="review-filter-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[0.6rem] sm:text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="media">
                     With Media
                 </button>
-                <button type="button" onclick="filterModalReviews('5')" class="review-filter-btn px-3 py-1.5 rounded-full text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="5">
+                <button type="button" onclick="filterModalReviews('5')" class="review-filter-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[0.6rem] sm:text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="5">
                     5 ★
                 </button>
-                <button type="button" onclick="filterModalReviews('4')" class="review-filter-btn px-3 py-1.5 rounded-full text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="4">
+                <button type="button" onclick="filterModalReviews('4')" class="review-filter-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[0.6rem] sm:text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="4">
                     4 ★
                 </button>
-                <button type="button" onclick="filterModalReviews('3')" class="review-filter-btn px-3 py-1.5 rounded-full text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="3">
+                <button type="button" onclick="filterModalReviews('3')" class="review-filter-btn shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[0.6rem] sm:text-[0.68rem] font-bold uppercase tracking-wider bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 cursor-pointer" data-filter="3">
                     3 ★ & below
                 </button>
             </div>
-            <span class="text-[0.65rem] font-bold text-gray-500 uppercase tracking-wider">Average Rating: <strong class="text-brand-dark">{% if avg_rating %}{{ avg_rating|floatformat:1 }} / 5.0{% else %}Not yet rated{% endif %}</strong></span>
+            <span class="text-[0.58rem] sm:text-[0.65rem] font-bold text-gray-500 uppercase tracking-wider">Average Rating: <strong class="text-brand-dark">{% if avg_rating %}{{ avg_rating|floatformat:1 }} / 5.0{% else %}Not yet rated{% endif %}</strong></span>
         </div>
 
         <!-- Modal Body (Scrollable) -->
-        <div class="p-6 overflow-y-auto space-y-4 divide-y divide-gray-100 flex-1">
+        <div class="p-4 sm:p-6 overflow-y-auto space-y-4 divide-y divide-gray-100 flex-1">
             {% for rev in reviews %}
             <div class="modal-review-item pt-4 first:pt-0" data-rating="{{ rev.rating }}" data-has-media="{% if rev.image or rev.video %}true{% else %}false{% endif %}">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">

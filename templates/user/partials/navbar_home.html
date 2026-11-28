@@ -1,11 +1,11 @@
 {% if promo_strips %}
-<div class="bg-[#A33C08] text-white text-[0.62rem] font-extrabold tracking-[0.18em] uppercase py-2 px-4 text-center select-none flex items-center justify-center relative overflow-hidden h-8">
-  <div id="promo-strip-container" class="w-full max-w-4xl mx-auto relative h-full flex items-center justify-center">
+<div class="bg-[#A33C08] text-white text-[0.58rem] sm:text-[0.62rem] font-extrabold tracking-[0.14em] sm:tracking-[0.18em] uppercase py-1.5 px-3 sm:px-4 text-center select-none flex items-center justify-center relative overflow-hidden min-h-8">
+  <div id="promo-strip-container" class="w-full max-w-4xl mx-auto relative min-h-5 flex items-center justify-center">
     {% for ps in promo_strips %}
     <div class="promo-strip-slide absolute inset-0 flex items-center justify-center transition-all duration-500 ease-in-out {% if not forloop.first %}opacity-0 translate-y-3 pointer-events-none{% else %}opacity-100 translate-y-0 pointer-events-auto{% endif %}">
-      <a href="{% url 'track_banner_click' ps.id %}" class="text-white no-underline hover:underline flex items-center justify-center gap-2.5">
-        <span>🚀 {{ ps.clean_title }}</span>
-        <span class="bg-white text-[#A33C08] px-2.5 py-0.5 rounded-full text-[0.55rem] font-black shadow-xs hover:bg-black hover:text-white transition-colors">EXPLORE →</span>
+      <a href="{% url 'track_banner_click' ps.id %}" class="text-white no-underline hover:underline flex items-center justify-center gap-2 max-w-full">
+        <span class="truncate max-w-[210px] sm:max-w-none">🚀 {{ ps.clean_title }}</span>
+        <span class="shrink-0 bg-white text-[#A33C08] px-2 sm:px-2.5 py-0.5 rounded-full text-[0.5rem] sm:text-[0.55rem] font-black shadow-xs hover:bg-black hover:text-white transition-colors">EXPLORE →</span>
       </a>
     </div>
     {% endfor %}
@@ -34,19 +34,47 @@ document.addEventListener('DOMContentLoaded', function() {
 {% endif %}
 
 
+<!-- Mobile menu backdrop -->
+<div id="mobile-home-nav-backdrop" class="fixed inset-0 bg-black/40 z-[240] hidden md:hidden transition-opacity duration-300"></div>
+
+<!-- Mobile Drawer (slides from left) -->
+<div id="mobile-home-nav-drawer"
+  class="fixed top-0 left-0 h-full w-[210px] max-w-[75vw] bg-[#0a0a0a]/75 backdrop-blur-[18px] border-r border-white/10 z-[250] transform -translate-x-full transition-transform duration-300 ease-in-out md:hidden flex flex-col pt-5 px-6 shadow-2xl">
+  <div class="flex items-center justify-between gap-4 mb-7 pb-4 border-b border-white/10">
+    <span class="text-base font-black tracking-[0.22em] uppercase text-white">Zitarra</span>
+    <button id="mobile-home-nav-close" type="button" aria-label="Close Menu" class="text-gray-400 hover:text-white text-2xl font-bold leading-none bg-transparent border-none cursor-pointer p-1 transition-colors">&times;</button>
+  </div>
+  <nav class="flex flex-col gap-6">
+    <a href="/home/" class="mobile-home-nav-link text-[0.75rem] font-bold tracking-[0.18em] uppercase no-underline hover:text-brand-orange transition-colors {% if request.path == '/home/' or request.path == '/' %}text-brand-orange{% else %}text-gray-300{% endif %}">Home</a>
+    <a href="/shop/" class="mobile-home-nav-link text-[0.75rem] font-bold tracking-[0.18em] uppercase no-underline hover:text-brand-orange transition-colors {% if '/shop/' in request.path %}text-brand-orange{% else %}text-gray-300{% endif %}">Shop</a>
+    <a href="{% url 'about' %}" class="mobile-home-nav-link text-[0.75rem] font-bold tracking-[0.18em] uppercase no-underline hover:text-brand-orange transition-colors {% if '/about/' in request.path %}text-brand-orange{% else %}text-gray-300{% endif %}">About Us</a>
+    <a href="{% url 'contact' %}" class="mobile-home-nav-link text-[0.75rem] font-bold tracking-[0.18em] uppercase no-underline hover:text-brand-orange transition-colors {% if '/contact/' in request.path %}text-brand-orange{% else %}text-gray-300{% endif %}">Contact Us</a>
+  </nav>
+  {% if not user.is_authenticated %}
+  <div class="mt-8 border-t border-white/10 pt-6">
+    <a href="{% url 'login' %}" class="mobile-home-nav-link block text-center text-[0.62rem] font-bold tracking-[0.16em] uppercase text-brand-orange no-underline border-[1.5px] border-brand-orange px-[18px] py-[9px] hover:bg-brand-orange hover:text-white transition-all duration-200">Login</a>
+  </div>
+  {% endif %}
+</div>
+
 <header id="nav"
 
-  class="sticky top-0 z-[200] bg-white border-b border-gray-200 flex items-center justify-between px-8 h-[60px] transition-all duration-300 group [&.scrolled]:bg-[#0a0a0a]/70 [&.scrolled]:border-transparent [&.scrolled]:backdrop-blur-[18px]">
+  class="sticky top-0 z-[200] bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 md:px-8 h-[60px] overflow-hidden transition-all duration-300 group [&.scrolled]:bg-[#0a0a0a]/70 [&.scrolled]:border-transparent [&.scrolled]:backdrop-blur-[18px]">
 
-  <!-- Logo (left) -->
-  <div class="flex-shrink-0">
+  <!-- Left: Hamburger (mobile) + Logo -->
+  <div class="flex items-center gap-3 flex-shrink-0">
+    <button id="mobile-home-nav-toggle" type="button" class="md:hidden text-brand-dark group-[.scrolled]:text-white focus:outline-none cursor-pointer" title="Menu" aria-label="Menu">
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
     <a href="/home/"
-      class="text-2xl font-black tracking-[0.22em] uppercase text-brand-dark no-underline group-[.scrolled]:text-white transition-colors duration-300">Zitarra</a>
+      class="text-xl sm:text-2xl font-black tracking-[0.22em] uppercase text-brand-dark no-underline relative inline-block group-[.scrolled]:text-white transition-colors duration-300 after:content-[''] after:block after:h-[2px] after:w-0 after:bg-brand-orange after:transition-all after:duration-[400ms] after:ease-out after:mx-auto after:mt-[2px] group-[.scrolled]:after:w-full">Zitarra</a>
   </div>
 
-  <!-- Nav links (center) -->
+  <!-- Nav links (center, desktop) -->
   <nav id="nav-links"
-    class="absolute left-1/2 transform -translate-x-1/2 flex gap-7 n-links transition-all duration-200">
+    class="hidden md:flex absolute left-1/2 transform -translate-x-1/2 gap-7 n-links transition-all duration-200">
     <a href="/home/" id="nav-home"
       class="text-[0.68rem] font-bold tracking-[0.14em] uppercase text-brand-dark no-underline relative pb-[3px] transition-colors duration-250 hover:text-[#E8500A] group-[.scrolled]:text-gray-400 [&.act]:text-[#E8500A] [&.act]:after:content-[''] [&.act]:after:absolute [&.act]:after:bottom-0 [&.act]:after:left-0 [&.act]:after:w-full [&.act]:after:h-[2px] [&.act]:after:bg-[#E8500A] {% if request.path == '/home/' or request.path == '/' %}act{% endif %}">Home</a>
     <a href="/shop/" id="nav-shop"
@@ -60,15 +88,23 @@ document.addEventListener('DOMContentLoaded', function() {
   </nav>
 
   <!-- Right side: Search bar + Icons -->
-  <div class="flex items-center gap-5 flex-shrink-0">
+  <div class="flex items-center gap-3.5 sm:gap-5 flex-shrink-0">
 
-    <!-- Search bar (expands inline) -->
+    <!-- Search bar (expands inline on sm+, slides over navbar cleanly on mobile) -->
     <div id="search-bar"
-      class="items-center gap-2 overflow-hidden transition-all duration-300 ease-in-out w-0 opacity-0">
+      class="flex items-center gap-2 overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] w-0 opacity-0 pointer-events-none max-sm:absolute max-sm:inset-0 max-sm:w-full max-sm:translate-x-6 max-sm:bg-white max-sm:group-[.scrolled]:bg-[#141414] max-sm:px-4 max-sm:z-20">
       <input id="search-input" type="text" placeholder="Search instruments…"
-        class="flex-1 text-[0.7rem] text-brand-dark placeholder-gray-400 border-b border-gray-300 bg-transparent outline-none pb-[2px] focus:border-[#E8500A] transition-colors tracking-wide whitespace-nowrap group-[.scrolled]:text-white group-[.scrolled]:placeholder-gray-300 group-[.scrolled]:border-gray-500 min-w-[280px]" />
-      <button onclick="closeSearch()"
-        class="text-gray-400 hover:text-brand-dark transition-colors shrink-0 group-[.scrolled]:text-gray-300 group-[.scrolled]:hover:text-white"
+        class="flex-1 w-full min-w-0 text-[0.75rem] sm:text-[0.7rem] text-brand-dark placeholder-gray-400 border-b border-gray-300 bg-transparent outline-none pb-[2px] focus:border-[#E8500A] transition-colors tracking-wide whitespace-nowrap group-[.scrolled]:text-white group-[.scrolled]:placeholder-gray-300 group-[.scrolled]:border-gray-500" />
+      <button type="button" onclick="handleSearch()"
+        class="sm:hidden text-brand-orange hover:text-[#c94008] transition-colors shrink-0 cursor-pointer"
+        aria-label="Submit search">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </button>
+      <button type="button" onclick="closeSearch()"
+        class="text-gray-400 hover:text-brand-dark transition-colors shrink-0 group-[.scrolled]:text-gray-300 group-[.scrolled]:hover:text-white cursor-pointer"
         aria-label="Close search">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <line x1="18" y1="6" x2="6" y2="18" />
@@ -122,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function() {
     {% else %}
     <!-- Login for unauthenticated users -->
     <a href="{% url 'login' %}"
-      class="text-[0.62rem] font-bold tracking-[0.16em] uppercase text-[#E8500A] no-underline border-[1.5px] border-[#E8500A] px-[18px] py-[7px] transition-all duration-200 hover:bg-[#E8500A] hover:text-white group-[.scrolled]:border-[#E8500A] group-[.scrolled]:text-[#E8500A] group-[.scrolled]:hover:bg-[#E8500A] group-[.scrolled]:hover:text-white">Login</a>
+      class="hidden md:inline-flex text-[0.62rem] font-bold tracking-[0.16em] uppercase text-[#E8500A] no-underline border-[1.5px] border-[#E8500A] px-[18px] py-[7px] transition-all duration-200 hover:bg-[#E8500A] hover:text-white group-[.scrolled]:border-[#E8500A] group-[.scrolled]:text-[#E8500A] group-[.scrolled]:hover:bg-[#E8500A] group-[.scrolled]:hover:text-white">Login</a>
     {% endif %}
   </div>
 </header>
@@ -144,20 +180,20 @@ document.addEventListener('DOMContentLoaded', function() {
   function openSearch() {
     var bar = document.getElementById('search-bar');
     if (!bar) return;
-    bar.classList.remove('w-0', 'opacity-0');
-    bar.classList.add('w-[320px]', 'opacity-100', 'flex');
+    bar.classList.remove('w-0', 'opacity-0', 'pointer-events-none', 'max-sm:translate-x-6');
+    bar.classList.add('sm:w-[240px]', 'md:w-[320px]', 'opacity-100', 'pointer-events-auto', 'max-sm:translate-x-0');
     searchOpen = true;
     setTimeout(function () { 
       var input = document.getElementById('search-input');
       if (input) input.focus();
-    }, 100);
+    }, 150);
   }
 
   function closeSearch() {
     var bar = document.getElementById('search-bar');
     if (!bar) return;
-    bar.classList.add('w-0', 'opacity-0');
-    bar.classList.remove('w-[320px]', 'opacity-100', 'flex');
+    bar.classList.add('w-0', 'opacity-0', 'pointer-events-none', 'max-sm:translate-x-6');
+    bar.classList.remove('sm:w-[240px]', 'md:w-[320px]', 'opacity-100', 'pointer-events-auto', 'max-sm:translate-x-0');
     var input = document.getElementById('search-input');
     if (input) input.value = '';
     searchOpen = false;
@@ -198,6 +234,27 @@ document.addEventListener('DOMContentLoaded', function() {
       window.addEventListener('scroll', function () {
         nav.classList.toggle('scrolled', window.scrollY > 10);
       }, { passive: true });
+    }
+
+    var toggle = document.getElementById('mobile-home-nav-toggle');
+    var closeBtn = document.getElementById('mobile-home-nav-close');
+    var drawer = document.getElementById('mobile-home-nav-drawer');
+    var backdrop = document.getElementById('mobile-home-nav-backdrop');
+    function closeDrawer() {
+      if (drawer) drawer.classList.add('-translate-x-full');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+    if (toggle && drawer && backdrop) {
+      toggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        drawer.classList.toggle('-translate-x-full');
+        backdrop.classList.toggle('hidden');
+      });
+      backdrop.addEventListener('click', closeDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      drawer.querySelectorAll('.mobile-home-nav-link').forEach(function (link) {
+        link.addEventListener('click', closeDrawer);
+      });
     }
   })();
 </script>

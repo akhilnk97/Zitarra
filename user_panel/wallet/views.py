@@ -9,7 +9,7 @@ from django.http import JsonResponse
 from django.urls import reverse
 from django.core.paginator import Paginator
 from common.decorators import user_member_required
-from .models import Wallet, WalletTransaction
+from .models import Wallet
 from django.db.models import Sum
 
 
@@ -210,7 +210,6 @@ def verify_wallet_razorpay_payment_view(request):
     wallet.refresh_from_db()
     logger.info(f"[RAZORPAY WALLET] Successfully verified & credited ₹{amount:.2f} to user #{request.user.id} wallet (Payment ID: {razorpay_payment_id}). New balance: ₹{wallet.balance:.2f}")
 
-    messages.success(request, f"Successfully added ₹{amount:,.2f} to your Zitarra Wallet via Razorpay!")
     return JsonResponse({
         'status': 'success',
         'message': f"Successfully added ₹{amount:,.2f} to your Zitarra Wallet!",

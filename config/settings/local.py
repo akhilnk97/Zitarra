@@ -7,13 +7,21 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-_^8m8mps8db@7of@w5-w5
 DEBUG = True
 
 ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
+    host.strip()
+    for host in os.environ.get(
+        'ALLOWED_HOSTS',
+        'localhost,127.0.0.1,.devtunnels.ms,.ngrok-free.app,.ngrok-free.dev,.ngrok.io,.trycloudflare.com,.loca.lt',
+    ).split(',')
+    if host.strip()
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
+    origin.strip()
+    for origin in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS',
+        'http://localhost:8000,http://127.0.0.1:8000,https://*.devtunnels.ms,https://*.ngrok-free.app,https://*.ngrok-free.dev,https://*.ngrok.io,https://*.trycloudflare.com,https://*.loca.lt',
+    ).split(',')
+    if origin.strip()
 ]
 
 # Support HTTPS behind a reverse proxy (like Dev Tunnels)

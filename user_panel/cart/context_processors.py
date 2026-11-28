@@ -1,6 +1,3 @@
-from user_panel.cart.models import Cart
-
-
 def cart_item_count(request):
     """
     Context processor to make the total cart item count available globally

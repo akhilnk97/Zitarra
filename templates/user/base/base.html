@@ -55,17 +55,14 @@
     @keyframes pageFastFadeIn {
       0% {
         opacity: 0;
-        transform: translateY(6px);
       }
       100% {
         opacity: 1;
-        transform: translateY(0);
       }
     }
 
     #page-content-wrapper {
       animation: pageFastFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      will-change: opacity, transform;
     }
 
     #top-loader-bar {
@@ -78,6 +75,16 @@
       width: 0%;
       transition: width 0.25s ease-out;
       pointer-events: none;
+    }
+
+    /* Prevent browser autofill from painting pale-blue background on any input */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active,
+    textarea:-webkit-autofill,
+    select:-webkit-autofill {
+      transition: background-color 99999s ease-in-out 0s, color 99999s ease-in-out 0s !important;
     }
 
     /* ── Toast Slide Animations (Right to Left) ── */
@@ -112,6 +119,13 @@
       animation: toastSlideOut 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
       will-change: transform, opacity;
     }
+
+    /* ── Lock page scroll when any modal/drawer is open ── */
+    html.modal-open,
+    body.modal-open {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
   </style>
 
   {% block extra_head %}{% endblock %}
@@ -120,7 +134,7 @@
 
   <!-- ── Floating Django Toast Messages ── -->
   {% if messages %}
-  <div id="django-toast-container" class="fixed top-20 right-6 z-[99999] flex flex-col gap-2.5 max-w-md w-full pointer-events-none overflow-hidden">
+  <div id="django-toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:right-6 z-[99999] flex flex-col gap-2.5 sm:max-w-md sm:w-full pointer-events-none overflow-hidden">
     {% for message in messages %}
     {% if 'success' in message.tags or 'info' in message.tags %}
     <div class="pointer-events-auto p-4 bg-[#18181B] text-white border-l-4 border-green-500 text-[0.72rem] font-bold tracking-wide uppercase shadow-2xl flex items-center justify-between gap-3 msg-alert toast-slide-in border border-zinc-800">
@@ -157,7 +171,7 @@
   {% endblock %}
 
   <!-- ── Page Content Transition Wrapper ── -->
-  <div id="page-content-wrapper">
+  <div id="page-content-wrapper" class="overflow-x-clip">
     {% block content %}{% endblock %}
   </div>
 
@@ -231,7 +245,7 @@
         if (!container) {
           container = document.createElement('div');
           container.id = 'floating-toast-container';
-          container.className = 'fixed top-20 right-6 z-[99999] flex flex-col gap-2.5 max-w-md w-full pointer-events-none overflow-hidden';
+          container.className = 'fixed top-20 right-4 left-4 sm:left-auto sm:right-6 z-[99999] flex flex-col gap-2.5 sm:max-w-md sm:w-full pointer-events-none overflow-hidden';
           document.body.appendChild(container);
         } else {
           container.innerHTML = '';
@@ -345,8 +359,8 @@
           const rebuildItems = () => {
             menu.innerHTML = '';
             
-            // Prepend Search Bar for Large Lists (5+ options)
-            if (select.options.length > 5) {
+            // Prepend Search Bar for Large Lists (5+ options) unless data-no-search is set
+            if (select.options.length > 5 && !select.hasAttribute('data-no-search')) {
               const searchWrapper = document.createElement('div');
               searchWrapper.className = 'sticky top-0 bg-white p-2 border-b border-gray-100 z-10';
               
@@ -477,6 +491,27 @@
         });
         observer.observe(document.body, { childList: true, subtree: true });
 
+        // ── Global Modal Scroll-Lock System ──
+        function syncModalScrollLock() {
+          const overlays = document.querySelectorAll('.fixed.inset-0');
+          let anyOpen = false;
+          overlays.forEach(el => {
+            if (el.classList.contains('hidden') || el.style.display === 'none') return;
+            if (el.classList.contains('pointer-events-none') && !el.classList.contains('pointer-events-auto')) return;
+            anyOpen = true;
+          });
+          document.documentElement.classList.toggle('modal-open', anyOpen);
+          document.body.classList.toggle('modal-open', anyOpen);
+        }
+        syncModalScrollLock();
+        const modalObserver = new MutationObserver(syncModalScrollLock);
+        modalObserver.observe(document.body, {
+          attributes: true,
+          attributeFilter: ['class', 'style'],
+          childList: true,
+          subtree: true
+        });
+
         // Auto-dismiss floating notification messages
         setTimeout(function () {
           const alerts = document.querySelectorAll('.msg-alert');
@@ -494,13 +529,18 @@
         document.body.appendChild(loader);
 
         document.addEventListener('click', function(e) {
+          if (e.defaultPrevented) return;
           const link = e.target.closest('a');
           if (!link) return;
 
           const href = link.getAttribute('href');
           const target = link.getAttribute('target');
 
-          if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || target === '_blank' || link.hasAttribute('download')) {
+          if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || target === '_blank' || link.hasAttribute('download') || href.includes('format=pdf') || href.includes('download=1')) {
+            return;
+          }
+
+          if (href.includes('logout') && link.id !== 'confirm-user-logout-btn') {
             return;
           }
 
@@ -575,6 +615,8 @@
 
       function closeUserLogoutModal() {
         const modal = document.getElementById('user-logout-modal');
+        const loader = document.getElementById('top-loader-bar');
+        if (loader) loader.style.width = '0%';
         if (!modal) return;
         document.body.style.overflow = '';
         const content = modal.querySelector('div');
