@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.db.models import Q, Max
+from django.db.models import Q, Max, Avg, Prefetch
 import math
 import json
 from django.views.decorators.cache import cache_control
@@ -13,7 +13,6 @@ from django.contrib import messages
 from user_panel.wishlist.models import WishlistItem
 from user_panel.cart.models import Cart
 from common.services import get_eligible_coupons
-from django.db.models import Prefetch
 
 
 
@@ -31,7 +30,9 @@ def shop_view(request):
         is_active=True,
         category__is_deleted=False, 
         category__is_active=True
-    ).select_related('category', 'product_offer').prefetch_related(active_variants_prefetch, 'images')
+    ).select_related('category', 'brand', 'product_offer').prefetch_related(active_variants_prefetch, 'images').annotate(
+        annotated_avg_rating=Avg('reviews__rating')
+    )
 
     # Determine maximum price of available products dynamically
     max_prod_price = products_list.aggregate(Max('price'))['price__max'] or 0
@@ -156,7 +157,17 @@ def shop_view(request):
     filter_applied = bool(category_id or selected_brands or has_price_filter)
 
     showcases = {
-        s.slot: s for s in ShopShowcase.objects.filter(is_active=True, product__is_deleted=False, product__is_active=True).select_related('product')
+        s.slot: s for s in ShopShowcase.objects.filter(
+            is_active=True, product__is_deleted=False, product__is_active=True
+        ).select_related(
+            'product', 'product__category', 'product__product_offer'
+        ).prefetch_related(
+            Prefetch(
+                'product__variants',
+                queryset=ProductVariant.objects.filter(is_active=True, is_deleted=False).order_by('id'),
+                to_attr='prefetched_active_variants',
+            )
+        )
     }
     hero_left_showcase = showcases.get('HERO_LEFT')
     hero_right_showcase = showcases.get('HERO_RIGHT')

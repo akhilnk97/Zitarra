@@ -9,6 +9,8 @@ from django.utils import timezone
 from user_panel.profiles.models import Referral
 from common.services import get_or_create_user_referral_code
 from django.utils.http import url_has_allowed_host_and_scheme
+from user_panel.cart.views import process_pending_cart_item
+from user_panel.wishlist.views import process_pending_wishlist_item
 
 from .models import User, OTPVerification
 from common.services import (
@@ -167,6 +169,10 @@ def otp_verification_view(request):
         request.session.pop("otp_last_sent", None)
 
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        if process_pending_cart_item(request, user):
+            return redirect("cart_view")
+        if process_pending_wishlist_item(request, user):
+            return redirect("wishlist:wishlist_view")
         request.session['show_signup_modal'] = True
         return redirect("home")
 
@@ -238,6 +244,10 @@ def login_view(request):
             return render(request, "user/authentication/login.html", status=403)
 
         login(request, user)
+        if process_pending_cart_item(request, user):
+            return redirect("cart_view")
+        if process_pending_wishlist_item(request, user):
+            return redirect("wishlist:wishlist_view")
         next_url = request.POST.get("next") or request.GET.get("next")
         if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
             return redirect(next_url)

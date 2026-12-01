@@ -1,20 +1,29 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from common.decorators import user_member_required
-from admin_panel.products.models import Product
+from admin_panel.products.models import Product, ProductVariant
 from admin_panel.banners.models import Banner
-from django.db.models import F, Q
+from django.db.models import F, Q, Prefetch
 from django.utils import timezone
 
 
 def get_new_products():
     available_brands = ['Fender', 'Casio', 'Roland', 'Yamaha', 'Kadence', 'Zitarra']
-    products = list(Product.objects.filter(is_active=True, is_deleted=False).order_by('-created_at')[:4])
+    active_variants_prefetch = Prefetch(
+        'variants',
+        queryset=ProductVariant.objects.filter(is_active=True, is_deleted=False).order_by('id'),
+        to_attr='prefetched_active_variants',
+    )
+    products = list(
+        Product.objects.filter(is_active=True, is_deleted=False)
+        .select_related('category', 'brand', 'product_offer')
+        .prefetch_related(active_variants_prefetch, 'images')
+        .order_by('-created_at')[:4]
+    )
     for product in products:
         first_word = product.name.split()[0].title()
         product.brand_name = product.brand.name if product.brand else (first_word if first_word in available_brands else "Zitarra")
-        active_vars = product.variants.filter(is_active=True, is_deleted=False).order_by('id')
-        primary_var = active_vars.first()
+        primary_var = product.prefetched_active_variants[0] if product.prefetched_active_variants else None
         base_price = primary_var.price if (primary_var and primary_var.price) else product.price
         eff = product.get_effective_discount()
         product.display_base_price = base_price

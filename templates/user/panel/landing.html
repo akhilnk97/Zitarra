@@ -95,35 +95,35 @@
   <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-0 border-t border-b border-[#e0e0e0] bg-white opacity-0 translate-y-4 transition-all duration-500 ease-out [&.vis]:opacity-100 [&.vis]:translate-y-0 rv delay-[80ms]">
     <a href="{% url 'shop' %}?category=Guitars" class="flex flex-col border-r border-b lg:border-b-0 border-[#e0e0e0] cursor-pointer group/titem group/fpill no-underline">
       <div class="relative overflow-hidden h-[190px] sm:h-[260px] lg:h-[400px] w-full">
-        <img src="/media/categories/guitars.png" alt="Guitars" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
+        <img src="{{ MEDIA_URL }}categories/guitars.png" alt="Guitars" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
         <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
       </div>
       <div class="flex items-center justify-between px-4 sm:px-[18px] py-3.5 sm:py-4 border-t border-[#e0e0e0] text-[0.65rem] sm:text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark bg-white transition-all duration-200 group-hover/fpill:bg-brand-orange group-hover/fpill:text-white fpill">Guitars <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-white arr">→</span></div>
     </a>
     <a href="{% url 'shop' %}?category=Pianos" class="flex flex-col border-r border-b lg:border-b-0 border-[#e0e0e0] cursor-pointer group/titem group/fpill no-underline">
       <div class="relative overflow-hidden h-[190px] sm:h-[260px] lg:h-[400px] w-full">
-        <img src="/media/categories/pianos.png" alt="Pianos" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
+        <img src="{{ MEDIA_URL }}categories/pianos.png" alt="Pianos" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
         <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
       </div>
       <div class="flex items-center justify-between px-4 sm:px-[18px] py-3.5 sm:py-4 border-t border-[#e0e0e0] text-[0.65rem] sm:text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark bg-white transition-all duration-200 group-hover/fpill:bg-brand-orange group-hover/fpill:text-white fpill">Pianos <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-white arr">→</span></div>
     </a>
     <a href="{% url 'shop' %}?category=Drums" class="flex flex-col border-r border-b lg:border-b-0 border-[#e0e0e0] cursor-pointer group/titem group/fpill no-underline">
       <div class="relative overflow-hidden h-[190px] sm:h-[260px] lg:h-[400px] w-full">
-        <img src="/media/categories/drums.png" alt="Drums" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
+        <img src="{{ MEDIA_URL }}categories/drums.png" alt="Drums" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
         <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
       </div>
       <div class="flex items-center justify-between px-4 sm:px-[18px] py-3.5 sm:py-4 border-t border-[#e0e0e0] text-[0.65rem] sm:text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark bg-white transition-all duration-200 group-hover/fpill:bg-brand-orange group-hover/fpill:text-white fpill">Drums <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-white arr">→</span></div>
     </a>
     <a href="{% url 'shop' %}?category=Tabla" class="flex flex-col border-r border-b sm:border-b-0 border-[#e0e0e0] cursor-pointer group/titem group/fpill no-underline">
       <div class="relative overflow-hidden h-[190px] sm:h-[260px] lg:h-[400px] w-full">
-        <img src="/media/categories/tabla.png" alt="Tabla" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
+        <img src="{{ MEDIA_URL }}categories/tabla.png" alt="Tabla" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
         <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
       </div>
       <div class="flex items-center justify-between px-4 sm:px-[18px] py-3.5 sm:py-4 border-t border-[#e0e0e0] text-[0.65rem] sm:text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark bg-white transition-all duration-200 group-hover/fpill:bg-brand-orange group-hover/fpill:text-white fpill">Tabla <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-white arr">→</span></div>
     </a>
     <a href="{% url 'shop' %}?category=Violins" class="col-span-2 sm:col-span-1 flex flex-col lg:border-r-0 border-[#e0e0e0] cursor-pointer group/titem group/fpill no-underline">
       <div class="relative overflow-hidden h-[190px] sm:h-[260px] lg:h-[400px] w-full">
-        <img src="/media/categories/violins.png" alt="Violins" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
+        <img src="{{ MEDIA_URL }}categories/violins.png" alt="Violins" class="w-full h-full object-cover grayscale transition-all duration-400 block group-hover/titem:grayscale-0 group-hover/titem:scale-[1.03]"/>
         <div class="absolute inset-0 bg-[#505064]/35 transition-colors duration-300 group-hover/titem:bg-[#505064]/10"></div>
       </div>
       <div class="flex items-center justify-between px-4 sm:px-[18px] py-3.5 sm:py-4 border-t border-[#e0e0e0] text-[0.65rem] sm:text-[0.68rem] font-bold tracking-[0.15em] uppercase text-brand-dark bg-white transition-all duration-200 group-hover/fpill:bg-brand-orange group-hover/fpill:text-white fpill">Violins <span class="text-xs text-gray-400 font-normal transition-colors duration-200 group-hover/fpill:text-white arr">→</span></div>

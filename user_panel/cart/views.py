@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse
-from common.decorators import user_member_required
+from django.views.decorators.cache import cache_control
+from common.decorators import user_member_required, user_not_blocked
 from django.contrib import messages
 
 from .models import Cart, CartItem
@@ -55,124 +56,134 @@ def cart_view(request):
     return render(request, 'user/cart/cart.html', context)
 
 
-@user_member_required
-def add_to_cart(request, product_id):
-    if request.method != 'POST':
-        return redirect('cart_view')
+def _add_product_to_cart(user, product_id, variant_id='', quantity=1, increment_existing=True):
+    """Add a product (and optional variant) to the user's cart; returns (status, message, extra)."""
+    product = Product.objects.filter(id=product_id).first()
+    if not product or not product.is_available:
+        return 'error', "This product is no longer available.", {'redirect_to': 'shop'}
 
-    product = get_object_or_404(Product, id=product_id)
-
-    if not product.is_available:
-        msg = "This product is no longer available."
-        if is_ajax(request):
-            return JsonResponse({'status': 'error', 'message': msg})
-        messages.error(request, msg)
-        return redirect('shop')
-
-    variant_id = request.POST.get('variant_id', '').strip()
+    variant_id = (str(variant_id) if variant_id is not None else '').strip()
     variant = None
-
     if variant_id and variant_id != 'base':
-        try:
-            variant = ProductVariant.objects.get(id=variant_id, product=product, is_active=True, is_deleted=False)
-        except ProductVariant.DoesNotExist:
-            variant = None
+        variant = ProductVariant.objects.filter(
+            id=variant_id, product=product, is_active=True, is_deleted=False
+        ).first()
 
     # If product has active variants and none was explicitly passed (e.g. from shop quick-add card), pick the first active in-stock variant
     active_variants = product.variants.filter(is_active=True, is_deleted=False)
-    if active_variants.exists():
-        if not variant:
-            in_stock_var = active_variants.filter(stock__gt=0).order_by('id').first()
-            variant = in_stock_var or active_variants.first()
+    if active_variants.exists() and not variant:
+        in_stock_var = active_variants.filter(stock__gt=0).order_by('id').first()
+        variant = in_stock_var or active_variants.first()
 
     available_stock = variant.stock if variant else product.stock
-
     if available_stock == 0:
         item_title = f"{product.name} ({variant.name})" if variant else product.name
-        msg = f"'{item_title}' is currently out of stock."
-        if is_ajax(request):
-            return JsonResponse({'status': 'error', 'message': msg})
-        messages.error(request, msg)
-        referer = request.META.get('HTTP_REFERER')
-        if referer:
-            return redirect(referer)
-        return redirect('shop')
+        return 'error', f"'{item_title}' is currently out of stock.", {}
 
     try:
-        qty_requested = int(request.POST.get('quantity', 1))
-        if qty_requested < 1:
-            qty_requested = 1
+        qty_requested = max(1, int(quantity))
     except (ValueError, TypeError):
         qty_requested = 1
 
-    cart, _ = Cart.objects.get_or_create(user=request.user)
+    cart, _ = Cart.objects.get_or_create(user=user)
     existing_item = CartItem.objects.filter(cart=cart, product=product, variant=variant).first()
     if not existing_item and cart.items.count() >= Cart.MAX_ITEMS:
-        msg = f"Maximum limit of {Cart.MAX_ITEMS} items in your cart reached. Remove an item to add a new one."
-        if is_ajax(request):
-            return JsonResponse({'status': 'error', 'message': msg})
-        messages.error(request, msg)
-        referer = request.META.get('HTTP_REFERER')
-        return redirect(referer or 'shop')
+        return 'error', f"Maximum limit of {Cart.MAX_ITEMS} items in your cart reached. Remove an item to add a new one.", {}
 
     item, created = CartItem.objects.get_or_create(cart=cart, product=product, variant=variant)
     var_suffix = f" ({variant.name})" if variant else ""
 
     if not created:
+        if not increment_existing:
+            return 'info', f"{product.name}{var_suffix} is already in your cart.", {}
         new_qty = item.quantity + qty_requested
-        if item.quantity >= CartItem.MAX_QUANTITY or new_qty > CartItem.MAX_QUANTITY:
-            msg = f"Maximum limit of {CartItem.MAX_QUANTITY} units per product reached."
-            if is_ajax(request):
-                return JsonResponse({'status': 'warning', 'message': msg})
-            messages.warning(request, msg)
-            referer = request.META.get('HTTP_REFERER')
-            return redirect(referer or 'shop')
-
-        elif new_qty > available_stock:
-            msg = f"Cannot add {qty_requested} more. Only {available_stock} units available in stock."
-            if is_ajax(request):
-                return JsonResponse({'status': 'warning', 'message': msg})
-            messages.warning(request, msg)
-            referer = request.META.get('HTTP_REFERER')
-            return redirect(referer or 'shop')
-
-        else:
-            item.quantity = new_qty
-            item.save()
-            msg = f"{product.name}{var_suffix} (x{qty_requested}) added to cart"
-            WishlistItem.objects.filter(wishlist__user=request.user, product=product, variant=variant).delete()
-            wishlist_count = WishlistItem.objects.filter(wishlist__user=request.user).count()
-            if is_ajax(request):
-                return JsonResponse({
-                    'status': 'success',
-                    'message': msg,
-                    'cart_count': cart.get_total_items(),
-                    'wishlist_count': wishlist_count,
-                    'variant_id': str(variant.id) if variant else 'base'
-                })
-            messages.success(request, msg)
-            
+        if item.quantity >= CartItem.MAX_QUANTITY or new_qty > Cart.MAX_QUANTITY:
+            return 'warning', f"Maximum limit of {CartItem.MAX_QUANTITY} units per product reached.", {}
+        if new_qty > available_stock:
+            return 'warning', f"Cannot add {qty_requested} more. Only {available_stock} units available in stock.", {}
+        item.quantity = new_qty
+        item.save()
+        msg = f"{product.name}{var_suffix} (x{qty_requested}) added to cart"
     else:
         actual_qty = min(qty_requested, available_stock, CartItem.MAX_QUANTITY)
         item.quantity = actual_qty
         item.save()
         msg = f"{product.name}{var_suffix} (x{actual_qty}) added to cart"
-        WishlistItem.objects.filter(wishlist__user=request.user, product=product, variant=variant).delete()
-        wishlist_count = WishlistItem.objects.filter(wishlist__user=request.user).count()
-        if is_ajax(request):
-            return JsonResponse({
-                'status': 'success',
-                'message': msg,
-                'cart_count': cart.get_total_items(),
-                'wishlist_count': wishlist_count,
-                'variant_id': str(variant.id) if variant else 'base'
-            })
+
+    WishlistItem.objects.filter(wishlist__user=user, product=product, variant=variant).delete()
+    wishlist_count = WishlistItem.objects.filter(wishlist__user=user).count()
+    return 'success', msg, {
+        'cart_count': cart.get_total_items(),
+        'wishlist_count': wishlist_count,
+        'variant_id': str(variant.id) if variant else 'base',
+    }
+
+
+def process_pending_cart_item(request, user):
+    """If the user tried adding a product before logging in/signing up, add it now."""
+    pending = request.session.pop('pending_cart_item', None)
+    if not pending:
+        return False
+
+    status, msg, _ = _add_product_to_cart(
+        user,
+        pending.get('product_id'),
+        pending.get('variant_id', ''),
+        pending.get('quantity', 1),
+        increment_existing=False,
+    )
+    if status == 'success':
         messages.success(request, msg)
+    elif status == 'info':
+        messages.info(request, msg)
+    elif status == 'warning':
+        messages.warning(request, msg)
+    else:
+        messages.error(request, msg)
+    return True
+
+
+@cache_control(no_cache=True, no_store=True, must_revalidate=True)
+@user_not_blocked
+def add_to_cart(request, product_id):
+    if not request.user.is_authenticated:
+        if request.method == 'POST':
+            request.session.pop('pending_wishlist_item', None)
+            request.session['pending_cart_item'] = {
+                'product_id': product_id,
+                'variant_id': request.POST.get('variant_id', '').strip(),
+                'quantity': request.POST.get('quantity', 1),
+            }
+        return redirect('login')
+
+    if request.method != 'POST':
+        return redirect('cart_view')
+
+    get_object_or_404(Product, id=product_id)
+    status, msg, extra = _add_product_to_cart(
+        request.user,
+        product_id,
+        request.POST.get('variant_id', '').strip(),
+        request.POST.get('quantity', 1),
+    )
+
+    if is_ajax(request):
+        payload = {'status': status, 'message': msg}
+        if status == 'success':
+            payload.update(extra)
+        return JsonResponse(payload)
+
+    if status == 'success':
+        messages.success(request, msg)
+    elif status == 'warning':
+        messages.warning(request, msg)
+    else:
+        messages.error(request, msg)
+        if extra.get('redirect_to') == 'shop':
+            return redirect('shop')
 
     referer = request.META.get('HTTP_REFERER')
-    if referer:
-        return redirect(referer)
-    return redirect('shop')
+    return redirect(referer or 'shop')
 
 
 @user_member_required

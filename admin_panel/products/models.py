@@ -69,7 +69,10 @@ class Product(models.Model):
     def get_discounted_price(self, base_price=None):
         
         if base_price is None:
-            var = self.variants.filter(is_active=True, is_deleted=False).first()
+            if hasattr(self, 'prefetched_active_variants'):
+                var = self.prefetched_active_variants[0] if self.prefetched_active_variants else None
+            else:
+                var = self.variants.filter(is_active=True, is_deleted=False).first()
             base_price = var.price if (var and var.price) else self.price
         base = Decimal(str(base_price))
         eff = self.get_effective_discount()
@@ -90,10 +93,16 @@ class Product(models.Model):
 
     @property
     def has_active_variants(self):
+        if hasattr(self, 'prefetched_active_variants'):
+            return bool(self.prefetched_active_variants)
         return self.variants.filter(is_active=True, is_deleted=False).exists()
 
     @property
     def total_stock(self):
+        if hasattr(self, 'prefetched_active_variants'):
+            if self.prefetched_active_variants:
+                return sum(v.stock for v in self.prefetched_active_variants)
+            return self.stock
         active_vars = self.variants.filter(is_active=True, is_deleted=False)
         if active_vars.exists():
             return sum(v.stock for v in active_vars)
@@ -137,11 +146,16 @@ class Product(models.Model):
 
     @property
     def average_rating(self):
-        avg = self.reviews.aggregate(models.Avg('rating'))['rating__avg']
+        if hasattr(self, 'annotated_avg_rating'):
+            avg = self.annotated_avg_rating
+        else:
+            avg = self.reviews.aggregate(models.Avg('rating'))['rating__avg']
         return round(avg, 1) if avg is not None else None
 
     @property
     def total_reviews_count(self):
+        if hasattr(self, 'annotated_reviews_count'):
+            return self.annotated_reviews_count
         return self.reviews.count()
 
 
