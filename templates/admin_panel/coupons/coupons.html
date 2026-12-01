@@ -1050,7 +1050,7 @@
     const title = document.getElementById('modal-form-title');
     const submitBtn = document.getElementById('form-submit-btn');
 
-    form.action = `/admin-panel/coupons/${id}/edit/`;
+    form.action = `/admin/coupons/${id}/edit/`;
     title.textContent = "EDIT COUPON";
     submitBtn.textContent = "UPDATE COUPON";
 
@@ -1117,7 +1117,7 @@
     const form = document.getElementById('delete-form');
     const codeDisplay = document.getElementById('delete-code-display');
 
-    form.action = `/admin-panel/coupons/${id}/delete/`;
+    form.action = `/admin/coupons/${id}/delete/`;
     codeDisplay.textContent = code;
 
     document.body.appendChild(modal);
@@ -1152,7 +1152,7 @@
     const desc = document.getElementById('toggle-coupon-desc');
     const submitBtn = document.getElementById('toggle-coupon-submit-btn');
 
-    form.action = `/admin-panel/coupons/${id}/toggle/`;
+    form.action = `/admin/coupons/${id}/toggle/`;
 
     if (isActive) {
       title.textContent = 'Disable Coupon?';

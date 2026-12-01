@@ -639,7 +639,7 @@
         const logoutLink = e.target.closest('a[href*="/logout/"], a[href*="logout"]');
         if (logoutLink && logoutLink.id !== 'confirm-user-logout-btn') {
           const href = logoutLink.getAttribute('href');
-          if (href && !href.includes('/admin-panel/')) {
+          if (href && !href.includes('/admin/')) {
             e.preventDefault();
             openUserLogoutModal(href);
           }

@@ -385,7 +385,7 @@
 <script>
   function openEditModal(showcaseId, slot, productId, badgeText, customTitle, subtitle, buttonLabel, isActive, s1l, s1v, s2l, s2v, s3l, s3v, s4l, s4v) {
     const form = document.getElementById('editShowcaseForm');
-    form.action = `/admin-panel/banners/showcases/edit/${showcaseId}/`;
+    form.action = `/admin/banners/showcases/edit/${showcaseId}/`;
 
     document.getElementById('modalSlotTitle').innerText = `CONFIGURE ${slot.replace('_', ' ')}`;
     document.getElementById('modalProductId').value = productId;

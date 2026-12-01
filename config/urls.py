@@ -7,7 +7,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/',       admin.site.urls),
+    path('django-admin/', admin.site.urls),
     path('accounts/login/', auth_views.login_view, name='account_login'),
     path('accounts/',    include('allauth.urls')),
     path('',             include('user_panel.authentication.urls')),
@@ -22,18 +22,18 @@ urlpatterns = [
     path('',             include('user_panel.returns.urls')),
     path('',             include('user_panel.wallet.urls')),
     path('',             include('user_panel.banners.urls')),
-    path('admin-panel/', include('admin_panel.authentication.urls')),
-    path('admin-panel/', include('admin_panel.dashboard.urls')),
-    path('admin-panel/', include('admin_panel.users.urls')),
-    path('admin-panel/', include('admin_panel.category.urls')),
-    path('admin-panel/', include('admin_panel.products.urls')),
-    path('admin-panel/', include('admin_panel.orders.urls')),
-    path('admin-panel/', include('admin_panel.coupons.urls')),
-    path('admin-panel/', include('admin_panel.offers.urls')),
-    path('admin-panel/', include('admin_panel.returns.urls')),
-    path('admin-panel/', include('admin_panel.sales.urls')),
-    path('admin-panel/', include('admin_panel.brands.urls')),
-    path('admin-panel/', include('admin_panel.banners.urls')),
+    path('admin/',       include('admin_panel.authentication.urls')),
+    path('admin/',       include('admin_panel.dashboard.urls')),
+    path('admin/',       include('admin_panel.users.urls')),
+    path('admin/',       include('admin_panel.category.urls')),
+    path('admin/',       include('admin_panel.products.urls')),
+    path('admin/',       include('admin_panel.orders.urls')),
+    path('admin/',       include('admin_panel.coupons.urls')),
+    path('admin/',       include('admin_panel.offers.urls')),
+    path('admin/',       include('admin_panel.returns.urls')),
+    path('admin/',       include('admin_panel.sales.urls')),
+    path('admin/',       include('admin_panel.brands.urls')),
+    path('admin/',       include('admin_panel.banners.urls')),
 ]
 
 

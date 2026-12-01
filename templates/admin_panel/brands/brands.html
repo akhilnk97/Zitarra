@@ -488,7 +488,7 @@
     clearBrandError('edit_brand_logo', 'edit_brand_logo_error');
     const modal = document.getElementById('editBrandModal');
     const form = document.getElementById('editBrandForm');
-    form.action = `/admin-panel/brands/edit/${id}/`;
+    form.action = `/admin/brands/edit/${id}/`;
 
     document.getElementById('edit_name').value = name;
     document.getElementById('edit_description').value = description;
@@ -510,7 +510,7 @@
     title.textContent = `CONFIRM ${actionText} BRAND`;
     text.innerHTML = `Are you sure you want to <span class="font-bold uppercase ${targetStatus === 'ACTIVE' ? 'text-emerald-600' : 'text-red-600'}">${actionText}</span> the brand "<span class="font-bold text-[#1A1A1A]">${name}</span>"?`;
 
-    confirmBtn.href = `/admin-panel/brands/toggle-status/${id}/?status=${targetStatus}`;
+    confirmBtn.href = `/admin/brands/toggle-status/${id}/?status=${targetStatus}`;
 
     if (targetStatus === 'ACTIVE') {
       confirmBtn.className = "px-6 py-3 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase tracking-wider hover:bg-emerald-700 cursor-pointer shadow-md font-sans no-underline inline-block";

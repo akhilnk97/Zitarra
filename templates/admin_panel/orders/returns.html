@@ -415,7 +415,7 @@
     const data = elem.dataset;
     const itemId = data.id;
 
-    document.getElementById('modal-action-form').action = "/admin-panel/returns/item/" + itemId + "/action/";
+    document.getElementById('modal-action-form').action = "/admin/returns/item/" + itemId + "/action/";
     document.getElementById('modal-return-id').textContent = "RETURN REQUEST #RET-" + itemId;
     document.getElementById('modal-order-id').textContent = "ORDER #" + data.orderId;
 

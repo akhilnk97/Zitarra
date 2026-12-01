@@ -691,7 +691,7 @@
   function openEditBannerModal(id, title, targetUrl, displayMode, priority, status, startDate = '', endDate = '') {
     const modal = document.getElementById('editBannerModal');
     const form = document.getElementById('editBannerForm');
-    form.action = `/admin-panel/banners/edit/${id}/`;
+    form.action = `/admin/banners/edit/${id}/`;
     form.setAttribute('data-banner-id', id);
 
     // Remove any leftover auto_reorder input from prior attempts

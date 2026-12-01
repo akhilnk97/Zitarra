@@ -241,7 +241,7 @@ function openAdjustModal(walletId, userEmail, currentBalance) {
   const adjustForm = document.getElementById('adjustForm');
 
   modalUserEmail.innerText = userEmail + " (Current Balance: ₹" + parseFloat(currentBalance).toFixed(2) + ")";
-  adjustForm.action = "/admin-panel/wallet/" + walletId + "/adjust/";
+  adjustForm.action = "/admin/wallet/" + walletId + "/adjust/";
   modal.classList.remove('hidden');
 }
 </script>
