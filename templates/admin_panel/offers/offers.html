@@ -983,7 +983,7 @@ function closeAddOfferModal() {
 
 function openEditOfferModal(id, name, description, discount, startDate, endDate, isActive, assignedProductIds) {
   const form = document.getElementById('edit-offer-form');
-  form.action = `/admin-panel/offers/${id}/edit/`;
+  form.action = `/admin/offers/${id}/edit/`;
   document.getElementById('edit-name').value = name;
   document.getElementById('edit-description').value = description;
   document.getElementById('edit-discount').value = discount;
@@ -1028,7 +1028,7 @@ function openDeleteOfferModal(id, name) {
   const modal = document.getElementById('delete-offer-modal');
   const content = document.getElementById('delete-offer-modal-content');
 
-  document.getElementById('delete-offer-form').action = `/admin-panel/offers/${id}/delete/`;
+  document.getElementById('delete-offer-form').action = `/admin/offers/${id}/delete/`;
   document.getElementById('delete-offer-name').textContent = name;
 
   modal.classList.remove('hidden');
@@ -1060,7 +1060,7 @@ function openToggleOfferModal(id, name, isActive) {
   const desc = document.getElementById('toggle-offer-desc');
   const submitBtn = document.getElementById('toggle-offer-submit-btn');
 
-  form.action = `/admin-panel/offers/${id}/toggle/`;
+  form.action = `/admin/offers/${id}/toggle/`;
 
   if (isActive) {
     title.textContent = 'Disable Offer?';

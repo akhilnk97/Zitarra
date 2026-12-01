@@ -475,7 +475,7 @@
       }
 
       document.addEventListener('click', function(e) {
-        const logoutLink = e.target.closest('a[href*="/admin-panel/logout/"], a[href*="admin_logout"]');
+        const logoutLink = e.target.closest('a[href*="/admin/logout/"], a[href*="admin_logout"]');
         if (logoutLink && logoutLink.id !== 'confirm-admin-logout-btn') {
           e.preventDefault();
           openAdminLogoutModal(logoutLink.getAttribute('href'));

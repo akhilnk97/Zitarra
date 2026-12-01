@@ -1017,7 +1017,7 @@
     const submitBtn = document.getElementById('variant-submit-btn');
     const cancelBtn = document.getElementById('variant-cancel-btn');
 
-    if (form) form.action = `/admin-panel/products/variants/edit/${id}/`;
+    if (form) form.action = `/admin/products/variants/edit/${id}/`;
     if (title) title.textContent = "Edit Product Variant";
     if (submitBtn) submitBtn.textContent = "UPDATE VARIANT";
     if (cancelBtn) cancelBtn.classList.remove('hidden');

@@ -98,7 +98,7 @@ def contact_view(request):
 
 
 def custom_404_view(request, exception=None):
-    if request.path.startswith('/admin-panel/'):
+    if request.path.startswith('/admin/'):
         context = {}
         if request.user.is_authenticated and request.user.is_staff:
             context["admin_name"] = request.user.fullname
