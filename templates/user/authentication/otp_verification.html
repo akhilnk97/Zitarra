@@ -199,6 +199,8 @@
 
   boxes.forEach((box, i) => {
     box.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { return; }
+      if (e.ctrlKey || e.metaKey) { return; }
       if (e.key === 'Backspace') { if (!box.value && i > 0) { boxes[i-1].focus(); boxes[i-1].select(); } }
       else if (!/^\d$/.test(e.key) && !['Tab','ArrowLeft','ArrowRight'].includes(e.key)) { e.preventDefault(); }
     });

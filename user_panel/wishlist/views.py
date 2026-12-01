@@ -1,11 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
+from django.views.decorators.cache import cache_control
 from common.services import is_ajax
 from django.db import transaction
 from django.core.paginator import Paginator
 
-from common.decorators import user_member_required
+from common.decorators import user_member_required, user_not_blocked
 from admin_panel.products.models import Product, ProductVariant
 from user_panel.cart.models import Cart, CartItem
 from .models import Wishlist, WishlistItem
@@ -41,41 +42,90 @@ def wishlist_view(request):
     return render(request, 'user/wishlist/wishlist.html', context)
 
 
-@user_member_required
-def add_to_wishlist(request, product_id):
-    product = get_object_or_404(Product, id=product_id, is_active=True, is_deleted=False)
-    variant_id = request.POST.get('variant_id') or request.GET.get('variant_id')
+def _add_product_to_wishlist(user, product_id, variant_id='', toggle=True):
+    """Add (or toggle) a product in the user's wishlist; returns (status, message, extra)."""
+    product = Product.objects.filter(id=product_id, is_active=True, is_deleted=False).first()
+    if not product:
+        return 'error', "This product is currently unavailable.", {}
+
+    variant_id = (str(variant_id) if variant_id is not None else '').strip()
     variant = None
     if variant_id and variant_id != 'base':
-        try:
-            variant = ProductVariant.objects.get(id=variant_id, product=product, is_active=True, is_deleted=False)
-        except ProductVariant.DoesNotExist:
-            variant = None
+        variant = ProductVariant.objects.filter(
+            id=variant_id, product=product, is_active=True, is_deleted=False
+        ).first()
     elif not variant_id and product.has_active_variants:
         variant = product.variants.filter(is_active=True, is_deleted=False).order_by('id').first()
 
-    wishlist, _ = Wishlist.objects.get_or_create(user=request.user)
+    wishlist, _ = Wishlist.objects.get_or_create(user=user)
     existing_item = WishlistItem.objects.filter(wishlist=wishlist, product=product, variant=variant).first()
     var_suffix = f" ({variant.name})" if variant else ""
 
     if existing_item:
-        existing_item.delete()
-        msg = f"{product.name}{var_suffix} removed from your wishlist."
-        in_wishlist = False
+        if toggle:
+            existing_item.delete()
+            msg = f"{product.name}{var_suffix} removed from your wishlist."
+            in_wishlist = False
+        else:
+            msg = f"{product.name}{var_suffix} is already in your wishlist."
+            in_wishlist = True
     else:
-        WishlistItem.objects.create(
-            wishlist=wishlist,
-            product=product,
-            variant=variant
-        )
+        WishlistItem.objects.create(wishlist=wishlist, product=product, variant=variant)
         msg = f"{product.name}{var_suffix} added to your wishlist."
         in_wishlist = True
-    
+
+    wishlist_count = WishlistItem.objects.filter(wishlist=wishlist).count()
+    return 'success', msg, {
+        'action': 'added' if in_wishlist else 'removed',
+        'in_wishlist': in_wishlist,
+        'wishlist_count': wishlist_count,
+    }
+
+
+def process_pending_wishlist_item(request, user):
+    """If the user tried wishlisting a product before logging in/signing up, add it now."""
+    pending = request.session.pop('pending_wishlist_item', None)
+    if not pending:
+        return False
+
+    status, msg, _ = _add_product_to_wishlist(
+        user,
+        pending.get('product_id'),
+        pending.get('variant_id', ''),
+        toggle=False,
+    )
+    if status == 'success':
+        messages.success(request, msg)
+    else:
+        messages.error(request, msg)
+    return True
+
+
+@cache_control(no_cache=True, no_store=True, must_revalidate=True)
+@user_not_blocked
+def add_to_wishlist(request, product_id):
+    if not request.user.is_authenticated:
+        request.session.pop('pending_cart_item', None)
+        variant_id = (request.POST.get('variant_id') or request.GET.get('variant_id') or '').strip()
+        request.session['pending_wishlist_item'] = {
+            'product_id': product_id,
+            'variant_id': variant_id,
+        }
+        return redirect('login')
+
+    get_object_or_404(Product, id=product_id, is_active=True, is_deleted=False)
+    variant_id = request.POST.get('variant_id') or request.GET.get('variant_id') or ''
+    status, msg, extra = _add_product_to_wishlist(request.user, product_id, variant_id, toggle=True)
+
     if is_ajax(request):
-        wishlist_count = WishlistItem.objects.filter(wishlist=wishlist).count()
-        return JsonResponse({'status':'success', 'action':'added' if in_wishlist else 'removed', 'in_wishlist':in_wishlist, 'message':msg, 'wishlist_count':wishlist_count})
-    
-    messages.success(request, msg)
+        payload = {'status': status, 'message': msg}
+        payload.update(extra)
+        return JsonResponse(payload)
+
+    if status == 'success':
+        messages.success(request, msg)
+    else:
+        messages.error(request, msg)
     redirect_url = request.META.get('HTTP_REFERER') or 'wishlist:wishlist_view'
     return redirect(redirect_url)
 
