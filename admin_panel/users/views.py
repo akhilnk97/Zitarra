@@ -6,6 +6,8 @@ from django.db.models.functions import Lower
 
 from common.decorators import admin_required
 from user_panel.authentication.models import User
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 
 @admin_required
 def admin_users_view(request):
@@ -13,6 +15,8 @@ def admin_users_view(request):
     filter_val   = request.GET.get("filter", "All Users").strip()
     sort_val     = request.GET.get("sort", "Latest First").strip()
     page_str     = request.GET.get("page", "1").strip()
+    start_date_str = request.GET.get("start_date", "").strip()
+    end_date_str = request.GET.get("end_date", "").strip()
 
     try:
         page = int(page_str)
@@ -60,6 +64,22 @@ def admin_users_view(request):
         sort_val = "Latest First"
         queryset = queryset.order_by("-id")
 
+    start_dt = parse_datetime(start_date_str) if start_date_str else None 
+    end_dt = parse_datetime(end_date_str) if end_date_str else None
+
+    if start_dt and timezone.is_naive(start_dt):
+        start_dt = timezone.make_aware(start_dt)
+    if end_dt and timezone.is_naive(end_dt):
+        end_dt = timezone.make_aware(end_dt)
+
+    if start_dt and end_dt and start_dt > end_dt:
+        messages.error(request, "Start date cannot be after end date.")
+    else:
+        if start_dt:
+            queryset = queryset.filter(date_joined__gte=start_dt)
+        if end_dt:
+            queryset = queryset.filter(date_joined__lte=end_dt)
+
     per_page = 10
     paginator = Paginator(queryset, per_page)
     page_obj  = paginator.get_page(page)
@@ -94,6 +114,8 @@ def admin_users_view(request):
         "sort_oldest":    sort_val == "Oldest First",
         "sort_name_az":   sort_val == "Name (A-Z)",
         "sort_name_za":   sort_val == "Name (Z-A)",
+        "start_date":   start_date_str,
+        "end_date":     end_date_str,
     }
     return render(request, "admin_panel/users/users.html", context)
 
