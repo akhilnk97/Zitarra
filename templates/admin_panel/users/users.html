@@ -93,7 +93,7 @@
 
         <!-- EXPANDABLE SEARCH & STATUS FILTER PANEL -->
         <div id="filter-panel"
-          class="{% if not search_query and filter_val == 'All Users' %}hidden{% endif %} bg-white border border-[#EAE3DC] p-5 shadow-xs transition-all shrink-0">
+          class="{% if not search_query and filter_val == 'All Users' and not start_date and not end_date %}hidden{% endif %} bg-white border border-[#EAE3DC] p-5 shadow-xs transition-all shrink-0">
           <div class="flex flex-col gap-4">
 
             <!-- Search Bar with Integrated Search Button -->
@@ -114,26 +114,50 @@
               </button>
             </div>
 
-            <!-- Status Code Quick Filters & Reset -->
+            <!-- Status Code Quick Filters, Date Range & Reset -->
             <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#F2EBE4]">
-              <div class="flex flex-wrap items-center gap-1.5 text-[0.55rem] font-bold uppercase tracking-wider">
-                <span class="text-gray-400 mr-2">ACCOUNT STATUS:</span>
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center gap-1.5 text-[0.55rem] font-bold uppercase tracking-wider">
+                  <span class="text-gray-400 mr-2">ACCOUNT STATUS:</span>
 
-                <a href="?filter=All Users{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_val %}&sort={{ sort_val }}{% endif %}"
-                  class="px-3 py-1.5 border transition-all no-underline {% if filter_all or not filter_val %}bg-[#A33C08] text-white border-[#A33C08]{% else %}bg-[#FAF6F3] text-gray-600 border-[#E0D5C9] hover:border-[#A33C08] hover:text-[#A33C08]{% endif %}">
-                  ALL USERS
-                </a>
-                <a href="?filter=Active Accounts{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_val %}&sort={{ sort_val }}{% endif %}"
-                  class="px-3 py-1.5 border transition-all no-underline {% if filter_active %}bg-[#A33C08] text-white border-[#A33C08]{% else %}bg-[#FAF6F3] text-gray-600 border-[#E0D5C9] hover:border-[#A33C08] hover:text-[#A33C08]{% endif %}">
-                  ACTIVE ACCOUNTS
-                </a>
-                <a href="?filter=Blocked Accounts{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_val %}&sort={{ sort_val }}{% endif %}"
-                  class="px-3 py-1.5 border transition-all no-underline {% if filter_blocked %}bg-[#A33C08] text-white border-[#A33C08]{% else %}bg-[#FAF6F3] text-gray-600 border-[#E0D5C9] hover:border-[#A33C08] hover:text-[#A33C08]{% endif %}">
-                  BLOCKED ACCOUNTS
-                </a>
+                  <a href="?filter=All Users{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_val %}&sort={{ sort_val }}{% endif %}{% if start_date %}&start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&end_date={{ end_date|urlencode }}{% endif %}"
+                    class="px-3 py-1.5 border transition-all no-underline {% if filter_all or not filter_val %}bg-[#A33C08] text-white border-[#A33C08]{% else %}bg-[#FAF6F3] text-gray-600 border-[#E0D5C9] hover:border-[#A33C08] hover:text-[#A33C08]{% endif %}">
+                    ALL USERS
+                  </a>
+                  <a href="?filter=Active Accounts{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_val %}&sort={{ sort_val }}{% endif %}{% if start_date %}&start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&end_date={{ end_date|urlencode }}{% endif %}"
+                    class="px-3 py-1.5 border transition-all no-underline {% if filter_active %}bg-[#A33C08] text-white border-[#A33C08]{% else %}bg-[#FAF6F3] text-gray-600 border-[#E0D5C9] hover:border-[#A33C08] hover:text-[#A33C08]{% endif %}">
+                    ACTIVE ACCOUNTS
+                  </a>
+                  <a href="?filter=Blocked Accounts{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_val %}&sort={{ sort_val }}{% endif %}{% if start_date %}&start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&end_date={{ end_date|urlencode }}{% endif %}"
+                    class="px-3 py-1.5 border transition-all no-underline {% if filter_blocked %}bg-[#A33C08] text-white border-[#A33C08]{% else %}bg-[#FAF6F3] text-gray-600 border-[#E0D5C9] hover:border-[#A33C08] hover:text-[#A33C08]{% endif %}">
+                    BLOCKED ACCOUNTS
+                  </a>
+                </div>
+
+                <!-- Registration Date & Time Range Filter -->
+                <div class="flex flex-wrap items-center gap-2 pl-3 border-l border-[#E0D5C9]">
+                  <label for="startDateInput"
+                    class="text-[0.55rem] font-bold uppercase tracking-wider text-gray-400">
+                    FROM:
+                  </label>
+                  <input type="datetime-local" id="startDateInput" value="{{ start_date|default:'' }}"
+                    class="px-2.5 py-1 bg-[#FAF6F3] border border-[#E0D5C9] text-[0.65rem] font-mono text-[#1A1A1A] outline-none focus:border-[#A33C08] focus:bg-white transition-all">
+
+                  <label for="endDateInput"
+                    class="text-[0.55rem] font-bold uppercase tracking-wider text-gray-400">
+                    TO:
+                  </label>
+                  <input type="datetime-local" id="endDateInput" value="{{ end_date|default:'' }}"
+                    class="px-2.5 py-1 bg-[#FAF6F3] border border-[#E0D5C9] text-[0.65rem] font-mono text-[#1A1A1A] outline-none focus:border-[#A33C08] focus:bg-white transition-all">
+
+                  <button type="button" onclick="applyFiltersAndSort()"
+                    class="bg-[#1A1A1A] text-white px-4 py-1.5 text-[0.55rem] font-black uppercase tracking-wider hover:bg-[#A33C08] transition-colors cursor-pointer border-none shadow-xs">
+                    APPLY
+                  </button>
+                </div>
               </div>
 
-              {% if search_query or filter_val != 'All Users' %}
+              {% if search_query or filter_val != 'All Users' or start_date or end_date %}
               <div>
                 <a href="{% url 'admin_users' %}"
                   class="px-4 py-1.5 bg-[#FDEEE9] text-[#A33C08] border border-[#F5D5C8] text-[0.58rem] font-bold uppercase tracking-wider hover:bg-[#A33C08] hover:text-white transition-colors no-underline inline-flex items-center gap-1">
@@ -267,7 +291,7 @@
 
             <div class="flex items-center gap-2">
               {% if page_obj.has_previous %}
-              <a href="?page={{ page_obj.previous_page_number }}&filter={{ filter_val }}&search={{ search_query }}&sort={{ sort_val }}"
+              <a href="?page={{ page_obj.previous_page_number }}&filter={{ filter_val }}&search={{ search_query }}&sort={{ sort_val }}{% if start_date %}&start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&end_date={{ end_date|urlencode }}{% endif %}"
                 class="w-10 h-10 flex items-center justify-center rounded-2xl bg-white border border-gray-200 text-gray-700 hover:bg-black hover:text-white transition-colors no-underline text-xs font-bold shadow-xs">
                 &lsaquo;
               </a>
@@ -281,7 +305,7 @@
               <span
                 class="w-10 h-10 flex items-center justify-center rounded-2xl bg-[#A33C08] text-white text-xs font-black shadow-sm">{{ p|stringformat:"02d" }}</span>
               {% elif p > page_obj.number|add:-3 and p < page_obj.number|add:3 %} <a
-                href="?page={{ p }}&filter={{ filter_val }}&search={{ search_query }}&sort={{ sort_val }}"
+                href="?page={{ p }}&filter={{ filter_val }}&search={{ search_query }}&sort={{ sort_val }}{% if start_date %}&start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&end_date={{ end_date|urlencode }}{% endif %}"
                 class="w-10 h-10 flex items-center justify-center rounded-2xl bg-white border border-gray-200 text-gray-700 hover:bg-black hover:text-white transition-colors no-underline text-xs font-bold shadow-xs">
                 {{ p|stringformat:"02d" }}
                 </a>
@@ -289,7 +313,7 @@
                 {% endfor %}
 
                 {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}&filter={{ filter_val }}&search={{ search_query }}&sort={{ sort_val }}"
+                <a href="?page={{ page_obj.next_page_number }}&filter={{ filter_val }}&search={{ search_query }}&sort={{ sort_val }}{% if start_date %}&start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&end_date={{ end_date|urlencode }}{% endif %}"
                   class="w-10 h-10 flex items-center justify-center rounded-2xl bg-white border border-gray-200 text-gray-700 hover:bg-black hover:text-white transition-colors no-underline text-xs font-bold shadow-xs">
                   &rsaquo;
                 </a>
@@ -467,15 +491,26 @@
     const filterSelect = document.getElementById('filterSelect');
     const sortSelect = document.getElementById('sortSelect');
     const searchInput = document.getElementById('searchInput');
+    const startDateInput = document.getElementById('startDateInput');
+    const endDateInput = document.getElementById('endDateInput');
 
     const filterVal = filterSelect ? filterSelect.value : '{{ filter_val }}';
     const sortVal = sortSelect ? sortSelect.value : '{{ sort_val }}';
     const searchVal = searchInput ? searchInput.value.trim() : '';
+    const startVal = startDateInput ? startDateInput.value : '';
+    const endVal = endDateInput ? endDateInput.value : '';
+
+    if (startVal && endVal && startVal > endVal){
+      alert('Start date & time cannot be after end date & time.');
+      return;
+    }
 
     const url = new URL(window.location.href);
     if (filterVal) url.searchParams.set('filter', filterVal);
     if (sortVal) url.searchParams.set('sort', sortVal);
     if (searchVal) url.searchParams.set('search', searchVal); else url.searchParams.delete('search');
+    if (startVal) url.searchParams.set('start_date', startVal); else url.searchParams.delete('start_date');
+    if (endVal) url.searchParams.set('end_date', endVal); else url.searchParams.delete('end_date');
     url.searchParams.set('page', '1');
     window.location.href = url.pathname + url.search;
   }
