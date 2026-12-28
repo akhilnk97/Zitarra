@@ -8,7 +8,7 @@ from django.utils import timezone
 from common.decorators import user_member_required
 from user_panel.cart.models import Cart
 from user_panel.profiles.models import Address
-from admin_panel.products.models import Product, ProductVariant
+from admin_panel.products.models import Product, ProductVariant, ProductReview
 from common.services import (
     validate_full_name,
     validate_phone_number,
@@ -551,6 +551,14 @@ def order_detail_view(request, order_id):
             display_total = order.total_price
 
     all_order_items = list(order.items.all())
+    product_ids = [item.product_id for item in order_items if item.product_id]
+    review_counts = {}
+    for pid in ProductReview.objects.filter(user=request.user, product_id__in=product_ids).values_list('product_id', flat=True):
+        review_counts[pid] = review_counts.get(pid, 0) + 1
+
+    for item in order_items:
+        item.can_add_review = review_counts.get(item.product_id, 0) < 3
+
     context = {
         'order': order,
         'order_items': order_items,

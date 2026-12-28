@@ -436,7 +436,7 @@
                 <div class="text-sm sm:text-base font-black text-brand-dark">
                   ₹{{ item.item_subtotal|floatformat:2 }}
                 </div>
-                {% if item.item_status == 'DELIVERED' and item.product %}
+                {% if item.item_status == 'DELIVERED' and item.product and item.can_add_review %}
                 <button type="button"
                   onclick="openOrderReviewModal({{ item.product.id }}, '{{ item.product_name|escapejs }}')"
                   class="inline-flex items-center gap-1.5 text-[0.58rem] font-bold uppercase tracking-widest text-[#1A1A1A] hover:text-[#E8500A] hover:underline transition-colors border-none bg-transparent cursor-pointer p-0">
@@ -844,7 +844,7 @@
     <!-- Modal Header -->
     <div class="bg-brand-dark text-white px-4 sm:px-6 py-4 flex justify-between items-center">
       <div>
-        <h3 class="text-sm font-black uppercase tracking-[0.14em] text-white m-0">Write a Product Review</h3>
+        <h3 id="order-review-modal-title" class="text-sm font-black uppercase tracking-[0.14em] text-white m-0">Write a Product Review</h3>
         <p id="order-review-product-name"
           class="text-[0.65rem] text-gray-300 uppercase tracking-wider truncate max-w-[200px] sm:max-w-xs m-0 mt-0.5"></p>
       </div>
@@ -855,6 +855,7 @@
     <!-- Review Form -->
     <form id="order-review-form" action="" method="POST" enctype="multipart/form-data" class="p-4 sm:p-6 space-y-4 m-0">
       {% csrf_token %}
+      <input type="hidden" name="next" id="orderReviewNextInput" value="{{ request.get_full_path }}">
 
       <!-- Interactive Star Rating Input -->
       <div>
@@ -891,7 +892,7 @@
       <div>
         <label class="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1">Your Name <span
             class="text-red-500">*</span></label>
-        <input type="text" name="reviewer_name"
+        <input type="text" name="reviewer_name" id="orderReviewReviewerName"
           value="{% if request.user.is_authenticated %}{{ request.user.fullname|default:request.user.username }}{% endif %}"
           placeholder="e.g. Rahul Sharma" required
           class="w-full px-3.5 py-2.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-brand-dark focus:outline-none font-sans">
@@ -901,7 +902,7 @@
       <div>
         <label class="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1">Review Headline <span
             class="text-red-500">*</span></label>
-        <input type="text" name="title" placeholder="e.g. Exceptional sound resonance & build quality!" required
+        <input type="text" name="title" id="orderReviewTitle" placeholder="e.g. Exceptional sound resonance & build quality!" required
           class="w-full px-3.5 py-2.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-brand-dark focus:outline-none font-sans">
       </div>
 
@@ -909,7 +910,7 @@
       <div>
         <label class="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1">Detailed Review <span
             class="text-red-500">*</span></label>
-        <textarea name="comment" rows="4"
+        <textarea name="comment" id="orderReviewComment" rows="4"
           placeholder="Tell us about the tone, craftsmanship, packaging, and playability..." required
           class="w-full px-3.5 py-2.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-brand-dark focus:outline-none font-sans"></textarea>
       </div>
@@ -934,6 +935,10 @@
                 id="orderImageFileName">Choose Image</span>
             </div>
           </div>
+          <label id="orderRemoveImageWrap" class="hidden items-center gap-1.5 mt-1.5 text-[0.62rem] text-red-600 font-semibold cursor-pointer">
+            <input type="checkbox" name="remove_image" id="orderRemoveImageCheckbox" value="1" class="accent-red-600">
+            <span>Remove existing photo</span>
+          </label>
         </div>
 
         <!-- Video Upload -->
@@ -954,6 +959,10 @@
                 id="orderVideoFileName">Choose Video</span>
             </div>
           </div>
+          <label id="orderRemoveVideoWrap" class="hidden items-center gap-1.5 mt-1.5 text-[0.62rem] text-red-600 font-semibold cursor-pointer">
+            <input type="checkbox" name="remove_video" id="orderRemoveVideoCheckbox" value="1" class="accent-red-600">
+            <span>Remove existing video</span>
+          </label>
         </div>
       </div>
 
@@ -961,7 +970,7 @@
       <div class="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 border-t border-gray-200">
         <button type="button" onclick="closeOrderReviewModal()"
           class="px-5 py-2.5 border border-gray-300 text-gray-700 text-xs font-bold uppercase tracking-wider hover:bg-gray-100 transition-colors rounded cursor-pointer bg-white">Cancel</button>
-        <button type="submit"
+        <button type="submit" id="order-review-submit-btn"
           class="px-6 py-2.5 bg-brand-dark text-white text-xs font-black uppercase tracking-wider hover:bg-black transition-colors rounded shadow-md cursor-pointer border-none">Submit
           Review</button>
       </div>
@@ -1188,10 +1197,71 @@
 
   function openOrderReviewModal(productId, productName) {
     const form = document.getElementById('order-review-form');
-    if (form) form.action = `/shop/product/${productId}/review/`;
+    if (form) {
+      form.reset();
+      form.action = `/shop/product/${productId}/review/`;
+    }
+    const modalTitle = document.getElementById('order-review-modal-title');
+    if (modalTitle) modalTitle.textContent = 'Write a Product Review';
+    const submitBtn = document.getElementById('order-review-submit-btn');
+    if (submitBtn) submitBtn.textContent = 'Submit Review';
     const title = document.getElementById('order-review-product-name');
     if (title) title.textContent = productName;
+
+    const imgWrap = document.getElementById('orderRemoveImageWrap');
+    const vidWrap = document.getElementById('orderRemoveVideoWrap');
+    if (imgWrap) { imgWrap.classList.add('hidden'); imgWrap.classList.remove('flex'); }
+    if (vidWrap) { vidWrap.classList.add('hidden'); vidWrap.classList.remove('flex'); }
+    const imgLabel = document.getElementById('orderImageFileName');
+    const vidLabel = document.getElementById('orderVideoFileName');
+    if (imgLabel) imgLabel.textContent = 'Choose Image';
+    if (vidLabel) vidLabel.textContent = 'Choose Video';
+
     setOrderRating(5);
+    openGlobalModal('order-review-modal');
+  }
+
+  function openEditOrderReviewModal(reviewId, productName, rating, reviewerName, reviewTitle, reviewComment, hasImage, hasVideo) {
+    const form = document.getElementById('order-review-form');
+    if (form) {
+      form.reset();
+      form.action = `/shop/review/${reviewId}/edit/`;
+    }
+    const modalTitle = document.getElementById('order-review-modal-title');
+    if (modalTitle) modalTitle.textContent = 'Edit Product Review';
+    const submitBtn = document.getElementById('order-review-submit-btn');
+    if (submitBtn) submitBtn.textContent = 'Update Review';
+    const title = document.getElementById('order-review-product-name');
+    if (title) title.textContent = productName;
+
+    const nameInput = document.getElementById('orderReviewReviewerName');
+    const titleInput = document.getElementById('orderReviewTitle');
+    const commentInput = document.getElementById('orderReviewComment');
+    if (nameInput) nameInput.value = reviewerName || '';
+    if (titleInput) titleInput.value = reviewTitle || '';
+    if (commentInput) commentInput.value = reviewComment || '';
+
+    const imgWrap = document.getElementById('orderRemoveImageWrap');
+    const vidWrap = document.getElementById('orderRemoveVideoWrap');
+    const imgCheck = document.getElementById('orderRemoveImageCheckbox');
+    const vidCheck = document.getElementById('orderRemoveVideoCheckbox');
+    if (imgCheck) imgCheck.checked = false;
+    if (vidCheck) vidCheck.checked = false;
+    if (imgWrap) {
+      imgWrap.classList.toggle('hidden', !hasImage);
+      imgWrap.classList.toggle('flex', !!hasImage);
+    }
+    if (vidWrap) {
+      vidWrap.classList.toggle('hidden', !hasVideo);
+      vidWrap.classList.toggle('flex', !!hasVideo);
+    }
+
+    const imgLabel = document.getElementById('orderImageFileName');
+    const vidLabel = document.getElementById('orderVideoFileName');
+    if (imgLabel) imgLabel.textContent = hasImage ? 'Replace Image' : 'Choose Image';
+    if (vidLabel) vidLabel.textContent = hasVideo ? 'Replace Video' : 'Choose Video';
+
+    setOrderRating(parseInt(rating) || 5);
     openGlobalModal('order-review-modal');
   }
 

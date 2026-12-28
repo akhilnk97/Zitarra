@@ -4,7 +4,8 @@ from django.db.models import Q, Max, Avg, Prefetch
 import math
 import json
 from django.views.decorators.cache import cache_control
-from common.decorators import user_not_blocked
+from django.utils.http import url_has_allowed_host_and_scheme
+from common.decorators import user_not_blocked, user_member_required
 from admin_panel.products.models import Product, ProductReview, ProductVariant
 from admin_panel.category.models import Category
 from admin_panel.banners.models import ShopShowcase
@@ -401,6 +402,13 @@ def post_review_view(request, product_id):
             messages.error(request, "Please provide both a review headline and detailed review text.")
             return redirect(f"/shop/product/{product_id}/#reviews-section")
 
+        if request.user.is_authenticated and ProductReview.objects.filter(product=product, user=request.user).count() >= 3:
+            messages.error(request, "You can submit a maximum of 3 reviews per product.")
+            next_url = request.POST.get("next") or request.META.get("HTTP_REFERER")
+            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+                return redirect(next_url)
+            return redirect(f"/shop/product/{product_id}/#reviews-section")
+
         ProductReview.objects.create(
             product=product,
             user=request.user if request.user.is_authenticated else None,
@@ -417,4 +425,71 @@ def post_review_view(request, product_id):
         return redirect(f"/shop/product/{product_id}/#reviews-section")
     
     return redirect("shop")
+
+
+@user_member_required
+def edit_review_view(request, review_id):
+    """Allow an authenticated user to edit their own product review."""
+    review = get_object_or_404(ProductReview, id=review_id, user=request.user)
+    default_redirect = f"/shop/product/{review.product_id}/#reviews-section"
+    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER") or default_redirect
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        next_url = default_redirect
+
+    if request.method != "POST":
+        return redirect(default_redirect)
+
+    reviewer_name = request.POST.get("reviewer_name", "").strip()
+    if not reviewer_name:
+        user_full = getattr(request.user, "fullname", "") or getattr(request.user, "username", "")
+        reviewer_name = user_full if user_full else review.reviewer_name
+
+    try:
+        rating = int(request.POST.get("rating", review.rating))
+        if rating < 1 or rating > 5:
+            rating = review.rating
+    except (ValueError, TypeError):
+        rating = review.rating
+
+    title = request.POST.get("title", "").strip()
+    comment = request.POST.get("comment", "").strip()
+
+    if not title or not comment:
+        messages.error(request, "Please provide both a review headline and detailed review text.")
+        return redirect(next_url)
+
+    review.reviewer_name = reviewer_name
+    review.rating = rating
+    review.title = title
+    review.comment = comment
+
+    if request.FILES.get("image"):
+        review.image = request.FILES.get("image")
+    elif request.POST.get("remove_image") == "1":
+        review.image = None
+
+    if request.FILES.get("video"):
+        review.video = request.FILES.get("video")
+    elif request.POST.get("remove_video") == "1":
+        review.video = None
+
+    review.save()
+    messages.success(request, "Your review has been updated successfully.")
+    return redirect(next_url)
+
+
+@user_member_required
+def delete_review_view(request, review_id):
+    """Allow an authenticated user to delete their own product review."""
+    review = get_object_or_404(ProductReview, id=review_id, user=request.user)
+    default_redirect = f"/shop/product/{review.product_id}/#reviews-section"
+    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER") or default_redirect
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        next_url = default_redirect
+
+    if request.method == "POST":
+        review.delete()
+        messages.success(request, "Your review has been deleted successfully.")
+
+    return redirect(next_url)
 
