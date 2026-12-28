@@ -639,9 +639,23 @@
                         {% endif %}
                     </div>
 
-                    <!-- Footer Date -->
+                    <!-- Footer Date & Edit/Delete Actions -->
                     <div class="pt-2 border-t border-gray-200 flex justify-between items-center">
                         <p class="text-[0.6rem] font-medium text-gray-400 uppercase tracking-wider">{{ rev.created_at|date:"M. d, Y" }}</p>
+                        {% if request.user.is_authenticated and rev.user_id == request.user.id %}
+                        <div class="flex items-center gap-3">
+                            <button type="button"
+                                onclick="openProductEditReviewModal({{ rev.id }}, {{ rev.rating }}, '{{ rev.reviewer_name|escapejs }}', '{{ rev.title|escapejs }}', '{{ rev.comment|escapejs }}', {% if rev.image %}true{% else %}false{% endif %}, {% if rev.video %}true{% else %}false{% endif %})"
+                                class="text-[0.6rem] font-bold uppercase tracking-wider text-[#E8500A] hover:text-brand-dark hover:underline bg-transparent border-none cursor-pointer p-0">
+                                Edit
+                            </button>
+                            <button type="button"
+                                onclick="openProductDeleteReviewModal({{ rev.id }}, '{{ rev.title|escapejs }}')"
+                                class="text-[0.6rem] font-bold uppercase tracking-wider text-gray-400 hover:text-red-600 hover:underline bg-transparent border-none cursor-pointer p-0">
+                                Delete
+                            </button>
+                        </div>
+                        {% endif %}
                     </div>
 
                 </div>
@@ -1778,7 +1792,21 @@
                         </span>
                         {% endif %}
                     </div>
-                    <span class="text-[0.62rem] text-gray-400 uppercase tracking-wider">{{ rev.created_at|date:"F d, Y" }}</span>
+                    <div class="flex items-center gap-3">
+                        <span class="text-[0.62rem] text-gray-400 uppercase tracking-wider">{{ rev.created_at|date:"F d, Y" }}</span>
+                        {% if request.user.is_authenticated and rev.user_id == request.user.id %}
+                        <button type="button"
+                            onclick="openProductEditReviewModal({{ rev.id }}, {{ rev.rating }}, '{{ rev.reviewer_name|escapejs }}', '{{ rev.title|escapejs }}', '{{ rev.comment|escapejs }}', {% if rev.image %}true{% else %}false{% endif %}, {% if rev.video %}true{% else %}false{% endif %})"
+                            class="text-[0.62rem] font-bold uppercase tracking-wider text-[#E8500A] hover:text-brand-dark hover:underline bg-transparent border-none cursor-pointer p-0">
+                            Edit
+                        </button>
+                        <button type="button"
+                            onclick="openProductDeleteReviewModal({{ rev.id }}, '{{ rev.title|escapejs }}')"
+                            class="text-[0.62rem] font-bold uppercase tracking-wider text-gray-400 hover:text-red-600 hover:underline bg-transparent border-none cursor-pointer p-0">
+                            Delete
+                        </button>
+                        {% endif %}
+                    </div>
                 </div>
 
                 <!-- Headline -->
@@ -1826,6 +1854,245 @@
         <!-- Dynamic Content -->
     </div>
 </div>
+<!-- EDIT REVIEW MODAL (Product Detail Page - Matches Write Review Modal) -->
+<div id="product-edit-review-modal"
+    class="fixed inset-0 bg-black/60 backdrop-blur-xs z-[999999] flex items-center justify-center hidden p-4 overflow-y-auto min-h-screen">
+    <div class="bg-white max-w-lg w-full rounded-xl shadow-2xl border border-gray-200 overflow-hidden transform transition-all my-auto">
+        <!-- Modal Header -->
+        <div class="bg-brand-dark text-white px-4 sm:px-6 py-4 flex justify-between items-center">
+            <div>
+                <h3 class="text-sm font-black uppercase tracking-[0.14em] text-white m-0">Edit Product Review</h3>
+                <p class="text-[0.65rem] text-gray-300 uppercase tracking-wider truncate max-w-[200px] sm:max-w-xs m-0 mt-0.5">{{ product.name }}</p>
+            </div>
+            <button type="button" onclick="closeProductEditReviewModal()"
+                class="text-gray-400 hover:text-white transition-colors text-2xl font-bold leading-none cursor-pointer border-none bg-transparent">&times;</button>
+        </div>
+
+        <!-- Review Form -->
+        <form id="product-edit-review-form" action="" method="POST" enctype="multipart/form-data" class="p-4 sm:p-6 space-y-4 m-0">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}#reviews-section">
+
+            <!-- Interactive Star Rating Input -->
+            <div>
+                <label class="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1.5">Overall Star Rating <span class="text-red-500">*</span></label>
+                <div class="flex items-center gap-1" id="productEditStarContainer">
+                    <input type="hidden" name="rating" id="productEditRatingInput" value="5">
+                    {% for s in "12345" %}
+                    <button type="button"
+                        onclick="setProductEditRating({{ forloop.counter }})"
+                        onmouseenter="highlightProductEditStars({{ forloop.counter }})"
+                        onmouseleave="resetProductEditStars()"
+                        class="product-edit-star-btn text-2xl text-amber-500 focus:outline-none transition-transform hover:scale-110 cursor-pointer border-none bg-transparent p-0"
+                        data-value="{{ forloop.counter }}">★</button>
+                    {% endfor %}
+                    <span id="productEditRatingLabel" class="ml-3 text-xs font-bold text-gray-600 uppercase tracking-wider">5.0 - Excellent</span>
+                </div>
+            </div>
+
+            <!-- Reviewer Name -->
+            <div>
+                <label class="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1">Your Name <span class="text-red-500">*</span></label>
+                <input type="text" name="reviewer_name" id="productEditReviewerName" placeholder="e.g. Rahul Sharma" required
+                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-brand-dark focus:outline-none font-sans">
+            </div>
+
+            <!-- Review Headline -->
+            <div>
+                <label class="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1">Review Headline <span class="text-red-500">*</span></label>
+                <input type="text" name="title" id="productEditReviewTitle" placeholder="e.g. Exceptional sound resonance & build quality!" required
+                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-brand-dark focus:outline-none font-sans">
+            </div>
+
+            <!-- Review Body -->
+            <div>
+                <label class="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1">Detailed Review <span class="text-red-500">*</span></label>
+                <textarea name="comment" id="productEditReviewComment" rows="4" placeholder="Tell us about the tone, craftsmanship, packaging, and playability..." required
+                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-brand-dark focus:outline-none font-sans"></textarea>
+            </div>
+
+            <!-- Upload Photo & Video Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-gray-100">
+                <!-- Image Upload -->
+                <div>
+                    <label class="block text-[0.65rem] font-bold uppercase tracking-wider text-gray-600 mb-1">Attach Photo (Optional)</label>
+                    <div class="relative border border-dashed border-gray-300 rounded p-2.5 text-center hover:bg-gray-50 transition-colors cursor-pointer">
+                        <input type="file" name="image" accept="image/*"
+                            onchange="handleProductEditFilePreview(this, 'productEditImageFileName')"
+                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <div class="flex flex-col items-center pointer-events-none">
+                            <svg class="w-5 h-5 text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span class="text-[0.62rem] text-gray-500 font-medium truncate max-w-[130px]" id="productEditImageFileName">Choose Image</span>
+                        </div>
+                    </div>
+                    <label id="productEditRemoveImageWrap" class="hidden items-center gap-1.5 mt-1.5 text-[0.62rem] text-red-600 font-semibold cursor-pointer">
+                        <input type="checkbox" name="remove_image" id="productEditRemoveImageCheck" value="1" class="accent-red-600">
+                        <span>Remove existing photo</span>
+                    </label>
+                </div>
+
+                <!-- Video Upload -->
+                <div>
+                    <label class="block text-[0.65rem] font-bold uppercase tracking-wider text-gray-600 mb-1">Attach Video (Optional)</label>
+                    <div class="relative border border-dashed border-gray-300 rounded p-2.5 text-center hover:bg-gray-50 transition-colors cursor-pointer">
+                        <input type="file" name="video" accept="video/*"
+                            onchange="handleProductEditFilePreview(this, 'productEditVideoFileName')"
+                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <div class="flex flex-col items-center pointer-events-none">
+                            <svg class="w-5 h-5 text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span class="text-[0.62rem] text-gray-500 font-medium truncate max-w-[130px]" id="productEditVideoFileName">Choose Video</span>
+                        </div>
+                    </div>
+                    <label id="productEditRemoveVideoWrap" class="hidden items-center gap-1.5 mt-1.5 text-[0.62rem] text-red-600 font-semibold cursor-pointer">
+                        <input type="checkbox" name="remove_video" id="productEditRemoveVideoCheck" value="1" class="accent-red-600">
+                        <span>Remove existing video</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Submit Controls -->
+            <div class="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 border-t border-gray-200">
+                <button type="button" onclick="closeProductEditReviewModal()"
+                    class="px-5 py-2.5 border border-gray-300 text-gray-700 text-xs font-bold uppercase tracking-wider hover:bg-gray-100 transition-colors rounded cursor-pointer bg-white">Cancel</button>
+                <button type="submit"
+                    class="px-6 py-2.5 bg-brand-dark text-white text-xs font-black uppercase tracking-wider hover:bg-black transition-colors rounded shadow-md cursor-pointer border-none">Update Review</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- DELETE REVIEW CONFIRMATION MODAL -->
+<div id="product-delete-review-modal"
+    class="fixed inset-0 bg-black/60 backdrop-blur-xs z-[999999] flex items-center justify-center hidden p-4 overflow-y-auto min-h-screen">
+    <div class="bg-white max-w-md w-full rounded-xl shadow-2xl border border-gray-200 overflow-hidden my-auto">
+        <div class="bg-brand-dark text-white px-5 py-4 flex justify-between items-center">
+            <h3 class="text-sm font-black uppercase tracking-[0.14em] text-white m-0">Delete Review</h3>
+            <button type="button" onclick="closeProductDeleteReviewModal()"
+                class="text-gray-400 hover:text-white transition-colors text-2xl font-bold leading-none cursor-pointer border-none bg-transparent">&times;</button>
+        </div>
+        <form id="product-delete-review-form" action="" method="POST" class="p-5 sm:p-6 space-y-4 m-0">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}#reviews-section">
+            <p class="text-xs text-gray-600 leading-relaxed m-0">
+                Are you sure you want to delete your review <strong id="productDeleteReviewTitle" class="text-brand-dark"></strong>? This action cannot be undone.
+            </p>
+            <div class="pt-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 border-t border-gray-200">
+                <button type="button" onclick="closeProductDeleteReviewModal()"
+                    class="px-5 py-2.5 border border-gray-300 text-gray-700 text-xs font-bold uppercase tracking-wider hover:bg-gray-100 transition-colors rounded cursor-pointer bg-white">Cancel</button>
+                <button type="submit"
+                    class="px-6 py-2.5 bg-red-600 text-white text-xs font-black uppercase tracking-wider hover:bg-red-700 transition-colors rounded shadow-md cursor-pointer border-none">Delete Review</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let currentProductEditRating = 5;
+    const productEditRatingLabels = {
+        5: "5.0 - Excellent",
+        4: "4.0 - Very Good",
+        3: "3.0 - Good",
+        2: "2.0 - Fair",
+        1: "1.0 - Poor"
+    };
+
+    function updateProductEditStarVisuals(val) {
+        document.querySelectorAll('#productEditStarContainer .product-edit-star-btn').forEach(btn => {
+            const btnVal = parseInt(btn.getAttribute('data-value'));
+            btn.classList.toggle('text-amber-500', btnVal <= val);
+            btn.classList.toggle('text-gray-300', btnVal > val);
+        });
+    }
+
+    function setProductEditRating(val) {
+        currentProductEditRating = val;
+        const input = document.getElementById('productEditRatingInput');
+        const label = document.getElementById('productEditRatingLabel');
+        if (input) input.value = val;
+        if (label) label.textContent = productEditRatingLabels[val] || `${val}.0`;
+        updateProductEditStarVisuals(val);
+    }
+
+    function highlightProductEditStars(val) {
+        updateProductEditStarVisuals(val);
+    }
+
+    function resetProductEditStars() {
+        updateProductEditStarVisuals(currentProductEditRating);
+    }
+
+    function handleProductEditFilePreview(input, labelId) {
+        const file = input.files[0];
+        const label = document.getElementById(labelId);
+        if (file && label) {
+            label.textContent = file.name;
+        }
+    }
+
+    function openProductEditReviewModal(reviewId, rating, reviewerName, title, comment, hasImage, hasVideo) {
+        closeAllReviewsModal();
+        const modal = document.getElementById('product-edit-review-modal');
+        const form = document.getElementById('product-edit-review-form');
+        if (!modal || !form) return;
+        form.reset();
+        form.action = `/shop/review/${reviewId}/edit/`;
+        document.getElementById('productEditReviewerName').value = reviewerName || '';
+        document.getElementById('productEditReviewTitle').value = title || '';
+        document.getElementById('productEditReviewComment').value = comment || '';
+
+        const imgWrap = document.getElementById('productEditRemoveImageWrap');
+        const vidWrap = document.getElementById('productEditRemoveVideoWrap');
+        document.getElementById('productEditRemoveImageCheck').checked = false;
+        document.getElementById('productEditRemoveVideoCheck').checked = false;
+        imgWrap.classList.toggle('hidden', !hasImage);
+        imgWrap.classList.toggle('flex', !!hasImage);
+        vidWrap.classList.toggle('hidden', !hasVideo);
+        vidWrap.classList.toggle('flex', !!hasVideo);
+
+        document.getElementById('productEditImageFileName').textContent = hasImage ? 'Replace Image' : 'Choose Image';
+        document.getElementById('productEditVideoFileName').textContent = hasVideo ? 'Replace Video' : 'Choose Video';
+
+        setProductEditRating(parseInt(rating) || 5);
+        document.body.appendChild(modal);
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductEditReviewModal() {
+        const modal = document.getElementById('product-edit-review-modal');
+        if (modal) {
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function openProductDeleteReviewModal(reviewId, reviewTitle) {
+        closeAllReviewsModal();
+        const modal = document.getElementById('product-delete-review-modal');
+        const form = document.getElementById('product-delete-review-form');
+        const titleEl = document.getElementById('productDeleteReviewTitle');
+        if (!modal || !form) return;
+        form.action = `/shop/review/${reviewId}/delete/`;
+        if (titleEl) titleEl.textContent = reviewTitle ? `"${reviewTitle}"` : '';
+        document.body.appendChild(modal);
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductDeleteReviewModal() {
+        const modal = document.getElementById('product-delete-review-modal');
+        if (modal) {
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+    }
+</script>
 {% endblock %}
 
 
